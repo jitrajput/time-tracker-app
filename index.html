@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#1f4e78">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<title>Time, Energy &amp; Productivity Tracker</title>
+<style>
+  :root {
+    --bg: #f3f6fb;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #1f4e78;
+    --primary-2: #2a6599;
+    --primary-soft: #e6eff8;
+    --q1: #ef4444; --q1-bg: #fef2f2; --q1-border: #fecaca;
+    --q2: #10b981; --q2-bg: #ecfdf5; --q2-border: #a7f3d0;
+    --q3: #f59e0b; --q3-bg: #fffbeb; --q3-border: #fde68a;
+    --q4: #64748b; --q4-bg: #f1f5f9; --q4-border: #cbd5e1;
+    --prod: #10b981;
+    --neut: #f59e0b;
+    --nprod: #ef4444;
+    --ehigh: #0ea5e9;
+    --emed: #8b5cf6;
+    --elow: #94a3b8;
+    --shadow: 0 1px 3px rgba(15,23,42,.06), 0 4px 14px rgba(15,23,42,.04);
+    --radius: 14px;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1220;
+    --surface: #111a2e;
+    --surface-2: #17233b;
+    --border: #253452;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --primary: #60a5fa;
+    --primary-2: #3b82f6;
+    --primary-soft: rgba(96,165,250,0.14);
+    --q1: #f87171; --q1-bg: rgba(239,68,68,0.13); --q1-border: rgba(248,113,113,0.4);
+    --q2: #34d399; --q2-bg: rgba(16,185,129,0.13); --q2-border: rgba(52,211,153,0.4);
+    --q3: #fbbf24; --q3-bg: rgba(245,158,11,0.13); --q3-border: rgba(251,191,36,0.4);
+    --q4: #94a3b8; --q4-bg: rgba(148,163,184,0.12); --q4-border: rgba(148,163,184,0.35);
+    --shadow: 0 2px 10px rgba(0,0,0,0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+    padding-bottom: 56px;
+  }
+  .container { max-width: 1400px; margin: 0 auto; padding: 0 16px; }
+
+  /* Header & Main Nav */
+  header {
+    background: linear-gradient(135deg, #163a5f 0%, #1f4e78 60%, #2a6599 100%);
+    color: #fff;
+    padding: 14px 0 0;
+    box-shadow: 0 2px 12px rgba(15,23,42,0.14);
+  }
+  [data-theme="dark"] header {
+    background: linear-gradient(135deg, #0e1a30 0%, #16294a 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .hdr-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 12px; }
+  .hdr-title h1 { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.01em; }
+  .hdr-title p { font-size: 0.76rem; opacity: 0.88; margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: #fbbf24; }
+  .status-dot.cloud { background: #34d399; }
+  .hdr-actions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .btn-hdr {
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-hdr:hover { background: rgba(255,255,255,0.22); }
+  .btn-hdr.highlight { background: rgba(16,185,129,0.28); border-color: rgba(52,211,153,0.6); }
+
+  .nav-tabs { display: flex; gap: 4px; overflow-x: auto; }
+  .nav-tab {
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.78);
+    padding: 10px 16px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: all .15s;
+  }
+  .nav-tab:hover { color: #fff; background: rgba(255,255,255,0.08); }
+  .nav-tab.active { color: #fff; border-bottom-color: #38bdf8; background: rgba(255,255,255,0.12); border-radius: 8px 8px 0 0; }
+
+  .view { display: none; padding-top: 18px; }
+  .view.active { display: block; }
+
+  /* Cards & Controls */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .card-hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .card-title { font-size: 0.98rem; font-weight: 700; }
+  .card-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  select, input[type="date"], input[type="text"], input[type="search"], input[type="email"], input[type="password"], input[type="url"] {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 0.84rem;
+    outline: none;
+  }
+  select:focus, input:focus { border-color: var(--primary); }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .14s;
+  }
+  .btn:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-2); color: #fff; }
+  .btn-dirty { background: #f59e0b; border-color: #d97706; color: #fff; }
+  .btn-dirty:hover { background: #d97706; color: #fff; }
+  .btn-danger { background: rgba(239,68,68,0.12); color: var(--q1); border-color: var(--q1-border); }
+  .btn-danger:hover { background: var(--q1); color: #fff; }
+
+  .pill-group { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 2px; }
+  .pill {
+    border: none; background: transparent; color: var(--muted);
+    padding: 4px 9px; border-radius: 6px; font-size: 0.75rem; font-weight: 700;
+    cursor: pointer; white-space: nowrap; transition: all .14s;
+  }
+  .pill.active { background: var(--primary); color: #fff; }
+
+  .sticky-bar {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 14px; margin-bottom: 14px; box-shadow: var(--shadow);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+
+  /* Daily Log */
+  .bulk-box {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding: 10px 12px; border-radius: 10px; background: var(--surface-2);
+    border: 1px dashed var(--border); margin-bottom: 14px; font-size: 0.78rem;
+  }
+  .bulk-box label { font-weight: 700; color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
+  .slot-list { display: flex; flex-direction: column; gap: 8px; }
+  .slot-card {
+    display: grid;
+    grid-template-columns: 128px minmax(170px, 1.8fr) auto auto auto auto 46px 32px;
+    gap: 8px;
+    align-items: center;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  .slot-card.filled { border-left: 4px solid var(--primary); }
+  .slot-card.q1 { border-left: 4px solid var(--q1); }
+  .slot-card.q2 { border-left: 4px solid var(--q2); }
+  .slot-card.q3 { border-left: 4px solid var(--q3); }
+  .slot-card.q4 { border-left: 4px solid var(--q4); }
+  @media (max-width: 1020px) {
+    .slot-card { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .slot-time-wrap { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
+    .slot-task-wrap { grid-column: 1 / -1; }
+  }
+  .slot-time { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.74rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .slot-task-wrap { display: flex; flex-direction: column; gap: 3px; }
+  .slot-task-input { width: 100%; font-weight: 600; }
+  .slot-plan-hint { font-size: 0.7rem; color: var(--muted); }
+  .tap-grp { display: inline-flex; align-items: center; gap: 2px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 7px; padding: 2px; }
+  .tap-lbl { font-size: 0.65rem; font-weight: 700; color: var(--muted); padding: 0 4px; text-transform: uppercase; }
+  .tbtn {
+    border: none; background: transparent; color: var(--muted);
+    padding: 4px 7px; border-radius: 5px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+  }
+  .tbtn:hover { color: var(--text); }
+  .tbtn.on-y { background: var(--primary); color: #fff; }
+  .tbtn.on-n { background: #64748b; color: #fff; }
+  .tbtn.on-eh { background: var(--ehigh); color: #fff; }
+  .tbtn.on-em { background: var(--emed); color: #fff; }
+  .tbtn.on-el { background: #64748b; color: #fff; }
+  .tbtn.on-pr { background: var(--prod); color: #fff; }
+  .tbtn.on-ne { background: var(--neut); color: #fff; }
+  .tbtn.on-np { background: var(--nprod); color: #fff; }
+  .qtag { font-size: 0.72rem; font-weight: 800; text-align: center; padding: 3px 6px; border-radius: 6px; background: var(--surface-2); color: var(--muted); }
+  .qtag.q1 { background: var(--q1-bg); color: var(--q1); }
+  .qtag.q2 { background: var(--q2-bg); color: var(--q2); }
+  .qtag.q3 { background: var(--q3-bg); color: var(--q3); }
+  .qtag.q4 { background: var(--q4-bg); color: var(--q4); }
+  .copy-btn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+    border-radius: 6px; width: 28px; height: 28px; cursor: pointer; font-weight: 800; font-size: 0.82rem;
+  }
+  .copy-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+  .ref-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .ref-row input[type="text"] { flex: 1; min-width: 220px; }
+
+  /* Weekly Planner */
+  .wk-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; max-height: 70vh; }
+  table.wk-tbl { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 920px; font-size: 0.78rem; }
+  table.wk-tbl th {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--surface-2); border-bottom: 2px solid var(--border); border-right: 1px solid var(--border);
+    padding: 8px 6px; text-align: center; font-weight: 700;
+  }
+  table.wk-tbl th.wk-col-time, table.wk-tbl td.wk-col-time {
+    position: sticky; left: 0; z-index: 4; background: var(--surface-2);
+    width: 130px; min-width: 130px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.7rem; font-weight: 700; color: var(--muted); text-align: center; border-right: 2px solid var(--border);
+  }
+  table.wk-tbl th.wk-col-time { z-index: 6; }
+  table.wk-tbl td { border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); padding: 2px; background: var(--surface); }
+  table.wk-tbl td.wknd { background: var(--surface-2); }
+  table.wk-tbl input.wk-inp {
+    width: 100%; border: none; background: transparent; padding: 5px 6px;
+    font-size: 0.78rem; color: var(--text); border-radius: 4px;
+  }
+  table.wk-tbl input.wk-inp:focus { background: var(--primary-soft); outline: none; }
+  table.wk-tbl tfoot td {
+    position: sticky; bottom: 0; z-index: 5; background: var(--primary-soft);
+    font-weight: 800; text-align: center; padding: 7px 6px; border-top: 2px solid var(--primary);
+  }
+
+  /* Dashboard */
+  .kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+  @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 14px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+  }
+  .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--kpi-accent, var(--primary)); }
+  .kpi-lbl { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .kpi-val { font-size: 1.45rem; font-weight: 800; margin-top: 4px; }
+  .kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+  .kpi-bar { height: 5px; background: var(--surface-2); border-radius: 99px; margin-top: 7px; overflow: hidden; }
+  .kpi-bar > span { display: block; height: 100%; border-radius: 99px; }
+
+  .grid-hero { display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 16px; margin-bottom: 16px; }
+  .grid-2 { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 1024px) { .grid-hero, .grid-2 { grid-template-columns: 1fr; } }
+
+  .matrix-wrap { display: grid; grid-template-columns: 78px 1fr 1fr; grid-template-rows: auto 1fr 1fr; gap: 9px; }
+  @media (max-width: 580px) {
+    .matrix-wrap { grid-template-columns: 1fr; }
+    .mtx-axis-col, .mtx-axis-row, .mtx-corner { display: none; }
+  }
+  .mtx-corner { display: flex; align-items: center; justify-content: center; font-size: 0.66rem; font-weight: 700; color: var(--muted); text-transform: uppercase; text-align: center; }
+  .mtx-axis-col, .mtx-axis-row {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 7px 8px;
+    text-align: center; cursor: pointer; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  }
+  .mtx-axis-col.active, .mtx-axis-row.active { background: var(--primary-soft); border-color: var(--primary); }
+  .mtx-axis-name { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
+  .mtx-axis-stat { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+
+  .quad {
+    border-radius: 12px; padding: 13px 14px; border: 2px solid transparent; cursor: pointer;
+    transition: transform .14s, opacity .14s; display: flex; flex-direction: column; justify-content: space-between; min-height: 142px;
+  }
+  .quad:hover { transform: translateY(-2px); }
+  .quad.dimmed { opacity: 0.4; }
+  .quad.selected { box-shadow: 0 0 0 3px var(--primary); }
+  .quad.q1 { background: var(--q1-bg); border-color: var(--q1-border); }
+  .quad.q2 { background: var(--q2-bg); border-color: var(--q2-border); }
+  .quad.q3 { background: var(--q3-bg); border-color: var(--q3-border); }
+  .quad.q4 { background: var(--q4-bg); border-color: var(--q4-border); }
+  .quad-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .quad-badge { font-size: 0.66rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; color: #fff; text-transform: uppercase; }
+  .q1 .quad-badge { background: var(--q1); } .q2 .quad-badge { background: var(--q2); }
+  .q3 .quad-badge { background: var(--q3); } .q4 .quad-badge { background: var(--q4); }
+  .quad-hrs { font-size: 1.55rem; font-weight: 800; margin: 8px 0 2px; }
+  .quad-pct { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+  .quad-prod { font-size: 0.74rem; font-weight: 600; margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--border); display: flex; justify-content: space-between; }
+
+  .donut-area { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: center; }
+  .donut-box { position: relative; width: 186px; height: 186px; flex-shrink: 0; }
+  .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
+  .donut-center .big { font-size: 1.35rem; font-weight: 800; }
+  .donut-center .sm { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+  .donut-legend { flex: 1; min-width: 160px; display: flex; flex-direction: column; gap: 7px; }
+  .leg-item {
+    display: flex; align-items: center; justify-content: space-between; padding: 7px 10px;
+    border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; font-size: 0.78rem;
+  }
+  .leg-item.active { background: var(--primary-soft); border-color: var(--primary); }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 7px; }
+
+  .chart-wrap { width: 100%; overflow-x: auto; }
+  svg.chart-svg { width: 100%; height: auto; display: block; }
+  .chart-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+
+  .hm-band { margin-bottom: 9px; }
+  .hm-band-lbl { font-size: 0.68rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+  .hm-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
+  @media (max-width: 680px) { .hm-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  .hm-cell {
+    border-radius: 6px; padding: 5px 2px; text-align: center; cursor: pointer; border: 1px solid var(--border);
+    font-size: 0.64rem; font-weight: 700; min-height: 40px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .hm-cell.pinned { box-shadow: 0 0 0 2.5px var(--primary); }
+
+  /* Task Explorer */
+  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 0.69rem; font-weight: 700; white-space: nowrap; }
+  .b-q1 { background: var(--q1-bg); color: var(--q1); border: 1px solid var(--q1-border); }
+  .b-q2 { background: var(--q2-bg); color: var(--q2); border: 1px solid var(--q2-border); }
+  .b-q3 { background: var(--q3-bg); color: var(--q3); border: 1px solid var(--q3-border); }
+  .b-q4 { background: var(--q4-bg); color: var(--q4); border: 1px solid var(--q4-border); }
+  .b-q0 { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+  .b-prod { background: rgba(16,185,129,0.14); color: #059669; }
+  .b-neut { background: rgba(245,158,11,0.15); color: #b45309; }
+  .b-nprod { background: rgba(239,68,68,0.14); color: #dc2626; }
+  [data-theme="dark"] .b-prod { color: #34d399; }
+  [data-theme="dark"] .b-neut { color: #fbbf24; }
+  [data-theme="dark"] .b-nprod { color: #f87171; }
+  .tt-item {
+    display: grid; grid-template-columns: minmax(180px, 2fr) minmax(120px, 1.2fr) 110px 80px;
+    gap: 10px; align-items: center; padding: 10px 12px; background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: 10px; margin-bottom: 7px; cursor: pointer;
+  }
+  @media (max-width: 720px) { .tt-item { grid-template-columns: 1fr 1fr; } }
+  .day-card { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+  .day-card-hdr { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; background: var(--surface-2); border-bottom: 1px solid var(--border); font-weight: 700; font-size: 0.84rem; flex-wrap: wrap; gap: 6px; }
+  .tl-row { display: grid; grid-template-columns: 165px 1fr auto auto 54px; gap: 8px; align-items: center; padding: 7px 12px; border-bottom: 1px solid var(--border); font-size: 0.8rem; }
+  .tl-row:last-child { border-bottom: none; }
+  @media (max-width: 760px) { .tl-row { grid-template-columns: 1fr auto; } }
+
+  .active-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .active-chips:empty { display: none; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; background: var(--primary-soft); color: var(--primary); border-radius: 999px; padding: 3px 9px; font-size: 0.72rem; font-weight: 700; }
+  .chip button { border: none; background: none; color: inherit; cursor: pointer; font-weight: 800; }
+
+  /* Cloud Setup & Login Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(15,23,42,0.58);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    max-width: 480px; width: 100%; padding: 22px; box-shadow: 0 18px 48px rgba(0,0,0,0.3);
+    max-height: 92vh; overflow-y: auto;
+  }
+  .modal h2 { font-size: 1.1rem; font-weight: 800; margin-bottom: 4px; }
+  .modal p.sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 14px; }
+  .field { margin-bottom: 11px; }
+  .field label { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .field input { width: 100%; }
+  .modal-msg { font-size: 0.78rem; padding: 8px 10px; border-radius: 8px; margin-bottom: 10px; display: none; }
+  .modal-msg.err { display: block; background: var(--q1-bg); color: var(--q1); border: 1px solid var(--q1-border); }
+  .modal-msg.ok { display: block; background: var(--q2-bg); color: var(--q2); border: 1px solid var(--q2-border); }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 999;
+    background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px;
+    font-size: 0.82rem; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .toast.show { opacity: 1; }
+  .empty-state { text-align: center; padding: 28px 14px; color: var(--muted); font-size: 0.86rem; }
+  .happy-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 580px) { .happy-cards { grid-template-columns: 1fr; } }
+  .hcard { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 11px; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="hdr-top">
+      <div class="hdr-title">
+        <h1>Time, Energy &amp; Productivity App</h1>
+        <p><span class="status-dot" id="statusDot"></span><span id="syncMeta">Initializing...</span></p>
+      </div>
+      <div class="hdr-actions">
+        <a class="btn-hdr" id="repoHistoryLink" href="#" target="_blank" rel="noopener" style="display:none" title="View your private GitHub data files & commit history">History</a>
+        <button class="btn-hdr highlight" id="btnCloudModal">GitHub Sync</button>
+        <button class="btn-hdr" id="btnRefresh">Sync Now</button>
+        <button class="btn-hdr" id="btnTheme">Dark Mode</button>
+      </div>
+    </div>
+    <nav class="nav-tabs" id="mainNav">
+      <button class="nav-tab active" data-view="daily">Daily Log (30-Min)</button>
+      <button class="nav-tab" data-view="weekly">Weekly Planner</button>
+      <button class="nav-tab" data-view="dashboard">Dashboard &amp; Matrix</button>
+      <button class="nav-tab" data-view="tasks">Task Explorer</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <!-- ==================== VIEW 1: DAILY LOG ==================== -->
+  <section class="view active" id="view-daily">
+    <div class="sticky-bar">
+      <div class="controls">
+        <button class="btn" id="btnPrevDay">&lt; Prev</button>
+        <input type="date" id="dailyDate">
+        <button class="btn" id="btnToday">Today</button>
+        <button class="btn" id="btnNextDay">Next &gt;</button>
+        <div class="pill-group" id="dailyRangeToggle">
+          <button class="pill active" data-val="day">06:00 AM – 11:00 PM</button>
+          <button class="pill" data-val="all24">Full 24 Hrs</button>
+        </div>
+      </div>
+      <div class="controls">
+        <span id="dailySummaryPill" style="font-size:0.78rem;color:var(--muted);font-weight:700">0.0 hrs logged</span>
+        <select id="icsAlertDay" title="Calendar reminder timing" style="padding:6px 8px;font-size:0.78rem">
+          <option value="5">Alert: 5m before</option>
+          <option value="10">Alert: 10m before</option>
+          <option value="15">Alert: 15m before</option>
+          <option value="0">Alert: At start</option>
+          <option value="-1">No alert</option>
+        </select>
+        <button class="btn" id="btnIcsDay" title="Download .ics file to import into Apple, Google, or Outlook Calendar">Add to Calendar (.ics)</button>
+        <button class="btn btn-primary" id="btnSaveDay">Save Day</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title">Quick Fill Block</div>
+          <div class="card-sub">Fill multiple consecutive 30-min slots in one click (e.g., Sleep 04:00 AM–08:00 AM or Deep Work)</div>
+        </div>
+      </div>
+      <div class="bulk-box">
+        <label>From</label><select id="bfStart"></select>
+        <label>To</label><select id="bfEnd"></select>
+        <input type="text" id="bfTask" placeholder="Task name (e.g., Sleep, Exercise, Deep Work)" style="flex:1;min-width:160px">
+        <select id="bfUrg"><option value="">Urg?</option><option value="Y">Urg: Y</option><option value="N">Urg: N</option></select>
+        <select id="bfImp"><option value="">Imp?</option><option value="Y">Imp: Y</option><option value="N">Imp: N</option></select>
+        <select id="bfEng"><option value="">Energy</option><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option></select>
+        <select id="bfProd"><option value="">Status</option><option value="Productive">Productive</option><option value="Neutral">Neutral</option><option value="Not Productive">Not Productive</option></select>
+        <button class="btn btn-primary" id="btnBulkFill">Apply Block</button>
+      </div>
+
+      <div class="slot-list" id="dailySlotList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title">End-of-Day Reflection</div>
+          <div class="card-sub">Saved alongside your daily log to track what mix of tasks makes you happiest</div>
+        </div>
+      </div>
+      <div class="ref-row">
+        <div class="pill-group" id="refHappyPills">
+          <button class="pill" data-val="Yes">Happy: Yes</button>
+          <button class="pill" data-val="Neutral">Neutral</button>
+          <button class="pill" data-val="No">Happy: No</button>
+          <button class="pill active" data-val="">Clear</button>
+        </div>
+        <input type="text" id="refTakeaway" placeholder="Why did you feel this way? / Key takeaway for tomorrow...">
+        <button class="btn btn-primary" id="btnSaveDayBottom">Save Day</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 2: WEEKLY PLANNER ==================== -->
+  <section class="view" id="view-weekly">
+    <div class="sticky-bar">
+      <div class="controls">
+        <button class="btn" id="btnPrevWeek">&lt; Prev Week</button>
+        <strong id="weekRangeLabel" style="font-size:0.88rem">Week</strong>
+        <button class="btn" id="btnThisWeek">This Week</button>
+        <button class="btn" id="btnNextWeek">Next Week &gt;</button>
+        <div class="pill-group" id="wkRangeToggle">
+          <button class="pill active" data-val="all24">Full 24 Hrs</button>
+          <button class="pill" data-val="day">06:00 AM – 11:00 PM</button>
+        </div>
+      </div>
+      <div class="controls">
+        <select id="icsAlertWeek" title="Calendar reminder timing" style="padding:6px 8px;font-size:0.78rem">
+          <option value="5">Alert: 5m before</option>
+          <option value="10">Alert: 10m before</option>
+          <option value="15">Alert: 15m before</option>
+          <option value="0">Alert: At start</option>
+          <option value="-1">No alert</option>
+        </select>
+        <button class="btn" id="btnIcsWeek" title="Download full week .ics file with reminders">Add Week to Calendar (.ics)</button>
+        <button class="btn btn-primary" id="btnSaveWeek">Save Week Plan</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="controls" style="margin-bottom:12px">
+        <strong style="font-size:0.82rem">Weekly Goal / Focus:</strong>
+        <input type="text" id="weekGoalInput" placeholder="Top priority or theme for this week..." style="flex:1;min-width:220px">
+      </div>
+      <div class="wk-wrap">
+        <table class="wk-tbl" id="weeklyTable"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: DASHBOARD & MATRIX ==================== -->
+  <section class="view" id="view-dashboard">
+    <div class="sticky-bar">
+      <div class="controls">
+        <input type="search" id="fSearch" placeholder="Search tasks..." style="width:165px">
+        <select id="fYear"><option value="all">All Years</option></select>
+        <select id="fQuarter">
+          <option value="all">All Qtrs</option>
+          <option value="1">Q1</option><option value="2">Q2</option><option value="3">Q3</option><option value="4">Q4</option>
+        </select>
+        <select id="fMonth"><option value="all">All Months</option></select>
+        <div class="pill-group" id="pDayType">
+          <button class="pill active" data-val="all">All</button>
+          <button class="pill" data-val="wd">WD</button>
+          <button class="pill" data-val="we">WE</button>
+        </div>
+        <div class="pill-group" id="pEnergy">
+          <button class="pill active" data-val="all">All Eng</button>
+          <button class="pill" data-val="High">High</button>
+          <button class="pill" data-val="Medium">Med</button>
+          <button class="pill" data-val="Low">Low</button>
+        </div>
+        <div class="pill-group" id="pProd">
+          <button class="pill active" data-val="all">All Status</button>
+          <button class="pill" data-val="Productive">Prod</button>
+          <button class="pill" data-val="Neutral">Neut</button>
+          <button class="pill" data-val="Not Productive">Not Prod</button>
+        </div>
+        <button class="btn" id="btnResetFilters">Reset</button>
+      </div>
+      <div class="active-chips" id="activeChips" style="width:100%"></div>
+    </div>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="grid-hero">
+      <div class="card">
+        <div class="card-hdr">
+          <div>
+            <div class="card-title">Eisenhower Priority Matrix</div>
+            <div class="card-sub">Click any quadrant, Urgent, or Important header to cross-filter the entire app</div>
+          </div>
+        </div>
+        <div class="matrix-wrap" id="matrixWrap"></div>
+        <div id="matrixFoot" style="margin-top:10px;font-size:0.74rem;color:var(--muted)"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr">
+          <div>
+            <div class="card-title">Productive Hours Breakdown</div>
+            <div class="card-sub">Click any slice or row to filter by status</div>
+          </div>
+        </div>
+        <div class="donut-area">
+          <div class="donut-box" id="donutBox"></div>
+          <div class="donut-legend" id="donutLegend"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title" id="trendTitle">Productive Hours Trend</div>
+          <div class="card-sub">Switch granularity or metric across months, weeks, and years</div>
+        </div>
+        <div class="controls">
+          <div class="pill-group" id="tGroup">
+            <button class="pill active" data-val="month">Monthly</button>
+            <button class="pill" data-val="week">Weekly</button>
+            <button class="pill" data-val="year">Yearly</button>
+            <button class="pill" data-val="dow">Day of Week</button>
+          </div>
+          <div class="pill-group" id="tSeries">
+            <button class="pill active" data-val="prod">Productivity</button>
+            <button class="pill" data-val="matrix">Matrix (Q1-Q4)</button>
+          </div>
+        </div>
+      </div>
+      <div class="chart-wrap" id="trendChart"></div>
+      <div class="chart-legend" id="trendLegend"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hdr">
+          <div>
+            <div class="card-title">24-Hour Slot Heatmap (30-Min Blocks)</div>
+            <div class="card-sub">Click any tile to filter tasks to that exact 30-min slot</div>
+          </div>
+          <div class="pill-group" id="hmMode">
+            <button class="pill active" data-val="prod">Prod %</button>
+            <button class="pill" data-val="energy">High Eng %</button>
+            <button class="pill" data-val="imp">Imp %</button>
+          </div>
+        </div>
+        <div id="heatmapArea"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr">
+          <div>
+            <div class="card-title" id="sideTitle">Energy x Productive Hours</div>
+            <div class="card-sub" id="sideSub">How energy translates into productive output</div>
+          </div>
+          <div class="pill-group" id="sideTab">
+            <button class="pill active" data-val="energy">Energy</button>
+            <button class="pill" data-val="happy">Happiness</button>
+          </div>
+        </div>
+        <div id="sideBody"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 4: TASK EXPLORER ==================== -->
+  <section class="view" id="view-tasks">
+    <div class="card">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title">Task Explorer &amp; Backup</div>
+          <div class="card-sub">Synced with all Dashboard filters (Year, Month, Matrix, Productivity, Slot &amp; Search)</div>
+        </div>
+        <div class="controls">
+          <input type="search" id="tvSearch" placeholder="Search tasks..." style="width:180px">
+          <div class="pill-group" id="tvMode">
+            <button class="pill active" data-val="grouped">Top Tasks</button>
+            <button class="pill" data-val="timeline">Daily Timeline</button>
+          </div>
+          <label style="font-size:0.75rem;color:var(--muted);font-weight:600;display:inline-flex;align-items:center;gap:4px">
+            <input type="checkbox" id="chkHideRoutine"> Hide routine
+          </label>
+          <button class="btn" id="btnExportCsv">Export CSV</button>
+          <button class="btn" id="btnExportJson">Backup JSON</button>
+          <button class="btn" id="btnRestoreJson">Restore JSON</button>
+          <input type="file" id="inpRestoreFile" accept=".json,application/json" style="display:none">
+        </div>
+      </div>
+      <div id="taskMeta" style="font-size:0.76rem;color:var(--muted);font-weight:600;margin-bottom:10px"></div>
+      <div id="taskBody"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ==================== GITHUB SYNC MODAL ==================== -->
+<div class="modal-backdrop" id="cloudModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h2>GitHub Private Repo Sync</h2>
+      <button class="btn" id="btnCloseModal" style="padding:3px 9px">✕</button>
+    </div>
+    <p class="sub">Connect your private GitHub data repository to sync yearly files (<code>data/2026.json</code>, <code>data/2027.json</code>…) across your laptop and phone with automatic Git history.</p>
+    <div class="modal-msg" id="modalMsg"></div>
+
+    <div id="cfgSection">
+      <div class="field">
+        <label for="inpGhOwner">GitHub Username</label>
+        <input type="text" id="inpGhOwner" placeholder="e.g., jitendrarajput" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="inpGhRepo">Private Data Repository Name</label>
+        <input type="text" id="inpGhRepo" placeholder="time-tracker-data" value="time-tracker-data">
+      </div>
+      <div class="field">
+        <label for="inpGhBranch">Branch Name</label>
+        <input type="text" id="inpGhBranch" placeholder="main" value="main">
+      </div>
+      <div class="field">
+        <label for="inpGhToken">Fine-Grained Personal Access Token (Contents: Read &amp; Write)</label>
+        <input type="password" id="inpGhToken" placeholder="github_pat_..." autocomplete="off">
+      </div>
+      <p style="font-size:0.72rem;color:var(--muted);margin-bottom:12px">
+        Your token stays strictly inside this browser&rsquo;s local storage and is never saved to any public file.
+      </p>
+      <div class="controls" style="justify-content:space-between">
+        <button class="btn btn-primary" id="btnSaveCfg">Test &amp; Connect</button>
+        <button class="btn btn-danger" id="btnClearCfg">Disconnect</button>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div id="connectedActions" style="display:none">
+      <p style="font-size:0.82rem;margin-bottom:10px">Connected to: <strong id="lblRepoSlug"></strong></p>
+      <div class="controls">
+        <button class="btn btn-primary" id="btnPushLocal">Push All Local Data to GitHub</button>
+        <button class="btn" id="btnPullCloud">Pull Latest from GitHub</button>
+      </div>
+      <p style="font-size:0.72rem;color:var(--muted);margin-top:8px">
+        Every <strong>Save Day</strong> or <strong>Save Week Plan</strong> automatically merges with the latest commit on GitHub so your phone and laptop never overwrite each other.
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const DOW_NAMES = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  const LOCAL_DATA_KEY = "tm_github_local_cache_v1";
+  const LOCAL_CFG_KEY = "tm_github_cfg_v1";
+
+  // Build 48 half-hour slots (04:00 AM -> 04:00 AM)
+  const SLOTS = [];
+  for (let i = 0; i < 48; i++) {
+    const m1 = (4 * 60 + i * 30) % 1440;
+    const m2 = (m1 + 30) % 1440;
+    SLOTS.push(fmtMin(m1) + " - " + fmtMin(m2));
+  }
+  function fmtMin(totalMin) {
+    let h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    const ap = h >= 12 ? "PM" : "AM";
+    h = h % 12; if (h === 0) h = 12;
+    return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + " " + ap;
+  }
+  function shortSlot(sl) {
+    const p = sl.split(" - ")[0] || sl;
+    return p.replace(":00 ", "").replace(":30 ", ":30").replace("AM","a").replace("PM","p").replace(/^0/,"");
+  }
+  function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function addDays(dateStr, delta) {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d + delta));
+    return dt.getUTCFullYear() + "-" + String(dt.getUTCMonth() + 1).padStart(2, "0") + "-" + String(dt.getUTCDate()).padStart(2, "0");
+  }
+  function mondayOf(dateStr) {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    const dow = (dt.getUTCDay() + 6) % 7;
+    return addDays(dateStr, -dow);
+  }
+  function isoWeekKey(dateStr) {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    dt.setUTCDate(dt.getUTCDate() + 4 - (dt.getUTCDay() || 7));
+    const ys = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+    const wk = Math.ceil((((dt - ys) / 86400000) + 1) / 7);
+    return dt.getUTCFullYear() + "-W" + String(wk).padStart(2, "0");
+  }
+  function esc(s) {
+    return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function getQuad(u, imp) {
+    const c = (u || "") + (imp || "");
+    if (c === "YY") return "q1";
+    if (c === "NY") return "q2";
+    if (c === "YN") return "q3";
+    if (c === "NN") return "q4";
+    return "";
+  }
+  function fmtPct(a, b) { return b > 0 ? (a / b * 100).toFixed(1) + "%" : "0.0%"; }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+  }
+
+  // ==================== 100% GITHUB YEARLY-JSON SYNC ENGINE ====================
+  const GH_API = "https://api.github.com";
+  let ghCfg = null;         // { owner, repo, branch, token }
+  let ghConnected = false;
+  const yearShas = {};      // "2026" -> git blob sha for data/2026.json
+
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+
+  function base64ToUtf8(b64) {
+    const bin = atob(String(b64 || "").replace(/\s/g, ""));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function getSavedConfig() {
+    try {
+      const ls = JSON.parse(localStorage.getItem(LOCAL_CFG_KEY) || "null");
+      if (ls && ls.owner && ls.repo && ls.token) {
+        return {
+          owner: ls.owner.trim(),
+          repo: ls.repo.trim(),
+          branch: (ls.branch || "main").trim(),
+          token: ls.token.trim()
+        };
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function ghHeaders(hasBody) {
+    const h = {
+      "Accept": "application/vnd.github+json",
+      "Authorization": "Bearer " + ghCfg.token,
+      "X-GitHub-Api-Version": "2022-11-28"
+    };
+    if (hasBody) h["Content-Type"] = "application/json";
+    return h;
+  }
+
+  async function ghRequest(path, options) {
+    const opts = Object.assign({ cache: "no-store" }, options || {});
+    opts.headers = Object.assign(ghHeaders(Boolean(opts.body)), opts.headers || {});
+    const res = await fetch(GH_API + path, opts);
+    if (res.status === 404) return { status: 404, data: null };
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { data = { message: text }; }
+    return { status: res.status, ok: res.ok, data: data };
+  }
+
+  // Fetch a single yearly JSON file (auto-handles files > 1 MB via Git Blobs API)
+  async function fetchRemoteYearFile(year) {
+    const filePath = `data/${year}.json`;
+    const r = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/${filePath}?ref=${encodeURIComponent(ghCfg.branch)}`);
+    if (r.status === 404) return { exists: false, sha: null, content: { logs: {}, reflections: {}, weeklyGoals: {} } };
+    if (!r.ok) throw new Error((r.data && r.data.message) || `GitHub HTTP ${r.status}`);
+
+    const sha = r.data.sha;
+    let rawJson = "";
+    if (r.data.content) {
+      rawJson = base64ToUtf8(r.data.content);
+    } else if (sha) {
+      const b = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/git/blobs/${sha}`);
+      if (!b.ok) throw new Error((b.data && b.data.message) || `Blob HTTP ${b.status}`);
+      rawJson = base64ToUtf8(b.data.content);
+    }
+    const parsed = rawJson ? JSON.parse(rawJson) : {};
+    return {
+      exists: true,
+      sha: sha,
+      content: {
+        logs: parsed.logs || {},
+        reflections: parsed.reflections || {},
+        weeklyGoals: parsed.weeklyGoals || {}
+      }
+    };
+  }
+
+  // Conflict-safe merge & commit for one year file (retries once automatically on 409)
+  async function commitYearPatch(year, applyPatchFn, commitMsg, retryLeft) {
+    const tries = retryLeft === undefined ? 1 : retryLeft;
+    const remote = await fetchRemoteYearFile(year);
+    const merged = remote.content;
+    applyPatchFn(merged);
+
+    // Build cleanly sorted JSON so Git diffs stay readable and tiny
+    const sortedLogs = {};
+    Object.keys(merged.logs).sort().forEach(k => { sortedLogs[k] = merged.logs[k]; });
+    const sortedRefs = {};
+    Object.keys(merged.reflections).sort().forEach(k => { sortedRefs[k] = merged.reflections[k]; });
+    const sortedGoals = {};
+    Object.keys(merged.weeklyGoals).sort().forEach(k => { sortedGoals[k] = merged.weeklyGoals[k]; });
+
+    const outObj = {
+      schemaVersion: 1,
+      year: Number(year),
+      updatedAt: new Date().toISOString(),
+      logs: sortedLogs,
+      reflections: sortedRefs,
+      weeklyGoals: sortedGoals
+    };
+    const encoded = utf8ToBase64(JSON.stringify(outObj, null, 2) + "\n");
+    const body = {
+      message: commitMsg,
+      content: encoded,
+      branch: ghCfg.branch
+    };
+    if (remote.sha) body.sha = remote.sha;
+
+    const filePath = `data/${year}.json`;
+    const putRes = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/${filePath}`, {
+      method: "PUT",
+      body: JSON.stringify(body)
+    });
+
+    if (putRes.status === 409 && tries > 0) {
+      return commitYearPatch(year, applyPatchFn, commitMsg, tries - 1);
+    }
+    if (!putRes.ok) {
+      throw new Error((putRes.data && putRes.data.message) || `GitHub commit failed (${putRes.status})`);
+    }
+    yearShas[String(year)] = putRes.data && putRes.data.content ? putRes.data.content.sha : null;
+    // Update local in-memory store with any other-device records merged in for that year
+    mergeYearIntoStore(outObj);
+    return outObj;
+  }
+
+  function mergeYearIntoStore(yearData) {
+    Object.keys(yearData.logs || {}).forEach(k => {
+      store.logsMap[k] = yearData.logs[k];
+    });
+    Object.keys(yearData.reflections || {}).forEach(d => {
+      store.reflections[d] = yearData.reflections[d];
+    });
+    Object.keys(yearData.weeklyGoals || {}).forEach(wk => {
+      store.weeklyGoals[wk] = yearData.weeklyGoals[wk];
+    });
+  }
+
+  function showModalMsg(text, kind) {
+    const el = document.getElementById("modalMsg");
+    if (!text) { el.className = "modal-msg"; el.textContent = ""; return; }
+    el.className = "modal-msg " + kind;
+    el.textContent = text;
+  }
+
+  function updateCloudUI() {
+    const dot = document.getElementById("statusDot");
+    const meta = document.getElementById("syncMeta");
+    const btnCloud = document.getElementById("btnCloudModal");
+    const connBox = document.getElementById("connectedActions");
+    const histLink = document.getElementById("repoHistoryLink");
+    const cnt = Object.keys(store.logsMap).length;
+
+    if (ghCfg && ghConnected) {
+      const slug = `${ghCfg.owner}/${ghCfg.repo}`;
+      dot.className = "status-dot cloud";
+      meta.textContent = `GitHub Synced (${slug}) · ${cnt} slots`;
+      btnCloud.textContent = "GitHub ✓";
+      connBox.style.display = "block";
+      document.getElementById("lblRepoSlug").textContent = `${slug} (${ghCfg.branch})`;
+      histLink.href = `https://github.com/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/commits/${encodeURIComponent(ghCfg.branch)}`;
+      histLink.style.display = "inline-flex";
+    } else {
+      dot.className = "status-dot";
+      meta.textContent = `Offline Local Mode · ${cnt} slots (click GitHub Sync to connect private repo)`;
+      btnCloud.textContent = "GitHub Sync";
+      connBox.style.display = "none";
+      histLink.style.display = "none";
+    }
+  }
+
+  async function loadFromGitHub() {
+    if (!ghCfg) { loadFromLocal(); return; }
+    document.getElementById("syncMeta").textContent = "Syncing from GitHub...";
+    try {
+      // Verify repo access first
+      const repoCheck = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}`);
+      if (!repoCheck.ok) {
+        const msg = (repoCheck.data && repoCheck.data.message) || `Cannot access repo (HTTP ${repoCheck.status})`;
+        throw new Error(msg);
+      }
+
+      // List data/ folder for yearly YYYY.json files
+      const dirRes = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data?ref=${encodeURIComponent(ghCfg.branch)}`);
+      const yearFiles = [];
+      if (dirRes.status !== 404) {
+        if (!dirRes.ok) throw new Error((dirRes.data && dirRes.data.message) || `GitHub HTTP ${dirRes.status}`);
+        if (Array.isArray(dirRes.data)) {
+          dirRes.data.forEach(item => {
+            const m = String(item.name || "").match(/^(\d{4})\.json$/);
+            if (m) yearFiles.push(m[1]);
+          });
+        }
+      }
+
+      ghConnected = true;
+
+      if (yearFiles.length === 0) {
+        // Brand-new empty private repo — keep any local entries ready to save/push
+        loadFromLocal();
+        updateCloudUI();
+        return;
+      }
+
+      const loadedYears = await Promise.all(yearFiles.sort().map(yr => fetchRemoteYearFile(yr).then(res => ({ yr, res }))));
+      store.logsMap = {};
+      store.reflections = {};
+      store.weeklyGoals = {};
+      loadedYears.forEach(({ yr, res }) => {
+        yearShas[yr] = res.sha;
+        mergeYearIntoStore(res.content);
+      });
+
+      persistLocal();
+      populateYearFilter();
+      updateCloudUI();
+      renderCurrentView();
+    } catch (err) {
+      ghConnected = false;
+      toast("GitHub sync error: " + err.message);
+      loadFromLocal();
+      updateCloudUI();
+    }
+  }
+
+  async function pushAllLocalToGitHub(commitLabel) {
+    if (!ghCfg || !ghConnected) {
+      throw new Error("Connect GitHub first.");
+    }
+    // Group all local logs, reflections, and weekly goals by year
+    const yearsSet = new Set();
+    Object.values(store.logsMap).forEach(e => { if (e && e.date) yearsSet.add(e.date.slice(0, 4)); });
+    Object.keys(store.reflections).forEach(d => { if (d) yearsSet.add(d.slice(0, 4)); });
+    Object.keys(store.weeklyGoals).forEach(wk => { if (wk) yearsSet.add(wk.slice(0, 4)); });
+
+    const years = [...yearsSet].filter(y => /^\d{4}$/.test(y)).sort();
+    if (!years.length) {
+      toast("No entries to upload yet.");
+      return 0;
+    }
+
+    for (const yr of years) {
+      await commitYearPatch(yr, merged => {
+        Object.entries(store.logsMap).forEach(([k, v]) => {
+          if (v && v.date && v.date.startsWith(yr + "-")) merged.logs[k] = v;
+        });
+        Object.entries(store.reflections).forEach(([d, r]) => {
+          if (d.startsWith(yr + "-")) merged.reflections[d] = r;
+        });
+        Object.entries(store.weeklyGoals).forEach(([wk, g]) => {
+          if (wk.startsWith(yr + "-")) merged.weeklyGoals[wk] = g;
+        });
+      }, `${commitLabel || "Sync local data"} (${yr})`);
+    }
+    persistLocal();
+    populateYearFilter();
+    updateCloudUI();
+    renderCurrentView();
+    return years.length;
+  }
+
+  async function initApp() {
+    ghCfg = getSavedConfig();
+    if (ghCfg) {
+      document.getElementById("inpGhOwner").value = ghCfg.owner;
+      document.getElementById("inpGhRepo").value = ghCfg.repo;
+      document.getElementById("inpGhBranch").value = ghCfg.branch;
+      document.getElementById("inpGhToken").value = ghCfg.token;
+      await loadFromGitHub();
+    } else {
+      loadFromLocal();
+      updateCloudUI();
+    }
+  }
+
+  // ==================== LOCAL STORE ====================
+  const store = { logsMap: {}, reflections: {}, weeklyGoals: {} };
+
+  function loadFromLocal() {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(LOCAL_DATA_KEY) || "null"); } catch (e) {}
+    store.logsMap = {};
+    if (saved) {
+      (saved.logs || []).forEach(item => { store.logsMap[item.date + "|" + item.slot] = item; });
+      store.reflections = saved.reflections || {};
+      store.weeklyGoals = saved.weeklyGoals || {};
+    } else {
+      const td = todayStr();
+      [
+        { date: td, slot: SLOTS[12], planned: "Deep Work / Planning", actual: "", urgent: "N", important: "Y", energy: "High", prod: "Productive", hours: 0.5 },
+        { date: td, slot: SLOTS[13], planned: "Deep Work / Planning", actual: "", urgent: "N", important: "Y", energy: "High", prod: "Productive", hours: 0.5 },
+        { date: td, slot: SLOTS[24], planned: "Exercise", actual: "", urgent: "N", important: "Y", energy: "High", prod: "Productive", hours: 0.5 }
+      ].forEach(it => { store.logsMap[it.date + "|" + it.slot] = it; });
+      store.reflections = { [td]: { happy: "Yes", takeaway: "Sample entry — click GitHub Sync to connect your private repo." } };
+      store.weeklyGoals = { [isoWeekKey(td)]: "Stay consistent with 30-min tracking" };
+    }
+    populateYearFilter();
+    renderCurrentView();
+  }
+
+  function persistLocal() {
+    try {
+      localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify({
+        logs: Object.values(store.logsMap),
+        reflections: store.reflections,
+        weeklyGoals: store.weeklyGoals
+      }));
+    } catch (e) {}
+  }
+
+  // ==================== UI STATE ====================
+  const ui = {
+    view: "daily",
+    dailyDate: todayStr(),
+    dailyRange: "day",
+    dailyDirty: false,
+    weekMonday: mondayOf(todayStr()),
+    weekRange: "all24",
+    weekDirty: false,
+    search: "",
+    year: "all",
+    quarter: "all",
+    month: "all",
+    dayType: "all",
+    energy: "all",
+    prod: "all",
+    quad: "all",
+    urgent: "all",
+    important: "all",
+    slotFilter: "",
+    trendGroup: "month",
+    trendSeries: "prod",
+    hmMode: "prod",
+    sideTab: "energy",
+    tvMode: "grouped",
+    hideRoutine: false
+  };
+
+  // Modal Events
+  const modal = document.getElementById("cloudModal");
+  document.getElementById("btnCloudModal").addEventListener("click", () => { showModalMsg("", ""); modal.classList.add("open"); });
+  document.getElementById("btnCloseModal").addEventListener("click", () => modal.classList.remove("open"));
+  modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
+
+  document.getElementById("btnSaveCfg").addEventListener("click", async () => {
+    const owner = document.getElementById("inpGhOwner").value.trim();
+    const repo = document.getElementById("inpGhRepo").value.trim();
+    const branch = document.getElementById("inpGhBranch").value.trim() || "main";
+    const token = document.getElementById("inpGhToken").value.trim();
+    if (!owner || !repo || !token) {
+      showModalMsg("Please fill in your GitHub Username, Private Data Repo Name, and Personal Access Token.", "err");
+      return;
+    }
+    ghCfg = { owner, repo, branch, token };
+    showModalMsg("Testing connection to " + owner + "/" + repo + "...", "ok");
+    try {
+      const check = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`);
+      if (!check.ok) {
+        ghConnected = false;
+        const msg = check.status === 401 ? "Invalid token (401 Unauthorized). Check your Personal Access Token."
+          : check.status === 404 ? `Repository '${owner}/${repo}' not found or token lacks access to it.`
+          : ((check.data && check.data.message) || `GitHub HTTP ${check.status}`);
+        showModalMsg(msg, "err");
+        return;
+      }
+      localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(ghCfg));
+      ghConnected = true;
+      await loadFromGitHub();
+      showModalMsg(`Connected to ${owner}/${repo}! Your device is now synced.`, "ok");
+      toast("Connected to GitHub Private Repo!");
+    } catch (err) {
+      ghConnected = false;
+      showModalMsg("Connection failed: " + err.message, "err");
+    }
+  });
+
+  document.getElementById("btnClearCfg").addEventListener("click", () => {
+    localStorage.removeItem(LOCAL_CFG_KEY);
+    ghCfg = null; ghConnected = false;
+    document.getElementById("inpGhToken").value = "";
+    showModalMsg("Disconnected. App is now in Offline Local Mode.", "ok");
+    updateCloudUI();
+  });
+
+  document.getElementById("btnPushLocal").addEventListener("click", async () => {
+    try {
+      showModalMsg("Uploading local entries to GitHub...", "ok");
+      const n = await pushAllLocalToGitHub("Upload local data");
+      showModalMsg(`Synced ${n} yearly file(s) to GitHub!`, "ok");
+      toast("Uploaded all local data to GitHub!");
+    } catch (err) {
+      showModalMsg("Upload error: " + err.message, "err");
+    }
+  });
+
+  document.getElementById("btnPullCloud").addEventListener("click", async () => {
+    showModalMsg("Pulling latest files from GitHub...", "ok");
+    await loadFromGitHub();
+    showModalMsg("Pulled latest data from GitHub!", "ok");
+    toast("Synced latest from GitHub!");
+  });
+
+  document.getElementById("btnRefresh").addEventListener("click", async () => {
+    if (ghCfg) { await loadFromGitHub(); toast("Synced with GitHub!"); }
+    else { loadFromLocal(); toast("Refreshed local view"); }
+  });
+
+  // Populate static selects
+  const bfStart = document.getElementById("bfStart");
+  const bfEnd = document.getElementById("bfEnd");
+  SLOTS.forEach((sl, idx) => {
+    const o1 = document.createElement("option"); o1.value = idx; o1.textContent = sl.split(" - ")[0];
+    const o2 = document.createElement("option"); o2.value = idx; o2.textContent = sl.split(" - ")[1];
+    bfStart.appendChild(o1); bfEnd.appendChild(o2);
+  });
+  bfStart.value = "8"; bfEnd.value = "11";
+
+  const fMonth = document.getElementById("fMonth");
+  MONTH_NAMES.forEach((m, i) => {
+    const o = document.createElement("option"); o.value = String(i + 1); o.textContent = m;
+    fMonth.appendChild(o);
+  });
+
+  // Theme
+  const btnTheme = document.getElementById("btnTheme");
+  function setTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    btnTheme.textContent = t === "dark" ? "Light Mode" : "Dark Mode";
+    try { localStorage.setItem("tm_sb_theme", t); } catch (e) {}
+  }
+  try { if (localStorage.getItem("tm_sb_theme") === "dark") setTheme("dark"); } catch (e) {}
+  btnTheme.addEventListener("click", () => setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+
+  // Main Navigation
+  document.getElementById("mainNav").querySelectorAll(".nav-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      ui.view = btn.dataset.view;
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + ui.view));
+      renderCurrentView();
+    });
+  });
+
+  // ==================== VIEW 1: DAILY LOG ====================
+  function markDailyDirty(isDirty) {
+    ui.dailyDirty = isDirty;
+    ["btnSaveDay", "btnSaveDayBottom"].forEach(id => {
+      const b = document.getElementById(id);
+      b.classList.toggle("btn-dirty", isDirty);
+      b.textContent = isDirty ? "Save Day *" : "Save Day";
+    });
+  }
+
+  function getOrInitEntry(dateStr, slot) {
+    const k = dateStr + "|" + slot;
+    if (!store.logsMap[k]) {
+      store.logsMap[k] = { date: dateStr, slot: slot, planned: "", actual: "", urgent: "", important: "", energy: "", prod: "", hours: 0.5 };
+    }
+    return store.logsMap[k];
+  }
+
+  function renderDaily() {
+    document.getElementById("dailyDate").value = ui.dailyDate;
+    const indices = ui.dailyRange === "day"
+      ? Array.from({ length: 34 }, (_, i) => i + 4)
+      : Array.from({ length: 48 }, (_, i) => i);
+
+    let loggedCount = 0;
+    SLOTS.forEach(sl => {
+      const e = store.logsMap[ui.dailyDate + "|" + sl];
+      if (e && (e.actual || e.planned || e.urgent || e.important || e.energy || e.prod)) loggedCount++;
+    });
+    document.getElementById("dailySummaryPill").textContent = (loggedCount * 0.5).toFixed(1) + " hrs logged today";
+
+    const listEl = document.getElementById("dailySlotList");
+    listEl.innerHTML = indices.map(si => {
+      const sl = SLOTS[si];
+      const e = store.logsMap[ui.dailyDate + "|" + sl] || { planned: "", actual: "", urgent: "", important: "", energy: "", prod: "" };
+      const displayTask = e.actual || e.planned || "";
+      const q = getQuad(e.urgent, e.important);
+      const filled = displayTask || e.urgent || e.important || e.energy || e.prod;
+      const planHint = e.planned ? `<span class="slot-plan-hint">Weekly plan: ${esc(e.planned)}</span>` : "";
+
+      return `<div class="slot-card ${filled ? "filled" : ""} ${q}" data-si="${si}">
+        <div class="slot-time-wrap"><span class="slot-time">${sl}</span></div>
+        <div class="slot-task-wrap">
+          <input type="text" class="slot-task-input" value="${esc(displayTask)}" placeholder="What did you work on?">
+          ${planHint}
+        </div>
+        <div class="tap-grp">
+          <span class="tap-lbl">Urg</span>
+          <button class="tbtn ${e.urgent==="Y"?"on-y":""}" data-field="urgent" data-val="Y">Y</button>
+          <button class="tbtn ${e.urgent==="N"?"on-n":""}" data-field="urgent" data-val="N">N</button>
+        </div>
+        <div class="tap-grp">
+          <span class="tap-lbl">Imp</span>
+          <button class="tbtn ${e.important==="Y"?"on-y":""}" data-field="important" data-val="Y">Y</button>
+          <button class="tbtn ${e.important==="N"?"on-n":""}" data-field="important" data-val="N">N</button>
+        </div>
+        <div class="tap-grp">
+          <span class="tap-lbl">Eng</span>
+          <button class="tbtn ${e.energy==="High"?"on-eh":""}" data-field="energy" data-val="High">H</button>
+          <button class="tbtn ${e.energy==="Medium"?"on-em":""}" data-field="energy" data-val="Medium">M</button>
+          <button class="tbtn ${e.energy==="Low"?"on-el":""}" data-field="energy" data-val="Low">L</button>
+        </div>
+        <div class="tap-grp">
+          <button class="tbtn ${e.prod==="Productive"?"on-pr":""}" data-field="prod" data-val="Productive">Prod</button>
+          <button class="tbtn ${e.prod==="Neutral"?"on-ne":""}" data-field="prod" data-val="Neutral">Neut</button>
+          <button class="tbtn ${e.prod==="Not Productive"?"on-np":""}" data-field="prod" data-val="Not Productive">No</button>
+        </div>
+        <span class="qtag ${q}">${q ? q.toUpperCase() : "—"}</span>
+        <button class="copy-btn" title="Copy previous 30-min slot" data-copy="${si}">↓</button>
+      </div>`;
+    }).join("");
+
+    listEl.querySelectorAll(".slot-card").forEach(card => {
+      const si = Number(card.dataset.si);
+      const sl = SLOTS[si];
+      const inp = card.querySelector(".slot-task-input");
+      inp.addEventListener("input", () => {
+        const entry = getOrInitEntry(ui.dailyDate, sl);
+        const v = inp.value.trim();
+        if (entry.planned && v === entry.planned) { entry.actual = ""; }
+        else { entry.actual = v; if (!v) entry.planned = ""; }
+        markDailyDirty(true);
+      });
+      card.querySelectorAll(".tbtn").forEach(b => {
+        b.addEventListener("click", () => {
+          const entry = getOrInitEntry(ui.dailyDate, sl);
+          const f = b.dataset.field, val = b.dataset.val;
+          entry[f] = (entry[f] === val) ? "" : val;
+          markDailyDirty(true);
+          renderDaily();
+        });
+      });
+      card.querySelector(".copy-btn").addEventListener("click", () => {
+        if (si === 0) return;
+        const prev = store.logsMap[ui.dailyDate + "|" + SLOTS[si - 1]];
+        if (!prev) return;
+        const entry = getOrInitEntry(ui.dailyDate, sl);
+        entry.actual = prev.actual || prev.planned || "";
+        entry.urgent = prev.urgent; entry.important = prev.important;
+        entry.energy = prev.energy; entry.prod = prev.prod;
+        markDailyDirty(true);
+        renderDaily();
+      });
+    });
+
+    const ref = store.reflections[ui.dailyDate] || { happy: "", takeaway: "" };
+    document.getElementById("refTakeaway").value = ref.takeaway || "";
+    document.getElementById("refHappyPills").querySelectorAll(".pill").forEach(b => {
+      b.classList.toggle("active", b.dataset.val === (ref.happy || ""));
+    });
+  }
+
+  document.getElementById("btnPrevDay").addEventListener("click", () => { ui.dailyDate = addDays(ui.dailyDate, -1); markDailyDirty(false); renderDaily(); });
+  document.getElementById("btnNextDay").addEventListener("click", () => { ui.dailyDate = addDays(ui.dailyDate, 1); markDailyDirty(false); renderDaily(); });
+  document.getElementById("btnToday").addEventListener("click", () => { ui.dailyDate = todayStr(); markDailyDirty(false); renderDaily(); });
+  document.getElementById("dailyDate").addEventListener("change", e => { if (e.target.value) { ui.dailyDate = e.target.value; markDailyDirty(false); renderDaily(); } });
+  document.getElementById("dailyRangeToggle").querySelectorAll(".pill").forEach(b => {
+    b.addEventListener("click", () => {
+      ui.dailyRange = b.dataset.val;
+      document.getElementById("dailyRangeToggle").querySelectorAll(".pill").forEach(x => x.classList.toggle("active", x === b));
+      renderDaily();
+    });
+  });
+
+  document.getElementById("btnBulkFill").addEventListener("click", () => {
+    let s = Number(bfStart.value), e = Number(bfEnd.value);
+    if (e < s) { const tmp = s; s = e; e = tmp; }
+    const task = document.getElementById("bfTask").value.trim();
+    const u = document.getElementById("bfUrg").value;
+    const imp = document.getElementById("bfImp").value;
+    const eng = document.getElementById("bfEng").value;
+    const prd = document.getElementById("bfProd").value;
+    if (!task && !u && !imp && !eng && !prd) { toast("Enter a task name or rating first."); return; }
+    for (let i = s; i <= e; i++) {
+      const entry = getOrInitEntry(ui.dailyDate, SLOTS[i]);
+      if (task) entry.actual = task;
+      if (u) entry.urgent = u;
+      if (imp) entry.important = imp;
+      if (eng) entry.energy = eng;
+      if (prd) entry.prod = prd;
+    }
+    markDailyDirty(true);
+    renderDaily();
+    toast(`Filled ${e - s + 1} slots (${((e - s + 1) * 0.5).toFixed(1)} hrs) — click Save Day`);
+  });
+
+  document.getElementById("refHappyPills").querySelectorAll(".pill").forEach(b => {
+    b.addEventListener("click", () => {
+      if (!store.reflections[ui.dailyDate]) store.reflections[ui.dailyDate] = { happy: "", takeaway: "" };
+      store.reflections[ui.dailyDate].happy = b.dataset.val;
+      markDailyDirty(true);
+      renderDaily();
+    });
+  });
+  document.getElementById("refTakeaway").addEventListener("input", e => {
+    if (!store.reflections[ui.dailyDate]) store.reflections[ui.dailyDate] = { happy: "", takeaway: "" };
+    store.reflections[ui.dailyDate].takeaway = e.target.value;
+    markDailyDirty(true);
+  });
+
+  async function saveCurrentDay() {
+    const dayDate = ui.dailyDate;
+    const yr = dayDate.slice(0, 4);
+    const dayEntries = {};
+    SLOTS.forEach(sl => {
+      const k = dayDate + "|" + sl;
+      const e = store.logsMap[k];
+      if (!e || (!e.planned && !e.actual && !e.urgent && !e.important && !e.energy && !e.prod)) {
+        delete store.logsMap[k];
+      } else {
+        dayEntries[k] = Object.assign({}, e);
+      }
+    });
+    const ref = store.reflections[dayDate] || { happy: "", takeaway: "" };
+    if (!ref.happy && !ref.takeaway) delete store.reflections[dayDate];
+
+    persistLocal();
+    populateYearFilter();
+
+    if (ghCfg && ghConnected) {
+      ["btnSaveDay", "btnSaveDayBottom"].forEach(id => { document.getElementById(id).textContent = "Committing..."; });
+      try {
+        await commitYearPatch(yr, merged => {
+          // Clear previous slots for this exact date only, then apply current slots
+          Object.keys(merged.logs).forEach(k => {
+            if (k.startsWith(dayDate + "|")) delete merged.logs[k];
+          });
+          Object.keys(dayEntries).forEach(k => { merged.logs[k] = dayEntries[k]; });
+          if (ref.happy || ref.takeaway) merged.reflections[dayDate] = { happy: ref.happy || "", takeaway: ref.takeaway || "" };
+          else delete merged.reflections[dayDate];
+        }, `Update daily log ${dayDate}`);
+        persistLocal();
+        markDailyDirty(false);
+        updateCloudUI();
+        toast(`Saved ${dayDate} to GitHub (data/${yr}.json)!`);
+      } catch (err) {
+        markDailyDirty(true);
+        toast("GitHub save error: " + err.message);
+      }
+    } else {
+      markDailyDirty(false);
+      updateCloudUI();
+      toast("Saved locally (connect GitHub Sync to save to cloud)");
+    }
+  }
+  document.getElementById("btnSaveDay").addEventListener("click", saveCurrentDay);
+  document.getElementById("btnSaveDayBottom").addEventListener("click", saveCurrentDay);
+
+  // ==================== VIEW 2: WEEKLY PLANNER ====================
+  const weekEdits = {};
+
+  function markWeekDirty(isDirty) {
+    ui.weekDirty = isDirty;
+    const b = document.getElementById("btnSaveWeek");
+    b.classList.toggle("btn-dirty", isDirty);
+    b.textContent = isDirty ? "Save Week Plan *" : "Save Week Plan";
+  }
+
+  function renderWeekly() {
+    const mon = ui.weekMonday;
+    const sun = addDays(mon, 6);
+    const wkKey = isoWeekKey(mon);
+    document.getElementById("weekRangeLabel").textContent = wkKey + " · " + mon + " to " + sun;
+    document.getElementById("weekGoalInput").value = store.weeklyGoals[wkKey] || "";
+
+    const days = Array.from({ length: 7 }, (_, i) => addDays(mon, i));
+    const indices = ui.weekRange === "day"
+      ? Array.from({ length: 34 }, (_, i) => i + 4)
+      : Array.from({ length: 48 }, (_, i) => i);
+
+    let html = `<thead><tr><th class="wk-col-time">30-Min Slot</th>`;
+    days.forEach((ds, i) => {
+      const parts = ds.split("-");
+      html += `<th>${DOW_NAMES[i]}<br><span style="font-size:0.7rem;color:var(--muted)">${MONTH_NAMES[Number(parts[1])-1]} ${Number(parts[2])}</span></th>`;
+    });
+    html += `</tr></thead><tbody>`;
+
+    indices.forEach(si => {
+      const sl = SLOTS[si];
+      html += `<tr><td class="wk-col-time">${sl}</td>`;
+      days.forEach((ds, di) => {
+        const k = ds + "|" + sl;
+        const val = (k in weekEdits) ? weekEdits[k] : (store.logsMap[k] ? store.logsMap[k].planned : "");
+        html += `<td class="${di>=5?"wknd":""}"><input type="text" class="wk-inp" data-d="${ds}" data-sl="${esc(sl)}" value="${esc(val)}" placeholder="—"></td>`;
+      });
+      html += `</tr>`;
+    });
+
+    html += `</tbody><tfoot><tr><td class="wk-col-time">Planned Hrs</td>`;
+    days.forEach(ds => {
+      let cnt = 0;
+      SLOTS.forEach(sl => {
+        const k = ds + "|" + sl;
+        const v = (k in weekEdits) ? weekEdits[k] : (store.logsMap[k] ? store.logsMap[k].planned : "");
+        if (v && v.trim()) cnt++;
+      });
+      html += `<td id="wktot-${ds}">${(cnt * 0.5).toFixed(1)}h</td>`;
+    });
+    html += `</tr></tfoot>`;
+
+    const tbl = document.getElementById("weeklyTable");
+    tbl.innerHTML = html;
+
+    tbl.querySelectorAll(".wk-inp").forEach(inp => {
+      inp.addEventListener("input", () => {
+        const ds = inp.dataset.d, sl = inp.dataset.sl;
+        weekEdits[ds + "|" + sl] = inp.value;
+        markWeekDirty(true);
+        let cnt = 0;
+        SLOTS.forEach(s => {
+          const kk = ds + "|" + s;
+          const v = (kk in weekEdits) ? weekEdits[kk] : (store.logsMap[kk] ? store.logsMap[kk].planned : "");
+          if (v && v.trim()) cnt++;
+        });
+        const td = document.getElementById("wktot-" + ds);
+        if (td) td.textContent = (cnt * 0.5).toFixed(1) + "h";
+      });
+    });
+  }
+
+  document.getElementById("btnPrevWeek").addEventListener("click", () => { ui.weekMonday = addDays(ui.weekMonday, -7); renderWeekly(); });
+  document.getElementById("btnNextWeek").addEventListener("click", () => { ui.weekMonday = addDays(ui.weekMonday, 7); renderWeekly(); });
+  document.getElementById("btnThisWeek").addEventListener("click", () => { ui.weekMonday = mondayOf(todayStr()); renderWeekly(); });
+  document.getElementById("wkRangeToggle").querySelectorAll(".pill").forEach(b => {
+    b.addEventListener("click", () => {
+      ui.weekRange = b.dataset.val;
+      document.getElementById("wkRangeToggle").querySelectorAll(".pill").forEach(x => x.classList.toggle("active", x === b));
+      renderWeekly();
+    });
+  });
+  document.getElementById("weekGoalInput").addEventListener("input", () => markWeekDirty(true));
+
+  document.getElementById("btnSaveWeek").addEventListener("click", async () => {
+    const wkKey = isoWeekKey(ui.weekMonday);
+    const goal = document.getElementById("weekGoalInput").value.trim();
+    if (goal) store.weeklyGoals[wkKey] = goal; else delete store.weeklyGoals[wkKey];
+
+    // Track per-year updates (a week around New Year can span two years!)
+    const touchedYears = new Set([wkKey.slice(0, 4)]);
+    const plannedUpdates = {}; // key -> { date, slot, planned }
+
+    Object.keys(weekEdits).forEach(k => {
+      const [ds, sl] = k.split("|");
+      const val = weekEdits[k].trim();
+      touchedYears.add(ds.slice(0, 4));
+      plannedUpdates[k] = { date: ds, slot: sl, planned: val };
+      const entry = getOrInitEntry(ds, sl);
+      entry.planned = val;
+      if (!entry.planned && !entry.actual && !entry.urgent && !entry.important && !entry.energy && !entry.prod) {
+        delete store.logsMap[k];
+      }
+      delete weekEdits[k];
+    });
+
+    persistLocal();
+    populateYearFilter();
+
+    if (ghCfg && ghConnected) {
+      document.getElementById("btnSaveWeek").textContent = "Committing...";
+      try {
+        for (const yr of [...touchedYears].sort()) {
+          await commitYearPatch(yr, merged => {
+            if (wkKey.startsWith(yr + "-")) {
+              if (goal) merged.weeklyGoals[wkKey] = goal;
+              else delete merged.weeklyGoals[wkKey];
+            }
+            Object.entries(plannedUpdates).forEach(([k, p]) => {
+              if (!p.date.startsWith(yr + "-")) return;
+              const prev = merged.logs[k] || { date: p.date, slot: p.slot, planned: "", actual: "", urgent: "", important: "", energy: "", prod: "", hours: 0.5 };
+              prev.planned = p.planned;
+              if (!prev.planned && !prev.actual && !prev.urgent && !prev.important && !prev.energy && !prev.prod) {
+                delete merged.logs[k];
+              } else {
+                merged.logs[k] = prev;
+              }
+            });
+          }, `Update weekly plan ${wkKey}`);
+        }
+        persistLocal();
+        markWeekDirty(false);
+        updateCloudUI();
+        toast(`Week ${wkKey} saved to GitHub & synced to Daily Log!`);
+      } catch (err) {
+        markWeekDirty(true);
+        toast("GitHub save error: " + err.message);
+      }
+    } else {
+      markWeekDirty(false);
+      updateCloudUI();
+      toast("Week plan saved locally & synced to Daily Log!");
+    }
+  });
+
+  // ==================== VIEW 3 & 4: DASHBOARD + TASK EXPLORER ====================
+  function populateYearFilter() {
+    const yrs = [...new Set(Object.values(store.logsMap).map(r => Number(r.date.slice(0, 4))).filter(Boolean))].sort();
+    const sel = document.getElementById("fYear");
+    const cur = sel.value;
+    sel.innerHTML = `<option value="all">All Years</option>` + yrs.map(y => `<option value="${y}">${y}</option>`).join("");
+    if (yrs.includes(Number(cur))) sel.value = cur;
+  }
+
+  function parseDateInfo(ds) {
+    const [y, m, d] = ds.split("-").map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    const dow = (dt.getUTCDay() + 6) % 7;
+    return { year: y, month: m, quarter: Math.ceil(m / 3), dow: dow, isWeekend: dow >= 5, ym: ds.slice(0, 7), wk: isoWeekKey(ds) };
+  }
+
+  function filterLogs(opts = {}) {
+    const qStr = ui.search.toLowerCase();
+    return Object.values(store.logsMap).filter(r => {
+      const di = parseDateInfo(r.date);
+      if (ui.year !== "all" && di.year !== Number(ui.year)) return false;
+      if (ui.quarter !== "all" && di.quarter !== Number(ui.quarter)) return false;
+      if (ui.month !== "all" && di.month !== Number(ui.month)) return false;
+      if (ui.dayType === "wd" && di.isWeekend) return false;
+      if (ui.dayType === "we" && !di.isWeekend) return false;
+      if (!opts.ignoreSlot && ui.slotFilter && r.slot !== ui.slotFilter) return false;
+      if (ui.energy !== "all" && r.energy !== ui.energy) return false;
+      if (!opts.ignoreProd && ui.prod !== "all" && r.prod !== ui.prod) return false;
+      const q = getQuad(r.urgent, r.important);
+      if (!opts.ignoreQuad) {
+        if (ui.quad !== "all" && q !== ui.quad) return false;
+        if (ui.urgent !== "all" && r.urgent !== ui.urgent) return false;
+        if (ui.important !== "all" && r.important !== ui.important) return false;
+      }
+      if (qStr) {
+        const task = (r.actual || r.planned || "").toLowerCase();
+        if (!task.includes(qStr) && !(r.planned || "").toLowerCase().includes(qStr)) return false;
+      }
+      return true;
+    });
+  }
+
+  function syncFilterUI() {
+    document.getElementById("fSearch").value = ui.search;
+    document.getElementById("tvSearch").value = ui.search;
+    document.getElementById("fYear").value = ui.year;
+    document.getElementById("fQuarter").value = ui.quarter;
+    document.getElementById("fMonth").value = ui.month;
+    [["pDayType","dayType"],["pEnergy","energy"],["pProd","prod"],["tGroup","trendGroup"],["tSeries","trendSeries"],["hmMode","hmMode"],["sideTab","sideTab"],["tvMode","tvMode"]].forEach(([id, key]) => {
+      document.getElementById(id).querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === ui[key]));
+    });
+    const chips = [];
+    if (ui.search) chips.push([`Task: "${ui.search}"`, () => ui.search = ""]);
+    if (ui.year !== "all") chips.push(["Year: " + ui.year, () => ui.year = "all"]);
+    if (ui.quarter !== "all") chips.push(["Q" + ui.quarter, () => ui.quarter = "all"]);
+    if (ui.month !== "all") chips.push([MONTH_NAMES[Number(ui.month)-1], () => ui.month = "all"]);
+    if (ui.dayType !== "all") chips.push([ui.dayType === "wd" ? "Weekdays" : "Weekends", () => ui.dayType = "all"]);
+    if (ui.energy !== "all") chips.push(["Energy: " + ui.energy, () => ui.energy = "all"]);
+    if (ui.prod !== "all") chips.push(["Status: " + ui.prod, () => ui.prod = "all"]);
+    if (ui.quad !== "all") chips.push([ui.quad.toUpperCase(), () => ui.quad = "all"]);
+    if (ui.urgent !== "all") chips.push(["Urgent: " + ui.urgent, () => ui.urgent = "all"]);
+    if (ui.important !== "all") chips.push(["Important: " + ui.important, () => ui.important = "all"]);
+    if (ui.slotFilter) chips.push(["Slot: " + ui.slotFilter, () => ui.slotFilter = ""]);
+
+    const box = document.getElementById("activeChips");
+    box.innerHTML = "";
+    chips.forEach(([txt, fn]) => {
+      const c = document.createElement("span"); c.className = "chip"; c.textContent = txt + " ";
+      const b = document.createElement("button"); b.textContent = "×";
+      b.addEventListener("click", () => { fn(); syncFilterUI(); renderCurrentView(); });
+      c.appendChild(b); box.appendChild(c);
+    });
+  }
+
+  function renderDashboard() {
+    syncFilterUI();
+    const recs = filterLogs();
+    const recsNoQ = filterLogs({ ignoreQuad: true });
+    const recsNoP = filterLogs({ ignoreProd: true });
+    const recsNoS = filterLogs({ ignoreSlot: true });
+
+    let tot = 0, cls = 0, imp = 0, q2 = 0, prod = 0, pDen = 0, highE = 0, eDen = 0;
+    const daysSet = new Set();
+    recs.forEach(r => {
+      const h = r.hours || 0.5;
+      tot += h; daysSet.add(r.date);
+      const q = getQuad(r.urgent, r.important);
+      if (q) { cls += h; if (q === "q1" || q === "q2") imp += h; if (q === "q2") q2 += h; }
+      if (r.prod) { pDen += h; if (r.prod === "Productive") prod += h; }
+      if (r.energy) { eDen += h; if (r.energy === "High") highE += h; }
+    });
+    let hTot = 0, hYes = 0;
+    Object.keys(store.reflections).forEach(ds => {
+      const di = parseDateInfo(ds);
+      if (ui.year !== "all" && di.year !== Number(ui.year)) return;
+      if (ui.quarter !== "all" && di.quarter !== Number(ui.quarter)) return;
+      if (ui.month !== "all" && di.month !== Number(ui.month)) return;
+      if (store.reflections[ds].happy) { hTot++; if (store.reflections[ds].happy === "Yes") hYes++; }
+    });
+
+    const kpis = [
+      { lbl: "Logged Hours", val: tot.toFixed(1) + " hrs", sub: daysSet.size + " day(s)", acc: "var(--primary)" },
+      { lbl: "Productive Hours", val: prod.toFixed(1) + " hrs", sub: fmtPct(prod, pDen) + " of rated", acc: "var(--prod)", bar: pDen ? prod/pDen*100 : 0 },
+      { lbl: "Important (Q1+Q2)", val: fmtPct(imp, cls), sub: imp.toFixed(1) + " hrs classified", acc: "var(--q1)", bar: cls ? imp/cls*100 : 0 },
+      { lbl: "Q2 Schedule (NY)", val: fmtPct(q2, cls), sub: q2.toFixed(1) + " proactive hrs", acc: "var(--q2)", bar: cls ? q2/cls*100 : 0 },
+      { lbl: "High Energy", val: highE.toFixed(1) + " hrs", sub: fmtPct(highE, eDen) + " of rated", acc: "var(--ehigh)", bar: eDen ? highE/eDen*100 : 0 },
+      { lbl: "Happy Days", val: hTot ? fmtPct(hYes, hTot) : "—", sub: hTot ? `${hYes}/${hTot} days` : "Log reflections", acc: "var(--q3)", bar: hTot ? hYes/hTot*100 : 0 }
+    ];
+    document.getElementById("kpiGrid").innerHTML = kpis.map(k => `
+      <div class="kpi" style="--kpi-accent:${k.acc}">
+        <div class="kpi-lbl">${k.lbl}</div>
+        <div class="kpi-val">${k.val}</div>
+        <div class="kpi-sub">${k.sub}</div>
+        ${k.bar !== undefined ? `<div class="kpi-bar"><span style="width:${Math.min(100,k.bar)}%;background:${k.acc}"></span></div>` : ""}
+      </div>`).join("");
+
+    // Matrix
+    const qH = { q1:0, q2:0, q3:0, q4:0, none:0 };
+    const qP = { q1:0, q2:0, q3:0, q4:0 }, qPD = { q1:0, q2:0, q3:0, q4:0 };
+    recsNoQ.forEach(r => {
+      const h = r.hours || 0.5, q = getQuad(r.urgent, r.important) || "none";
+      qH[q] += h;
+      if (q !== "none" && r.prod) { qPD[q] += h; if (r.prod === "Productive") qP[q] += h; }
+    });
+    const clsT = qH.q1 + qH.q2 + qH.q3 + qH.q4;
+    const urgY = qH.q1 + qH.q3, urgN = qH.q2 + qH.q4, impY = qH.q1 + qH.q2, impN = qH.q3 + qH.q4;
+    const qInfo = {
+      q1: ["Do First", "YY", "Urgent & Important"],
+      q2: ["Schedule", "NY", "Not Urgent & Important"],
+      q3: ["Delegate", "YN", "Urgent & Not Important"],
+      q4: ["Eliminate", "NN", "Not Urgent & Not Important"]
+    };
+    const isDim = q => (ui.quad !== "all" && ui.quad !== q) || (ui.urgent === "Y" && q !== "q1" && q !== "q3") || (ui.urgent === "N" && q !== "q2" && q !== "q4") || (ui.important === "Y" && q !== "q1" && q !== "q2") || (ui.important === "N" && q !== "q3" && q !== "q4");
+    const qCard = q => `
+      <div class="quad ${q} ${ui.quad===q?"selected":""} ${isDim(q)?"dimmed":""}" data-q="${q}">
+        <div>
+          <div class="quad-top"><span class="quad-badge">${qInfo[q][0]}</span><span style="font-size:0.7rem;color:var(--muted);font-weight:700">${q.toUpperCase()} · ${qInfo[q][1]}</span></div>
+          <div style="font-size:0.84rem;font-weight:700;margin-top:4px">${qInfo[q][2]}</div>
+          <div class="quad-hrs">${qH[q].toFixed(1)} <span style="font-size:0.8rem;color:var(--muted)">hrs</span></div>
+          <div class="quad-pct">${fmtPct(qH[q], clsT)} of matrix</div>
+        </div>
+        <div class="quad-prod"><span>Productive: <strong>${qP[q].toFixed(1)}h</strong></span><span>${qPD[q]?fmtPct(qP[q],qPD[q]):"—"}</span></div>
+      </div>`;
+    const mw = document.getElementById("matrixWrap");
+    mw.innerHTML = `
+      <div class="mtx-corner">Priority<br>Matrix</div>
+      <div class="mtx-axis-col ${ui.urgent==="Y"?"active":""}" data-urg="Y"><span class="mtx-axis-name">Urgent (Y)</span><span class="mtx-axis-stat">${urgY.toFixed(1)}h · ${fmtPct(urgY,clsT)}</span></div>
+      <div class="mtx-axis-col ${ui.urgent==="N"?"active":""}" data-urg="N"><span class="mtx-axis-name">Not Urgent (N)</span><span class="mtx-axis-stat">${urgN.toFixed(1)}h · ${fmtPct(urgN,clsT)}</span></div>
+      <div class="mtx-axis-row ${ui.important==="Y"?"active":""}" data-imp="Y"><span class="mtx-axis-name">Imp (Y)</span><span class="mtx-axis-stat">${impY.toFixed(1)}h<br>${fmtPct(impY,clsT)}</span></div>
+      ${qCard("q1")}${qCard("q2")}
+      <div class="mtx-axis-row ${ui.important==="N"?"active":""}" data-imp="N"><span class="mtx-axis-name">Not Imp</span><span class="mtx-axis-stat">${impN.toFixed(1)}h<br>${fmtPct(impN,clsT)}</span></div>
+      ${qCard("q3")}${qCard("q4")}`;
+    mw.querySelectorAll(".quad").forEach(el => el.addEventListener("click", () => { ui.quad = ui.quad === el.dataset.q ? "all" : el.dataset.q; ui.urgent = "all"; ui.important = "all"; renderDashboard(); }));
+    mw.querySelectorAll(".mtx-axis-col").forEach(el => el.addEventListener("click", () => { ui.urgent = ui.urgent === el.dataset.urg ? "all" : el.dataset.urg; ui.quad = "all"; renderDashboard(); }));
+    mw.querySelectorAll(".mtx-axis-row").forEach(el => el.addEventListener("click", () => { ui.important = ui.important === el.dataset.imp ? "all" : el.dataset.imp; ui.quad = "all"; renderDashboard(); }));
+    document.getElementById("matrixFoot").textContent = `Classified: ${clsT.toFixed(1)} hrs · Unclassified (Sleep/Meals/Routine): ${qH.none.toFixed(1)} hrs`;
+
+    // Donut
+    const pH = { "Productive": 0, "Neutral": 0, "Not Productive": 0 };
+    recsNoP.forEach(r => { if (r.prod in pH) pH[r.prod] += (r.hours || 0.5); });
+    const pCols = { "Productive": "#10b981", "Neutral": "#f59e0b", "Not Productive": "#ef4444" };
+    const pTot = pH["Productive"] + pH["Neutral"] + pH["Not Productive"];
+    const R = 70, CX = 93, CY = 93, SW = 22, C = 2 * Math.PI * R;
+    let off = 0, arcs = pTot === 0 ? `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="var(--border)" stroke-width="${SW}"/>` : "";
+    Object.keys(pH).forEach(k => {
+      if (pH[k] <= 0) return;
+      const dash = (pH[k] / pTot) * C;
+      arcs += `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="${pCols[k]}" stroke-width="${ui.prod===k?SW+5:SW}" stroke-dasharray="${dash} ${C-dash}" stroke-dashoffset="${-off}" transform="rotate(-90 ${CX} ${CY})" style="cursor:pointer;opacity:${ui.prod!=="all"&&ui.prod!==k?0.3:1}" data-p="${k}"/>`;
+      off += dash;
+    });
+    document.getElementById("donutBox").innerHTML = `<svg viewBox="0 0 186 186" width="186" height="186">${arcs}</svg><div class="donut-center"><div class="big">${pH["Productive"].toFixed(1)}h</div><div class="sm">${fmtPct(pH["Productive"], pTot)} Prod</div></div>`;
+    document.getElementById("donutBox").querySelectorAll("circle[data-p]").forEach(el => el.addEventListener("click", () => { ui.prod = ui.prod === el.dataset.p ? "all" : el.dataset.p; renderDashboard(); }));
+    const dl = document.getElementById("donutLegend");
+    dl.innerHTML = Object.keys(pH).map(k => `<div class="leg-item ${ui.prod===k?"active":""}" data-p="${k}"><span><i class="dot" style="background:${pCols[k]}"></i><strong>${k}</strong></span><span><strong>${pH[k].toFixed(1)}h</strong> (${fmtPct(pH[k], pTot)})</span></div>`).join("");
+    dl.querySelectorAll(".leg-item").forEach(el => el.addEventListener("click", () => { ui.prod = ui.prod === el.dataset.p ? "all" : el.dataset.p; renderDashboard(); }));
+
+    renderTrend(recs);
+    renderHeatmap(recsNoS);
+    renderSidePanel(recs);
+  }
+
+  function renderTrend(recs) {
+    const g = ui.trendGroup, isMtx = ui.trendSeries === "matrix";
+    document.getElementById("trendTitle").textContent = (isMtx ? "Eisenhower Matrix" : "Productive Hours") + " Trend (" + g + ")";
+    const map = new Map();
+    const ensure = (k, lbl) => { if (!map.has(k)) map.set(k, { k, lbl, p:[0,0,0], q:[0,0,0,0] }); return map.get(k); };
+    if (g === "dow") DOW_NAMES.forEach((n, i) => ensure(String(i), n));
+    recs.forEach(r => {
+      const di = parseDateInfo(r.date), h = r.hours || 0.5;
+      let k, lbl;
+      if (g === "month") { k = di.ym; lbl = MONTH_NAMES[di.month-1] + " '" + String(di.year).slice(2); }
+      else if (g === "week") { k = di.wk; lbl = di.wk.slice(5); }
+      else if (g === "year") { k = String(di.year); lbl = String(di.year); }
+      else { k = String(di.dow); lbl = DOW_NAMES[di.dow]; }
+      const b = ensure(k, lbl);
+      if (r.prod === "Productive") b.p[0] += h;
+      else if (r.prod === "Neutral") b.p[1] += h;
+      else if (r.prod === "Not Productive") b.p[2] += h;
+      const q = getQuad(r.urgent, r.important);
+      if (q === "q1") b.q[0] += h; else if (q === "q2") b.q[1] += h; else if (q === "q3") b.q[2] += h; else if (q === "q4") b.q[3] += h;
+    });
+    const rows = g === "dow" ? DOW_NAMES.map((_, i) => map.get(String(i))) : [...map.values()].sort((a,b) => a.k.localeCompare(b.k));
+    const meta = isMtx
+      ? [["Q1 (YY)","#ef4444"],["Q2 (NY)","#10b981"],["Q3 (YN)","#f59e0b"],["Q4 (NN)","#64748b"]]
+      : [["Productive","#10b981"],["Neutral","#f59e0b"],["Not Productive","#ef4444"]];
+    document.getElementById("trendLegend").innerHTML = meta.map(([n,c]) => `<span><i class="dot" style="background:${c}"></i>${n}</span>`).join("");
+    const el = document.getElementById("trendChart");
+    if (!rows.length) { el.innerHTML = `<div class="empty-state">Log tasks in Daily Log to see your trends here.</div>`; return; }
+    const W = Math.max(660, rows.length * 46 + 80), H = 240, ML = 44, MR = 16, MT = 16, MB = 34, PW = W-ML-MR, PH = H-MT-MB;
+    const maxY = Math.max(1, Math.ceil(Math.max(...rows.map(b => (isMtx?b.q:b.p).reduce((a,c)=>a+c,0))) * 1.15));
+    let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">`;
+    for (let i = 0; i <= 4; i++) {
+      const y = MT + PH - PH*i/4;
+      svg += `<line x1="${ML}" y1="${y}" x2="${W-MR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3,3"/>`;
+      svg += `<text x="${ML-6}" y="${y+4}" text-anchor="end" font-size="10" fill="var(--muted)">${(maxY*i/4).toFixed(maxY<10?1:0)}h</text>`;
+    }
+    const step = PW / rows.length, bw = Math.min(40, Math.max(10, step * 0.6));
+    rows.forEach((b, idx) => {
+      const cx = ML + step*idx + step/2, arr = isMtx ? b.q : b.p;
+      let yTop = MT + PH;
+      arr.forEach((v, si) => {
+        if (v <= 0) return;
+        const bh = (v / maxY) * PH; yTop -= bh;
+        svg += `<rect x="${cx-bw/2}" y="${yTop}" width="${bw}" height="${Math.max(1,bh)}" fill="${meta[si][1]}" rx="2"><title>${b.lbl} · ${meta[si][0]}: ${v.toFixed(1)}h</title></rect>`;
+      });
+      svg += `<text x="${cx}" y="${H-MB+16}" text-anchor="middle" font-size="10" fill="var(--muted)" font-weight="600">${b.lbl}</text>`;
+    });
+    svg += `</svg>`;
+    el.innerHTML = svg;
+  }
+
+  function renderHeatmap(recs) {
+    const mode = ui.hmMode;
+    const st = SLOTS.map(sl => ({ sl, tot:0, prod:0, pDen:0, high:0, eDen:0, imp:0, cls:0 }));
+    const idxMap = {}; SLOTS.forEach((s, i) => idxMap[s] = i);
+    recs.forEach(r => {
+      const i = idxMap[r.slot]; if (i === undefined) return;
+      const s = st[i], h = r.hours || 0.5;
+      s.tot += h;
+      if (r.prod) { s.pDen += h; if (r.prod === "Productive") s.prod += h; }
+      if (r.energy) { s.eDen += h; if (r.energy === "High") s.high += h; }
+      const q = getQuad(r.urgent, r.important);
+      if (q) { s.cls += h; if (q === "q1" || q === "q2") s.imp += h; }
+    });
+    const bands = [["Early (4a-10a)",0,12],["Workday (10a-4p)",12,24],["Evening (4p-10p)",24,36],["Night (10p-4a)",36,48]];
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    const colRgb = mode === "prod" ? "16,185,129" : (mode === "energy" ? "14,165,233" : "31,78,120");
+    const area = document.getElementById("heatmapArea");
+    area.innerHTML = bands.map(([t,a,b]) => `
+      <div class="hm-band"><div class="hm-band-lbl">${t}</div><div class="hm-grid">
+        ${st.slice(a,b).map(s => {
+          const num = mode==="prod"?s.prod:(mode==="energy"?s.high:s.imp);
+          const den = mode==="prod"?s.pDen:(mode==="energy"?s.eDen:s.cls);
+          let bg = "var(--surface-2)", fg = "var(--muted)", txt = s.tot ? s.tot.toFixed(1)+"h" : "—";
+          if (den > 0) {
+            const p = num / den;
+            bg = `rgba(${colRgb},${(0.16 + p*0.72).toFixed(2)})`;
+            fg = (p > 0.5 || isDark) ? "#fff" : "#0f172a";
+            txt = Math.round(p*100) + "%";
+          }
+          return `<div class="hm-cell ${ui.slotFilter===s.sl?"pinned":""}" data-sl="${esc(s.sl)}" style="background:${bg};color:${fg}" title="${s.sl}: ${s.tot.toFixed(1)}h logged">
+            <span>${shortSlot(s.sl)}</span><span style="font-size:0.66rem">${txt}</span>
+          </div>`;
+        }).join("")}
+      </div></div>`).join("");
+    area.querySelectorAll(".hm-cell").forEach(el => el.addEventListener("click", () => {
+      ui.slotFilter = ui.slotFilter === el.dataset.sl ? "" : el.dataset.sl;
+      renderDashboard();
+    }));
+  }
+
+  function renderSidePanel(recs) {
+    const body = document.getElementById("sideBody");
+    if (ui.sideTab === "energy") {
+      document.getElementById("sideTitle").textContent = "Energy x Productive Hours";
+      document.getElementById("sideSub").textContent = "How energy translates into productive output";
+      const m = { High:[0,0,0], Medium:[0,0,0], Low:[0,0,0] };
+      recs.forEach(r => {
+        if (!(r.energy in m)) return;
+        const h = r.hours || 0.5;
+        if (r.prod === "Productive") m[r.energy][0] += h;
+        else if (r.prod === "Neutral") m[r.energy][1] += h;
+        else if (r.prod === "Not Productive") m[r.energy][2] += h;
+      });
+      const maxE = Math.max(0.5, ...Object.values(m).map(a => a[0]+a[1]+a[2]));
+      const W=420, H=200, ML=44, MR=14, MT=16, MB=30, PW=W-ML-MR, PH=H-MT-MB, bw=64;
+      let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">`;
+      ["High","Medium","Low"].forEach((k, i) => {
+        const cx = ML + PW*(i+0.5)/3, [pr,ne,np] = m[k], sum = pr+ne+np;
+        let yTop = MT + PH;
+        [[pr,"#10b981"],[ne,"#f59e0b"],[np,"#ef4444"]].forEach(([v,c]) => {
+          if (v <= 0) return;
+          const bh = v/maxE*PH; yTop -= bh;
+          svg += `<rect x="${cx-bw/2}" y="${yTop}" width="${bw}" height="${Math.max(1,bh)}" fill="${c}" rx="2"/>`;
+        });
+        svg += `<text x="${cx}" y="${Math.max(12,yTop-5)}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--text)">${sum?Math.round(pr/sum*100)+"% prod":"0h"}</text>`;
+        svg += `<text x="${cx}" y="${H-MB+16}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted)">${k}</text>`;
+      });
+      svg += `</svg>`;
+      body.innerHTML = svg;
+    } else {
+      document.getElementById("sideTitle").textContent = "Happiness vs. Daily Performance";
+      document.getElementById("sideSub").textContent = "Avg Productive Hrs & Important % by Daily Reflection";
+      const byDay = {};
+      recs.forEach(r => {
+        if (!byDay[r.date]) byDay[r.date] = { p:0, imp:0, cls:0 };
+        const h = r.hours || 0.5, q = getQuad(r.urgent, r.important);
+        if (r.prod === "Productive") byDay[r.date].p += h;
+        if (q) { byDay[r.date].cls += h; if (q === "q1" || q === "q2") byDay[r.date].imp += h; }
+      });
+      const grp = { Yes:{n:0,p:0,imp:0,cls:0,col:"var(--prod)"}, Neutral:{n:0,p:0,imp:0,cls:0,col:"var(--neut)"}, No:{n:0,p:0,imp:0,cls:0,col:"var(--nprod)"} };
+      Object.keys(byDay).forEach(ds => {
+        const hv = store.reflections[ds] ? store.reflections[ds].happy : "";
+        if (hv in grp) { grp[hv].n++; grp[hv].p += byDay[ds].p; grp[hv].imp += byDay[ds].imp; grp[hv].cls += byDay[ds].cls; }
+      });
+      body.innerHTML = `<div class="happy-cards">${["Yes","Neutral","No"].map(k => {
+        const g = grp[k];
+        return `<div class="hcard"><h4 style="color:${g.col};font-size:0.82rem;margin-bottom:6px">Happy: ${k}</h4><div style="font-size:1.3rem;font-weight:800">${g.n?(g.p/g.n).toFixed(1)+"h":"—"}</div><div style="font-size:0.72rem;color:var(--muted)">Avg Prod Hrs/Day</div><div style="font-size:0.72rem;color:var(--muted);margin-top:6px">Important: <strong>${g.cls?fmtPct(g.imp,g.cls):"—"}</strong> · ${g.n}d</div></div>`;
+      }).join("")}</div>`;
+    }
+  }
+
+  function renderTasksView() {
+    syncFilterUI();
+    let recs = filterLogs();
+    if (ui.hideRoutine) recs = recs.filter(r => getQuad(r.urgent, r.important) || r.prod);
+    const body = document.getElementById("taskBody");
+    const totH = recs.reduce((s, r) => s + (r.hours || 0.5), 0);
+    document.getElementById("taskMeta").textContent = `${recs.length} slots · ${totH.toFixed(1)} hrs matching active filters`;
+    if (!recs.length) { body.innerHTML = `<div class="empty-state">No tasks match your filters.</div>`; return; }
+
+    const bQ = q => q ? `<span class="badge b-${q}">${q.toUpperCase()}</span>` : `<span class="badge b-q0">Routine</span>`;
+    const bP = p => p==="Productive"?`<span class="badge b-prod">Productive</span>`:(p==="Neutral"?`<span class="badge b-neut">Neutral</span>`:(p==="Not Productive"?`<span class="badge b-nprod">Not Prod</span>`:`<span class="badge b-q0">—</span>`));
+
+    if (ui.tvMode === "grouped") {
+      const map = new Map();
+      recs.forEach(r => {
+        const name = (r.actual || r.planned || "(Untitled)").trim();
+        const k = name.toLowerCase();
+        if (!map.has(k)) map.set(k, { name, hrs:0, prod:0, pDen:0, days:new Set(), qCnt:{q1:0,q2:0,q3:0,q4:0} });
+        const g = map.get(k), h = r.hours || 0.5;
+        g.hrs += h; g.days.add(r.date);
+        if (r.prod) { g.pDen += h; if (r.prod === "Productive") g.prod += h; }
+        const q = getQuad(r.urgent, r.important); if (q) g.qCnt[q] += h;
+      });
+      const items = [...map.values()].sort((a,b) => b.hrs - a.hrs);
+      body.innerHTML = items.map(g => {
+        let domQ = "", best = 0;
+        Object.keys(g.qCnt).forEach(q => { if (g.qCnt[q] > best) { best = g.qCnt[q]; domQ = q; } });
+        return `<div class="tt-item" data-tn="${esc(g.name)}">
+          <div><div style="font-weight:700;font-size:0.86rem">${esc(g.name)}</div><div style="font-size:0.72rem;color:var(--muted)">${g.days.size} day(s)</div></div>
+          <div style="font-size:0.75rem;color:var(--muted)">${g.pDen ? fmtPct(g.prod, g.pDen) + " Productive (" + g.prod.toFixed(1) + "h)" : "Unrated"}</div>
+          <div>${bQ(domQ)}</div>
+          <div style="text-align:right;font-weight:800">${g.hrs.toFixed(1)}h</div>
+        </div>`;
+      }).join("");
+      body.querySelectorAll(".tt-item").forEach(el => el.addEventListener("click", () => { ui.search = el.dataset.tn; ui.tvMode = "timeline"; renderTasksView(); }));
+    } else {
+      const idxMap = {}; SLOTS.forEach((s, i) => idxMap[s] = i);
+      const sorted = [...recs].sort((a,b) => a.date < b.date ? 1 : (a.date > b.date ? -1 : (idxMap[a.slot]||0) - (idxMap[b.slot]||0)));
+      const byDay = new Map();
+      sorted.forEach(r => { if (!byDay.has(r.date)) byDay.set(r.date, []); byDay.get(r.date).push(r); });
+      body.innerHTML = [...byDay.entries()].map(([ds, list]) => {
+        const ref = store.reflections[ds] || {};
+        const dh = list.reduce((s, r) => s + (r.hours || 0.5), 0);
+        return `<div class="day-card">
+          <div class="day-card-hdr">
+            <span>${ds} · ${dh.toFixed(1)} hrs</span>
+            <span>${ref.happy ? "Happy: " + ref.happy : ""} ${ref.takeaway ? " · " + esc(ref.takeaway) : ""}</span>
+          </div>
+          ${list.map(r => {
+            const task = r.actual || r.planned || "(Untitled)";
+            const chg = (r.planned && r.actual && r.planned !== r.actual) ? `<div style="font-size:0.7rem;color:var(--muted)">Planned: ${esc(r.planned)}</div>` : "";
+            return `<div class="tl-row">
+              <span class="slot-time">${r.slot}</span>
+              <div><strong>${esc(task)}</strong>${chg}</div>
+              ${bQ(getQuad(r.urgent, r.important))}
+              ${bP(r.prod)}
+              <span style="text-align:right;font-weight:700;color:var(--muted)">${(r.hours||0.5).toFixed(1)}h</span>
+            </div>`;
+          }).join("")}
+        </div>`;
+      }).join("");
+    }
+  }
+
+  function bindFilterPills(id, key) {
+    document.getElementById(id).querySelectorAll(".pill").forEach(b => {
+      b.addEventListener("click", () => { ui[key] = b.dataset.val; renderCurrentView(); });
+    });
+  }
+  bindFilterPills("pDayType", "dayType");
+  bindFilterPills("pEnergy", "energy");
+  bindFilterPills("pProd", "prod");
+  bindFilterPills("tGroup", "trendGroup");
+  bindFilterPills("tSeries", "trendSeries");
+  bindFilterPills("hmMode", "hmMode");
+  bindFilterPills("sideTab", "sideTab");
+  bindFilterPills("tvMode", "tvMode");
+
+  ["fSearch","tvSearch"].forEach(id => document.getElementById(id).addEventListener("input", e => { ui.search = e.target.value.trim(); renderCurrentView(); }));
+  document.getElementById("fYear").addEventListener("change", e => { ui.year = e.target.value; renderCurrentView(); });
+  document.getElementById("fQuarter").addEventListener("change", e => { ui.quarter = e.target.value; renderCurrentView(); });
+  document.getElementById("fMonth").addEventListener("change", e => { ui.month = e.target.value; renderCurrentView(); });
+  document.getElementById("chkHideRoutine").addEventListener("change", e => { ui.hideRoutine = e.target.checked; renderTasksView(); });
+  document.getElementById("btnResetFilters").addEventListener("click", () => {
+    Object.assign(ui, { search:"", year:"all", quarter:"all", month:"all", dayType:"all", energy:"all", prod:"all", quad:"all", urgent:"all", important:"all", slotFilter:"" });
+    renderCurrentView();
+  });
+
+  document.getElementById("btnExportCsv").addEventListener("click", () => {
+    const recs = filterLogs();
+    const lines = ["Date,Time Slot,Planned Task,Actual Task,Final Task,Urgent,Important,Energy,Productivity,Hours"];
+    const q = v => '"' + String(v || "").replace(/"/g, '""') + '"';
+    recs.forEach(r => lines.push([r.date, q(r.slot), q(r.planned), q(r.actual), q(r.actual||r.planned), r.urgent, r.important, r.energy, r.prod, r.hours||0.5].join(",")));
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Time_Tracker_Tasks.csv"; a.click(); URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById("btnExportJson").addEventListener("click", () => {
+    const data = { exportedAt: new Date().toISOString(), logs: Object.values(store.logsMap), reflections: store.reflections, weeklyGoals: store.weeklyGoals };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Time_Tracker_Backup.json"; a.click(); URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById("btnRestoreJson").addEventListener("click", () => {
+    document.getElementById("inpRestoreFile").value = "";
+    document.getElementById("inpRestoreFile").click();
+  });
+
+  document.getElementById("inpRestoreFile").addEventListener("change", async e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const txt = await file.text();
+      const parsed = JSON.parse(txt);
+      let importedCount = 0;
+
+      // Support both full Backup JSON ({ logs: [...] }) and yearly file format ({ logs: { ... } })
+      if (Array.isArray(parsed.logs)) {
+        parsed.logs.forEach(item => {
+          if (item && item.date && item.slot) {
+            store.logsMap[item.date + "|" + item.slot] = item;
+            importedCount++;
+          }
+        });
+      } else if (parsed.logs && typeof parsed.logs === "object") {
+        Object.entries(parsed.logs).forEach(([k, item]) => {
+          if (item && item.date && item.slot) {
+            store.logsMap[k] = item;
+            importedCount++;
+          }
+        });
+      }
+      if (parsed.reflections && typeof parsed.reflections === "object") {
+        Object.assign(store.reflections, parsed.reflections);
+      }
+      if (parsed.weeklyGoals && typeof parsed.weeklyGoals === "object") {
+        Object.assign(store.weeklyGoals, parsed.weeklyGoals);
+      }
+
+      persistLocal();
+      populateYearFilter();
+      renderCurrentView();
+
+      if (ghCfg && ghConnected) {
+        toast(`Imported ${importedCount} slots — syncing to GitHub...`);
+        await pushAllLocalToGitHub("Restore from JSON backup");
+        toast(`Restored & committed ${importedCount} slots to GitHub!`);
+      } else {
+        updateCloudUI();
+        toast(`Restored ${importedCount} slots locally!`);
+      }
+    } catch (err) {
+      toast("Invalid backup JSON: " + err.message);
+    }
+  });
+
+  function renderCurrentView() {
+    if (ui.view === "daily") renderDaily();
+    else if (ui.view === "weekly") renderWeekly();
+    else if (ui.view === "dashboard") renderDashboard();
+    else if (ui.view === "tasks") renderTasksView();
+  }
+
+
+  // ==================== ONE-CLICK CALENDAR SYNC (.ICS) ====================
+  const ICS_LEAD_KEY = "tm_ics_alert_mins_v1";
+
+  function syncAlertSelects(val) {
+    const v = String(val);
+    const dSel = document.getElementById("icsAlertDay");
+    const wSel = document.getElementById("icsAlertWeek");
+    if (dSel) dSel.value = v;
+    if (wSel) wSel.value = v;
+    try { localStorage.setItem(ICS_LEAD_KEY, v); } catch (e) {}
+  }
+
+  try {
+    const savedLead = localStorage.getItem(ICS_LEAD_KEY);
+    if (savedLead !== null) syncAlertSelects(savedLead);
+  } catch (e) {}
+
+  document.getElementById("icsAlertDay").addEventListener("change", e => syncAlertSelects(e.target.value));
+  document.getElementById("icsAlertWeek").addEventListener("change", e => syncAlertSelects(e.target.value));
+
+  function icsEscape(str) {
+    return String(str || "")
+      .replace(/\\/g, "\\\\")
+      .replace(/\r?\n/g, "\\n")
+      .replace(/;/g, "\\;")
+      .replace(/,/g, "\\,");
+  }
+
+  function icsLocalStamp(baseDateStr, offsetMinutesFromMidnight) {
+    const extraDays = Math.floor(offsetMinutesFromMidnight / 1440);
+    const remMin = offsetMinutesFromMidnight % 1440;
+    const targetDate = extraDays > 0 ? addDays(baseDateStr, extraDays) : baseDateStr;
+    const hh = String(Math.floor(remMin / 60)).padStart(2, "0");
+    const mm = String(remMin % 60).padStart(2, "0");
+    return targetDate.replace(/-/g, "") + "T" + hh + mm + "00";
+  }
+
+  function icsUtcNow() {
+    const d = new Date();
+    return d.getUTCFullYear()
+      + String(d.getUTCMonth() + 1).padStart(2, "0")
+      + String(d.getUTCDate()).padStart(2, "0") + "T"
+      + String(d.getUTCHours()).padStart(2, "0")
+      + String(d.getUTCMinutes()).padStart(2, "0")
+      + String(d.getUTCSeconds()).padStart(2, "0") + "Z";
+  }
+
+  function buildDayMergedEvents(dateStr, sourceMode) {
+    const blocks = [];
+    for (let si = 0; si < SLOTS.length; si++) {
+      const sl = SLOTS[si];
+      const k = dateStr + "|" + sl;
+      const rec = store.logsMap[k];
+      let task = "";
+      if (sourceMode === "week") {
+        const edited = (k in weekEdits) ? weekEdits[k].trim() : "";
+        task = edited || (rec ? (rec.planned || rec.actual || "").trim() : "");
+      } else {
+        task = rec ? (rec.actual || rec.planned || "").trim() : "";
+      }
+      if (!task) continue;
+
+      const u = rec ? (rec.urgent || "") : "";
+      const imp = rec ? (rec.important || "") : "";
+      const eng = rec ? (rec.energy || "") : "";
+      const prd = rec ? (rec.prod || "") : "";
+      const q = getQuad(u, imp);
+
+      const prev = blocks[blocks.length - 1];
+      if (prev && prev.endIdx + 1 === si && prev.task.toLowerCase() === task.toLowerCase()) {
+        prev.endIdx = si;
+        if (!prev.q && q) prev.q = q;
+        if (!prev.eng && eng) prev.eng = eng;
+        if (!prev.prd && prd) prev.prd = prd;
+      } else {
+        blocks.push({ date: dateStr, startIdx: si, endIdx: si, task, q, eng, prd });
+      }
+    }
+    return blocks;
+  }
+
+  function exportEventsToIcs(events, filename, calName, alertMins, extraNote) {
+    if (!events.length) {
+      toast("No scheduled tasks found to export.");
+      return;
+    }
+    const dtStamp = icsUtcNow();
+    const lines = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Time Energy Productivity Tracker//Schedule//EN",
+      "CALSCALE:GREGORIAN",
+      "METHOD:PUBLISH",
+      "X-WR-CALNAME:" + icsEscape(calName)
+    ];
+
+    events.forEach(ev => {
+      const startMin = 4 * 60 + ev.startIdx * 30;
+      const endMin = 4 * 60 + (ev.endIdx + 1) * 30;
+      const dtStart = icsLocalStamp(ev.date, startMin);
+      const dtEnd = icsLocalStamp(ev.date, endMin);
+      const uid = `tm-${ev.date}-${ev.startIdx}-${ev.endIdx}@timetracker.local`;
+
+      const descParts = [];
+      if (ev.q) {
+        const qNames = { q1: "Q1: Do First (Urgent & Important)", q2: "Q2: Schedule (Not Urgent & Important)", q3: "Q3: Delegate (Urgent & Not Important)", q4: "Q4: Eliminate" };
+        descParts.push("Matrix: " + (qNames[ev.q] || ev.q.toUpperCase()));
+      }
+      if (ev.eng) descParts.push("Energy: " + ev.eng);
+      if (ev.prd) descParts.push("Status: " + ev.prd);
+      if (extraNote) descParts.push(extraNote);
+      const durHrs = ((ev.endIdx - ev.startIdx + 1) * 0.5).toFixed(1);
+      descParts.push("Duration: " + durHrs + " hrs");
+
+      lines.push("BEGIN:VEVENT");
+      lines.push("UID:" + uid);
+      lines.push("DTSTAMP:" + dtStamp);
+      lines.push("DTSTART:" + dtStart);
+      lines.push("DTEND:" + dtEnd);
+      lines.push("SUMMARY:" + icsEscape(ev.task));
+      lines.push("DESCRIPTION:" + icsEscape(descParts.join("\n")));
+
+      // Add reminder alarm unless disabled or task is Sleep/Nap
+      const isSleep = /^(sleep|sleeping|nap)$/i.test(ev.task.trim());
+      if (alertMins >= 0 && !isSleep) {
+        lines.push("BEGIN:VALARM");
+        lines.push("TRIGGER:" + (alertMins === 0 ? "PT0M" : "-PT" + alertMins + "M"));
+        lines.push("ACTION:DISPLAY");
+        lines.push("DESCRIPTION:Starting soon: " + icsEscape(ev.task));
+        lines.push("END:VALARM");
+      }
+      lines.push("END:VEVENT");
+    });
+
+    lines.push("END:VCALENDAR");
+    const icsContent = lines.join("\r\n") + "\r\n";
+    const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(a.href);
+
+    const alertLabel = alertMins < 0 ? "no alerts" : (alertMins === 0 ? "at-start alerts" : alertMins + "m reminders");
+    toast(`Exported ${events.length} event${events.length!==1?"s":""} (${alertLabel}) — open .ics to add to Calendar`);
+  }
+
+  document.getElementById("btnIcsDay").addEventListener("click", () => {
+    const mins = Number(document.getElementById("icsAlertDay").value);
+    const events = buildDayMergedEvents(ui.dailyDate, "day");
+    exportEventsToIcs(events, `Schedule_${ui.dailyDate}.ics`, `Daily Schedule (${ui.dailyDate})`, mins, "");
+  });
+
+  document.getElementById("btnIcsWeek").addEventListener("click", () => {
+    const mins = Number(document.getElementById("icsAlertWeek").value);
+    const wkKey = isoWeekKey(ui.weekMonday);
+    const wkGoal = document.getElementById("weekGoalInput").value.trim();
+    let allEvents = [];
+    for (let i = 0; i < 7; i++) {
+      const ds = addDays(ui.weekMonday, i);
+      allEvents = allEvents.concat(buildDayMergedEvents(ds, "week"));
+    }
+    exportEventsToIcs(allEvents, `Weekly_Schedule_${wkKey}.ics`, `Weekly Schedule (${wkKey})`, mins, wkGoal ? "Weekly Goal: " + wkGoal : "");
+  });
+
+  initApp();
+})();
+</script>
+</body>
+</html>
