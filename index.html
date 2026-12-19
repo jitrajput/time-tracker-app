@@ -503,6 +503,43 @@
   }
   @media (max-width: 820px) { .tl-row { grid-template-columns: 1fr auto; } }
 
+
+  /* Worth-Watching Insights Strip */
+  .td-insights-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 860px) {
+    .td-insights-grid { grid-template-columns: 1fr; }
+  }
+  .ins-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    transition: border-color .14s, transform .14s;
+  }
+  .ins-card.clickable { cursor: pointer; }
+  .ins-card.clickable:hover { border-color: var(--primary); transform: translateY(-1px); }
+  .ins-kicker {
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .ins-main { font-size: 0.92rem; font-weight: 800; color: var(--text); }
+  .ins-sub { font-size: 0.74rem; color: var(--muted); }
+
 </style>
 </head>
 <body>
@@ -831,6 +868,9 @@
           <option value="Medium">Medium Energy</option>
           <option value="Low">Low Energy</option>
         </select>
+        <label style="font-size:0.75rem;color:var(--muted);font-weight:600;display:inline-flex;align-items:center;gap:4px;cursor:pointer" title="Exclude Sleep & Nap slots from Task Dashboard charts and rankings">
+          <input type="checkbox" id="chkHideSleep" checked> Hide Sleep
+        </label>
         <label style="font-size:0.75rem;color:var(--muted);font-weight:600;display:inline-flex;align-items:center;gap:4px;cursor:pointer">
           <input type="checkbox" id="chkHideRoutine"> Hide unclassified
         </label>
@@ -843,6 +883,9 @@
 
     <!-- Task Dashboard KPIs -->
     <div class="td-kpi-grid" id="tdKpiGrid"></div>
+
+    <!-- Worth-Watching Insights Strip -->
+    <div class="td-insights-grid" id="tdInsightsGrid"></div>
 
     <!-- Interactive Charts Row: Category Donut + Daily/Weekly/Monthly Trend -->
     <div class="td-charts-grid">
@@ -1544,6 +1587,7 @@
     quad: "all",
     prod: "all",
     energy: "all",
+    hideSleep: true,
     hideRoutine: false,
     chartGran: "auto",          // "auto" | "daily" | "weekly" | "monthly"
     viewMode: "bycat",          // "bycat" | "grouped" | "timeline"
@@ -2523,10 +2567,17 @@
     return true;
   }
 
+  function isSleepRecord(r) {
+    const task = (r.actual || r.planned || "").trim();
+    const cat = (r.category || "").trim();
+    return /^(sleep|sleeping|nap|napping|bedtime|night sleep)$/i.test(task) || /^sleep$/i.test(cat);
+  }
+
   function tdFilterLogs(opts = {}) {
     const qStr = tdState.search.toLowerCase();
     return Object.values(store.logsMap).filter(r => {
       if (!opts.ignorePeriod && !tdMatchesPeriod(r.date)) return false;
+      if (!opts.includeSleep && tdState.hideSleep && isSleepRecord(r)) return false;
       const rc = (r.category || "").trim();
       if (!opts.ignoreCategory && tdState.category !== "all") {
         if (tdState.category === "__none__" && rc !== "") return false;
@@ -2581,6 +2632,7 @@
     document.getElementById("tdQuadSelect").value = tdState.quad;
     document.getElementById("tdProdSelect").value = tdState.prod;
     document.getElementById("tdEngSelect").value = tdState.energy;
+    document.getElementById("chkHideSleep").checked = tdState.hideSleep;
     document.getElementById("chkHideRoutine").checked = tdState.hideRoutine;
     document.getElementById("chkTdMerge").checked = tdState.mergeSlots;
   }
@@ -2624,33 +2676,95 @@
       });
     });
 
-    // 2. KPIs
+    // 2. High-Signal KPIs (Active Hours, Productive, Important Q1+Q2, High-Energy Yield, Time Leaks)
     let totHrs = 0, prodHrs = 0, prodDen = 0;
-    const daysSet = new Set(), taskHours = new Map(), catHours = new Map();
+    let impHrs = 0, q2Hrs = 0, clsHrs = 0;
+    let highEngHrs = 0, highEngProdHrs = 0, highEngRatedHrs = 0;
+    let leakHrs = 0, notProdHrs = 0, q4Hrs = 0;
+    const daysSet = new Set();
+
     recs.forEach(r => {
       const h = r.hours || 0.5;
       totHrs += h;
       daysSet.add(r.date);
-      if (r.prod) { prodDen += h; if (r.prod === "Productive") prodHrs += h; }
-      const tn = (r.actual || r.planned || "(Untitled)").trim();
-      taskHours.set(tn, (taskHours.get(tn) || 0) + h);
-      const cn = (r.category || "").trim() || "Uncategorized";
-      catHours.set(cn, (catHours.get(cn) || 0) + h);
+      const q = getQuad(r.urgent, r.important);
+      if (q) {
+        clsHrs += h;
+        if (q === "q1" || q === "q2") impHrs += h;
+        if (q === "q2") q2Hrs += h;
+        if (q === "q4") q4Hrs += h;
+      }
+      if (r.prod) {
+        prodDen += h;
+        if (r.prod === "Productive") prodHrs += h;
+        if (r.prod === "Not Productive") notProdHrs += h;
+      }
+      if (r.energy === "High") {
+        highEngHrs += h;
+        if (r.prod) {
+          highEngRatedHrs += h;
+          if (r.prod === "Productive") highEngProdHrs += h;
+        }
+      }
+      if (r.prod === "Not Productive" || q === "q4") {
+        leakHrs += h;
+      }
     });
 
-    const topCatEntry = [...catHours.entries()].sort((a, b) => b[1] - a[1])[0];
-    const topTaskEntry = [...taskHours.entries()].sort((a, b) => b[1] - a[1])[0];
+    // Calculate sleep summary separately for the selected period (so you still see sleep avg without cluttering tasks)
+    let sleepHrs = 0;
+    const sleepDays = new Set();
+    Object.values(store.logsMap).forEach(r => {
+      if (!tdMatchesPeriod(r.date)) return;
+      if (isSleepRecord(r)) {
+        sleepHrs += (r.hours || 0.5);
+        sleepDays.add(r.date);
+      }
+    });
+
     const periodLabel = tdState.periodMode === "daily" ? tdState.date
       : tdState.periodMode === "weekly" ? isoWeekKey(tdState.weekMonday)
       : tdState.periodMode === "monthly" ? `${MONTH_NAMES[tdState.month - 1]} ${tdState.year}`
       : (tdState.allYear === "all" ? "All Time" : tdState.allYear);
 
+    const activeSub = `${daysSet.size}d · ${daysSet.size ? (totHrs / daysSet.size).toFixed(1) : "0.0"}h/d`
+      + (sleepDays.size ? ` · Sleep ${(sleepHrs / sleepDays.size).toFixed(1)}h/d` : "");
+
     const tdKpis = [
-      { lbl: `Total Hours (${periodLabel})`, val: totHrs.toFixed(1) + " hrs", sub: `${daysSet.size} day(s) · ${daysSet.size ? (totHrs / daysSet.size).toFixed(1) : "0.0"}h/day`, acc: "var(--primary)" },
-      { lbl: "Productive Hours", val: prodHrs.toFixed(1) + " hrs", sub: `${fmtPct(prodHrs, prodDen)} of rated`, acc: "var(--prod)", bar: prodDen ? prodHrs / prodDen * 100 : 0 },
-      { lbl: "Top Category", val: topCatEntry ? esc(topCatEntry[0]) : "—", sub: topCatEntry ? `${topCatEntry[1].toFixed(1)}h · ${fmtPct(topCatEntry[1], totHrs)}` : "No logs", acc: topCatEntry ? getCategoryColor(topCatEntry[0]) : "var(--muted)" },
-      { lbl: "Top Task", val: topTaskEntry ? esc(topTaskEntry[0].length > 20 ? topTaskEntry[0].slice(0, 19) + "…" : topTaskEntry[0]) : "—", sub: topTaskEntry ? `${topTaskEntry[1].toFixed(1)} hrs logged` : "No tasks", acc: "var(--ehigh)" },
-      { lbl: "Unique Tasks", val: String(taskHours.size), sub: `Across ${catHours.size} categor${catHours.size === 1 ? "y" : "ies"}`, acc: "var(--emed)" }
+      {
+        lbl: `${tdState.hideSleep ? "Active" : "Total"} Hours (${periodLabel})`,
+        val: totHrs.toFixed(1) + " hrs",
+        sub: activeSub,
+        acc: "var(--primary)"
+      },
+      {
+        lbl: "Productive Hours",
+        val: prodHrs.toFixed(1) + " hrs",
+        sub: `${fmtPct(prodHrs, prodDen)} of rated time`,
+        acc: "var(--prod)",
+        bar: prodDen ? prodHrs / prodDen * 100 : 0
+      },
+      {
+        lbl: "Important (Q1+Q2)",
+        val: impHrs.toFixed(1) + " hrs",
+        sub: clsHrs ? `${fmtPct(impHrs, clsHrs)} · Q2 Proactive: ${q2Hrs.toFixed(1)}h` : "Tag Urgent/Imp in Daily Log",
+        acc: "var(--q2)",
+        bar: clsHrs ? impHrs / clsHrs * 100 : 0
+      },
+      {
+        lbl: "High-Energy Yield",
+        val: highEngHrs.toFixed(1) + " hrs",
+        sub: highEngRatedHrs ? `${fmtPct(highEngProdHrs, highEngRatedHrs)} productive at peak` : "Tag Energy in Daily Log",
+        acc: "var(--ehigh)",
+        bar: highEngRatedHrs ? highEngProdHrs / highEngRatedHrs * 100 : 0
+      },
+      {
+        lbl: "Time Leaks (Not Prod/Q4)",
+        val: leakHrs.toFixed(1) + " hrs",
+        sub: totHrs ? `${fmtPct(leakHrs, totHrs)} of active · ${notProdHrs.toFixed(1)}h Not Prod` : "No leaks logged",
+        acc: leakHrs > 0 ? "var(--nprod)" : "var(--prod)",
+        bar: totHrs ? leakHrs / totHrs * 100 : 0
+      }
     ];
     document.getElementById("tdKpiGrid").innerHTML = tdKpis.map(k => `
       <div class="kpi" style="--kpi-accent:${k.acc}">
@@ -2660,6 +2774,9 @@
         ${k.bar !== undefined ? `<div class="kpi-bar"><span style="width:${Math.min(100, k.bar)}%;background:${k.acc}"></span></div>` : ""}
       </div>`).join("");
 
+    // 2b. Worth-Watching Actionable Insights Strip
+    renderTdInsights(recs, recsAllCats);
+
     // 3. Category Breakdown Donut + Share Bars
     renderTdCategoryChart(recsAllCats, totAllCatHrs);
 
@@ -2668,6 +2785,108 @@
 
     // 5. Task List Views (By Category / Top Tasks / Daily Timeline)
     renderTdTaskList(recs, totHrs);
+  }
+
+  function renderTdInsights(recs, recsAllCats) {
+    const el = document.getElementById("tdInsightsGrid");
+
+    // Insight 1: Peak 2-Hour Focus Window (highest productive hours in any 4 consecutive 30-min slots)
+    const slotProd = new Array(48).fill(0);
+    const slotRated = new Array(48).fill(0);
+    const slotIdxMap = {};
+    SLOTS.forEach((s, i) => { slotIdxMap[s] = i; });
+    recs.forEach(r => {
+      const si = slotIdxMap[r.slot];
+      if (si === undefined || !r.prod) return;
+      const h = r.hours || 0.5;
+      slotRated[si] += h;
+      if (r.prod === "Productive") slotProd[si] += h;
+    });
+
+    let bestWinStart = -1, bestWinProd = 0, bestWinRated = 0;
+    for (let i = 0; i <= 44; i++) {
+      let wp = 0, wr = 0;
+      for (let j = 0; j < 4; j++) { wp += slotProd[i + j]; wr += slotRated[i + j]; }
+      if (wp > bestWinProd || (wp === bestWinProd && wp > 0 && (wp / (wr || 1)) > (bestWinProd / (bestWinRated || 1)))) {
+        bestWinProd = wp; bestWinRated = wr; bestWinStart = i;
+      }
+    }
+    const peakMain = bestWinStart >= 0
+      ? `${SLOTS[bestWinStart].split(" - ")[0]} – ${SLOTS[bestWinStart + 3].split(" - ")[1]}`
+      : "No rated blocks yet";
+    const peakSub = bestWinStart >= 0
+      ? `${bestWinProd.toFixed(1)}h productive (${fmtPct(bestWinProd, bestWinRated)} hit rate)`
+      : "Mark Productive in Daily Log to reveal your peak window";
+
+    // Insight 2: Strongest Productive Category (highest productive hours / ratio across categories)
+    const catProdMap = new Map();
+    recsAllCats.forEach(r => {
+      const cn = (r.category || "").trim();
+      if (!cn) return;
+      if (!catProdMap.has(cn)) catProdMap.set(cn, { name: cn, prod: 0, rated: 0, tot: 0 });
+      const st = catProdMap.get(cn), h = r.hours || 0.5;
+      st.tot += h;
+      if (r.prod) { st.rated += h; if (r.prod === "Productive") st.prod += h; }
+    });
+    const bestCat = [...catProdMap.values()]
+      .filter(c => c.prod > 0)
+      .sort((a, b) => (b.prod - a.prod) || ((b.prod / (b.rated || 1)) - (a.prod / (a.rated || 1))))[0];
+
+    const strongMain = bestCat ? esc(bestCat.name) : "No productive category yet";
+    const strongSub = bestCat
+      ? `${bestCat.prod.toFixed(1)}h productive (${fmtPct(bestCat.prod, bestCat.rated)} of rated) · Click to filter`
+      : "Assign categories & Productive status in Daily Log";
+
+    // Insight 3: Biggest Time Leak (Not Productive or Q4 Eliminate task)
+    const leakTaskMap = new Map();
+    recs.forEach(r => {
+      const q = getQuad(r.urgent, r.important);
+      if (r.prod !== "Not Productive" && q !== "q4") return;
+      const tn = (r.actual || r.planned || "(Untitled)").trim();
+      const k = tn.toLowerCase();
+      if (!leakTaskMap.has(k)) leakTaskMap.set(k, { name: tn, hrs: 0, days: new Set() });
+      const lt = leakTaskMap.get(k);
+      lt.hrs += (r.hours || 0.5);
+      lt.days.add(r.date);
+    });
+    const topLeak = [...leakTaskMap.values()].sort((a, b) => b.hrs - a.hrs)[0];
+    const leakMain = topLeak ? esc(topLeak.name) : "Zero Time Leaks!";
+    const leakSub = topLeak
+      ? `${topLeak.hrs.toFixed(1)}h across ${topLeak.days.size}d (Not Prod / Q4) · Click to inspect`
+      : "No Not Productive or Q4 tasks in this period";
+
+    el.innerHTML = `
+      <div class="ins-card" style="border-left:4px solid var(--ehigh)">
+        <div class="ins-kicker"><span>Peak Productivity Window</span><span style="color:var(--ehigh)">Best 2-Hr Block</span></div>
+        <div class="ins-main">${peakMain}</div>
+        <div class="ins-sub">${peakSub}</div>
+      </div>
+      <div class="ins-card ${bestCat ? "clickable" : ""}" id="insStrongCat" data-cat="${bestCat ? esc(bestCat.name) : ""}" style="border-left:4px solid ${bestCat ? getCategoryColor(bestCat.name) : "var(--prod)"}">
+        <div class="ins-kicker"><span>Most Productive Category</span><span style="color:var(--prod)">Top Driver</span></div>
+        <div class="ins-main">${strongMain}</div>
+        <div class="ins-sub">${strongSub}</div>
+      </div>
+      <div class="ins-card ${topLeak ? "clickable" : ""}" id="insTopLeak" data-task="${topLeak ? esc(topLeak.name) : ""}" style="border-left:4px solid ${topLeak ? "var(--nprod)" : "var(--prod)"}">
+        <div class="ins-kicker"><span>Biggest Time Leak</span><span style="color:${topLeak ? "var(--nprod)" : "var(--prod)"}">${topLeak ? "Watch Closely" : "Clean"}</span></div>
+        <div class="ins-main">${leakMain}</div>
+        <div class="ins-sub">${leakSub}</div>
+      </div>`;
+
+    const sc = document.getElementById("insStrongCat");
+    if (sc && sc.dataset.cat) {
+      sc.addEventListener("click", () => {
+        tdState.category = tdState.category === sc.dataset.cat ? "all" : sc.dataset.cat;
+        renderTasksView();
+      });
+    }
+    const tl = document.getElementById("insTopLeak");
+    if (tl && tl.dataset.task) {
+      tl.addEventListener("click", () => {
+        tdState.search = tl.dataset.task;
+        tdState.viewMode = "timeline";
+        renderTasksView();
+      });
+    }
   }
 
   function renderTdCategoryChart(recsAllCats, totalHrs) {
@@ -3117,6 +3336,7 @@
   document.getElementById("tdQuadSelect").addEventListener("change", e => { tdState.quad = e.target.value; renderTasksView(); });
   document.getElementById("tdProdSelect").addEventListener("change", e => { tdState.prod = e.target.value; renderTasksView(); });
   document.getElementById("tdEngSelect").addEventListener("change", e => { tdState.energy = e.target.value; renderTasksView(); });
+  document.getElementById("chkHideSleep").addEventListener("change", e => { tdState.hideSleep = e.target.checked; renderTasksView(); });
   document.getElementById("chkHideRoutine").addEventListener("change", e => { tdState.hideRoutine = e.target.checked; renderTasksView(); });
   document.getElementById("chkTdMerge").addEventListener("change", e => { tdState.mergeSlots = e.target.checked; renderTasksView(); });
   document.getElementById("tdResetFilters").addEventListener("click", () => {
