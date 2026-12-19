@@ -399,6 +399,110 @@
   .happy-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   @media (max-width: 580px) { .happy-cards { grid-template-columns: 1fr; } }
   .hcard { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 11px; text-align: center; }
+
+  /* Category Controls & Task Dashboard Styles */
+  .slot-card {
+    grid-template-columns: 124px minmax(150px, 1.6fr) 142px auto auto auto auto 44px 30px;
+  }
+  @media (max-width: 1180px) {
+    .slot-card { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .slot-time-wrap { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
+    .slot-task-wrap { grid-column: 1 / -1; }
+    .slot-cat-select { grid-column: 1 / -1; width: 100%; }
+  }
+  .slot-cat-select {
+    width: 100%;
+    padding: 5px 7px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .cat-pills {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; align-items: center;
+  }
+  .cat-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+    border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+    cursor: pointer; transition: all .14s;
+  }
+  .cat-pill:hover { transform: translateY(-1px); border-color: var(--primary); }
+  .cat-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .cat-pill.active .cat-hrs { color: rgba(255,255,255,0.86); }
+  .cat-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .cat-hrs { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+
+  .cat-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 8px; border-radius: 999px; font-size: 0.69rem; font-weight: 700;
+    background: var(--surface-2); border: 1px solid var(--border); white-space: nowrap;
+  }
+
+  .td-kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+  @media (max-width: 1024px) { .td-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .td-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .td-charts-grid { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 980px) { .td-charts-grid { grid-template-columns: 1fr; } }
+
+  .bar-list { display: flex; flex-direction: column; gap: 8px; }
+  .bar-row {
+    display: grid; grid-template-columns: minmax(110px, 1.3fr) 1.5fr 86px;
+    gap: 10px; align-items: center; padding: 7px 10px; border-radius: 9px;
+    background: var(--surface-2); border: 1px solid var(--border); cursor: pointer;
+    transition: border-color .14s;
+  }
+  .bar-row:hover { border-color: var(--primary); }
+  .bar-row.active { background: var(--primary-soft); border-color: var(--primary); }
+  .bar-track { height: 10px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .bar-track > span { display: block; height: 100%; border-radius: 99px; transition: width .3s ease; }
+
+  .cat-group-card {
+    border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 12px;
+    background: var(--surface);
+  }
+  .cat-group-hdr {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    padding: 10px 14px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .cat-group-body { padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .cat-task-row {
+    display: grid; grid-template-columns: minmax(160px, 2fr) 120px auto auto 72px;
+    gap: 10px; align-items: center; padding: 7px 8px; border-radius: 8px;
+    font-size: 0.82rem; cursor: pointer;
+  }
+  .cat-task-row:hover { background: var(--surface-2); }
+  @media (max-width: 720px) { .cat-task-row { grid-template-columns: 1fr auto; } }
+
+  /* Category Manager Modal List */
+  .cat-mgr-list { display: flex; flex-direction: column; gap: 8px; max-height: 290px; overflow-y: auto; margin-bottom: 12px; }
+  .cat-mgr-row {
+    display: grid; grid-template-columns: 34px 1fr auto auto; gap: 8px; align-items: center;
+    padding: 6px 8px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-2);
+  }
+  .cat-mgr-row input[type="color"] {
+    width: 30px; height: 30px; border: none; background: transparent; cursor: pointer; padding: 0;
+  }
+  .swatch-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .swatch {
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
+  }
+  .swatch.picked { border-color: var(--text); transform: scale(1.12); }
+
+  .tt-item {
+    grid-template-columns: minmax(170px, 2fr) 130px minmax(110px, 1.1fr) 82px 72px;
+  }
+  @media (max-width: 820px) { .tt-item { grid-template-columns: 1fr 1fr; } }
+
+  .tl-row {
+    grid-template-columns: 160px 1fr auto auto auto 54px;
+  }
+  @media (max-width: 820px) { .tl-row { grid-template-columns: 1fr auto; } }
+
 </style>
 </head>
 <body>
@@ -411,6 +515,7 @@
         <p><span class="status-dot" id="statusDot"></span><span id="syncMeta">Initializing...</span></p>
       </div>
       <div class="hdr-actions">
+        <button class="btn-hdr" id="btnCatModal" title="Define and manage your custom task categories">Categories</button>
         <a class="btn-hdr" id="repoHistoryLink" href="#" target="_blank" rel="noopener" style="display:none" title="View your private GitHub data files & commit history">History</a>
         <button class="btn-hdr highlight" id="btnCloudModal">GitHub Sync</button>
         <button class="btn-hdr" id="btnRefresh">Sync Now</button>
@@ -421,7 +526,7 @@
       <button class="nav-tab active" data-view="daily">Daily Log (30-Min)</button>
       <button class="nav-tab" data-view="weekly">Weekly Planner</button>
       <button class="nav-tab" data-view="dashboard">Dashboard &amp; Matrix</button>
-      <button class="nav-tab" data-view="tasks">Task Explorer</button>
+      <button class="nav-tab" data-view="tasks">Task Dashboard</button>
     </nav>
   </div>
 </header>
@@ -465,11 +570,13 @@
         <label>From</label><select id="bfStart"></select>
         <label>To</label><select id="bfEnd"></select>
         <input type="text" id="bfTask" placeholder="Task name (e.g., Sleep, Exercise, Deep Work)" style="flex:1;min-width:160px">
+        <select id="bfCat"><option value="">Category</option></select>
         <select id="bfUrg"><option value="">Urg?</option><option value="Y">Urg: Y</option><option value="N">Urg: N</option></select>
         <select id="bfImp"><option value="">Imp?</option><option value="Y">Imp: Y</option><option value="N">Imp: N</option></select>
         <select id="bfEng"><option value="">Energy</option><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option></select>
         <select id="bfProd"><option value="">Status</option><option value="Productive">Productive</option><option value="Neutral">Neutral</option><option value="Not Productive">Not Productive</option></select>
         <button class="btn btn-primary" id="btnBulkFill">Apply Block</button>
+        <button class="btn" id="btnDailyCats" title="Add or edit your categories">+ Categories</button>
       </div>
 
       <div class="slot-list" id="dailySlotList"></div>
@@ -536,7 +643,8 @@
   <section class="view" id="view-dashboard">
     <div class="sticky-bar">
       <div class="controls">
-        <input type="search" id="fSearch" placeholder="Search tasks..." style="width:165px">
+        <input type="search" id="fSearch" placeholder="Search tasks..." style="width:155px">
+        <select id="fCategory"><option value="all">All Categories</option></select>
         <select id="fYear"><option value="all">All Years</option></select>
         <select id="fQuarter">
           <option value="all">All Qtrs</option>
@@ -648,34 +756,181 @@
     </div>
   </section>
 
-  <!-- ==================== VIEW 4: TASK EXPLORER ==================== -->
+  <!-- ==================== VIEW 4: INTERACTIVE TASK DASHBOARD ==================== -->
   <section class="view" id="view-tasks">
+    <!-- Period & Filter Sticky Bar -->
+    <div class="sticky-bar">
+      <div class="controls">
+        <div class="pill-group" id="tdPeriodMode">
+          <button class="pill active" data-val="daily">Daily</button>
+          <button class="pill" data-val="weekly">Weekly</button>
+          <button class="pill" data-val="monthly">Monthly</button>
+          <button class="pill" data-val="all">All Time</button>
+        </div>
+
+        <!-- Daily Navigator -->
+        <div class="controls" id="tdNavDaily">
+          <button class="btn" id="tdPrevDay">&lt;</button>
+          <input type="date" id="tdDateInput">
+          <button class="btn" id="tdTodayBtn">Today</button>
+          <button class="btn" id="tdNextDay">&gt;</button>
+        </div>
+
+        <!-- Weekly Navigator -->
+        <div class="controls" id="tdNavWeekly" style="display:none">
+          <button class="btn" id="tdPrevWeek">&lt;</button>
+          <strong id="tdWeekLabel" style="font-size:0.84rem;min-width:165px;text-align:center">Week</strong>
+          <button class="btn" id="tdThisWeekBtn">This Week</button>
+          <button class="btn" id="tdNextWeek">&gt;</button>
+        </div>
+
+        <!-- Monthly Navigator -->
+        <div class="controls" id="tdNavMonthly" style="display:none">
+          <button class="btn" id="tdPrevMonth">&lt;</button>
+          <select id="tdMonthSel"></select>
+          <select id="tdYearSel"></select>
+          <button class="btn" id="tdThisMonthBtn">This Month</button>
+          <button class="btn" id="tdNextMonth">&gt;</button>
+        </div>
+
+        <!-- All Time Year Selector -->
+        <div class="controls" id="tdNavAll" style="display:none">
+          <select id="tdAllYearSel"><option value="all">All Years</option></select>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="btnTaskManageCats">+ Manage Categories</button>
+        <button class="btn" id="btnExportCsv">Export CSV</button>
+        <button class="btn" id="btnExportJson">Backup JSON</button>
+        <button class="btn" id="btnRestoreJson">Restore JSON</button>
+        <input type="file" id="inpRestoreFile" accept=".json,application/json" style="display:none">
+      </div>
+
+      <!-- Secondary Filters Row -->
+      <div class="controls" style="width:100%;padding-top:6px;border-top:1px solid var(--border)">
+        <input type="search" id="tvSearch" placeholder="Search tasks..." style="width:185px">
+        <select id="tdCatSelect"><option value="all">All Categories</option></select>
+        <select id="tdQuadSelect">
+          <option value="all">All Matrix</option>
+          <option value="q1">Q1: Do First (YY)</option>
+          <option value="q2">Q2: Schedule (NY)</option>
+          <option value="q3">Q3: Delegate (YN)</option>
+          <option value="q4">Q4: Eliminate (NN)</option>
+          <option value="none">Unclassified</option>
+        </select>
+        <select id="tdProdSelect">
+          <option value="all">All Productivity</option>
+          <option value="Productive">Productive</option>
+          <option value="Neutral">Neutral</option>
+          <option value="Not Productive">Not Productive</option>
+        </select>
+        <select id="tdEngSelect">
+          <option value="all">All Energy</option>
+          <option value="High">High Energy</option>
+          <option value="Medium">Medium Energy</option>
+          <option value="Low">Low Energy</option>
+        </select>
+        <label style="font-size:0.75rem;color:var(--muted);font-weight:600;display:inline-flex;align-items:center;gap:4px;cursor:pointer">
+          <input type="checkbox" id="chkHideRoutine"> Hide unclassified
+        </label>
+        <button class="btn" id="tdResetFilters" style="margin-left:auto">Clear Filters</button>
+      </div>
+    </div>
+
+    <!-- Clickable Category Filter Pills -->
+    <div class="cat-pills" id="tdCatPills"></div>
+
+    <!-- Task Dashboard KPIs -->
+    <div class="td-kpi-grid" id="tdKpiGrid"></div>
+
+    <!-- Interactive Charts Row: Category Donut + Daily/Weekly/Monthly Trend -->
+    <div class="td-charts-grid">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-hdr">
+          <div>
+            <div class="card-title">Hours by Category</div>
+            <div class="card-sub">Click any slice or category bar to filter tasks</div>
+          </div>
+        </div>
+        <div class="donut-area" style="margin-bottom:14px">
+          <div class="donut-box" id="tdCatDonut"></div>
+          <div class="bar-list" id="tdCatBars" style="flex:1;min-width:200px"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <div class="card-hdr">
+          <div>
+            <div class="card-title" id="tdTrendTitle">Task Hours Breakdown</div>
+            <div class="card-sub" id="tdTrendSub">Stacked by category · Click any bar to jump to that period</div>
+          </div>
+          <div class="pill-group" id="tdChartGran">
+            <button class="pill active" data-val="auto">Auto</button>
+            <button class="pill" data-val="daily">Daily</button>
+            <button class="pill" data-val="weekly">Weekly</button>
+            <button class="pill" data-val="monthly">Monthly</button>
+          </div>
+        </div>
+        <div class="chart-wrap" id="tdTrendChart"></div>
+        <div class="chart-legend" id="tdTrendLegend"></div>
+      </div>
+    </div>
+
+    <!-- Top Tasks Interactive List & Views -->
     <div class="card">
       <div class="card-hdr">
         <div>
-          <div class="card-title">Task Explorer &amp; Backup</div>
-          <div class="card-sub">Synced with all Dashboard filters (Year, Month, Matrix, Productivity, Slot &amp; Search)</div>
+          <div class="card-title">Tasks Breakdown</div>
+          <div class="card-sub" id="taskMeta">0 slots · 0.0 hrs</div>
         </div>
         <div class="controls">
-          <input type="search" id="tvSearch" placeholder="Search tasks..." style="width:180px">
           <div class="pill-group" id="tvMode">
-            <button class="pill active" data-val="grouped">Top Tasks</button>
+            <button class="pill active" data-val="bycat">By Category</button>
+            <button class="pill" data-val="grouped">Top Tasks</button>
             <button class="pill" data-val="timeline">Daily Timeline</button>
           </div>
-          <label style="font-size:0.75rem;color:var(--muted);font-weight:600;display:inline-flex;align-items:center;gap:4px">
-            <input type="checkbox" id="chkHideRoutine"> Hide routine
+          <label style="font-size:0.75rem;color:var(--muted);font-weight:600;display:inline-flex;align-items:center;gap:4px;cursor:pointer">
+            <input type="checkbox" id="chkTdMerge" checked> Merge consecutive slots
           </label>
-          <button class="btn" id="btnExportCsv">Export CSV</button>
-          <button class="btn" id="btnExportJson">Backup JSON</button>
-          <button class="btn" id="btnRestoreJson">Restore JSON</button>
-          <input type="file" id="inpRestoreFile" accept=".json,application/json" style="display:none">
         </div>
       </div>
-      <div id="taskMeta" style="font-size:0.76rem;color:var(--muted);font-weight:600;margin-bottom:10px"></div>
       <div id="taskBody"></div>
     </div>
   </section>
 </main>
+
+<!-- ==================== CATEGORY MANAGER MODAL ==================== -->
+<div class="modal-backdrop" id="catModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h2>Manage Task Categories</h2>
+      <button class="btn" id="btnCloseCatModal" style="padding:3px 9px">✕</button>
+    </div>
+    <p class="sub">Define your own categories once — they automatically appear in Daily Log dropdowns, Quick Fill, Task Dashboard, and sync across your devices via GitHub.</p>
+    <div class="modal-msg" id="catModalMsg"></div>
+
+    <div class="field">
+      <label for="inpNewCatName">Add New Category</label>
+      <div class="controls">
+        <input type="color" id="inpNewCatColor" value="#2563eb" style="width:38px;height:36px;padding:2px;cursor:pointer">
+        <input type="text" id="inpNewCatName" placeholder="e.g., Primavera P6, AI Learning, Workout..." style="flex:1">
+        <button class="btn btn-primary" id="btnAddCat">Add</button>
+      </div>
+      <div class="swatch-row" id="catSwatches"></div>
+    </div>
+
+    <hr class="divider">
+
+    <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Your Defined Categories</div>
+    <div class="cat-mgr-list" id="catMgrList"></div>
+
+    <div class="controls" style="justify-content:space-between">
+      <span style="font-size:0.72rem;color:var(--muted)">Changes save &amp; sync automatically.</span>
+      <button class="btn btn-primary" id="btnDoneCatModal">Done</button>
+    </div>
+  </div>
+</div>
 
 <!-- ==================== GITHUB SYNC MODAL ==================== -->
 <div class="modal-backdrop" id="cloudModal">
@@ -736,6 +991,15 @@
   const DOW_NAMES = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
   const LOCAL_DATA_KEY = "tm_github_local_cache_v1";
   const LOCAL_CFG_KEY = "tm_github_cfg_v1";
+  const DEFAULT_CATEGORIES = [
+    { name: "Work", color: "#2563eb" },
+    { name: "Learning & Skills", color: "#8b5cf6" },
+    { name: "Health & Fitness", color: "#10b981" },
+    { name: "Family & Personal", color: "#f59e0b" },
+    { name: "Planning & Admin", color: "#0ea5e9" },
+    { name: "Rest & Routine", color: "#64748b" }
+  ];
+  const COLOR_SWATCHES = ["#2563eb","#8b5cf6","#10b981","#f59e0b","#ef4444","#0ea5e9","#ec4899","#14b8a6","#6366f1","#84cc16","#f97316","#64748b"];
 
   // Build 48 half-hour slots (04:00 AM -> 04:00 AM)
   const SLOTS = [];
@@ -887,6 +1151,96 @@
     };
   }
 
+  // Fetch & commit user-defined categories (data/settings.json)
+  async function fetchRemoteSettings() {
+    const r = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/settings.json?ref=${encodeURIComponent(ghCfg.branch)}`);
+    if (r.status === 404) return { exists: false, sha: null, categories: null };
+    if (!r.ok) throw new Error((r.data && r.data.message) || `Settings HTTP ${r.status}`);
+    const raw = r.data.content ? base64ToUtf8(r.data.content) : "";
+    const parsed = raw ? JSON.parse(raw) : {};
+    return {
+      exists: true,
+      sha: r.data.sha,
+      categories: Array.isArray(parsed.categories) ? parsed.categories : null
+    };
+  }
+
+  async function saveCategoriesToGitHub(commitMsg) {
+    persistLocal();
+    if (!ghCfg || !ghConnected) return;
+    try {
+      const remote = await fetchRemoteSettings();
+      const outObj = {
+        schemaVersion: 1,
+        updatedAt: new Date().toISOString(),
+        categories: store.categories
+      };
+      const body = {
+        message: commitMsg || "Update task categories",
+        content: utf8ToBase64(JSON.stringify(outObj, null, 2) + "\n"),
+        branch: ghCfg.branch
+      };
+      if (remote.sha) body.sha = remote.sha;
+      const res = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/settings.json`, {
+        method: "PUT",
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error((res.data && res.data.message) || `Settings HTTP ${res.status}`);
+    } catch (err) {
+      toast("Category sync warning: " + err.message);
+    }
+  }
+
+  function getCategoryColor(name) {
+    if (!name) return "#94a3b8";
+    const found = (store.categories || []).find(c => c.name.toLowerCase() === String(name).toLowerCase());
+    return found ? found.color : "#64748b";
+  }
+
+  function getCategoryNames() {
+    const seen = new Set();
+    const out = [];
+    (store.categories || []).forEach(c => {
+      const nm = String(c.name || "").trim();
+      if (nm && !seen.has(nm.toLowerCase())) { seen.add(nm.toLowerCase()); out.push(nm); }
+    });
+    // Also include any historical categories present in logs
+    Object.values(store.logsMap).forEach(r => {
+      const nm = String(r.category || "").trim();
+      if (nm && !seen.has(nm.toLowerCase())) { seen.add(nm.toLowerCase()); out.push(nm); }
+    });
+    return out;
+  }
+
+  function refreshCategoryDropdowns() {
+    const names = getCategoryNames();
+    // Bulk Fill Category select
+    const bfCat = document.getElementById("bfCat");
+    if (bfCat) {
+      const prev = bfCat.value;
+      bfCat.innerHTML = `<option value="">Category</option>` + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+      if (names.includes(prev)) bfCat.value = prev;
+    }
+    // Main Dashboard Category select
+    const fCat = document.getElementById("fCategory");
+    if (fCat) {
+      const prev = ui.category;
+      fCat.innerHTML = `<option value="all">All Categories</option>`
+        + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("")
+        + `<option value="__none__">Uncategorized</option>`;
+      fCat.value = (prev === "all" || prev === "__none__" || names.includes(prev)) ? prev : "all";
+    }
+    // Task Dashboard Category select
+    const tdCat = document.getElementById("tdCatSelect");
+    if (tdCat) {
+      const prev = tdState.category;
+      tdCat.innerHTML = `<option value="all">All Categories</option>`
+        + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("")
+        + `<option value="__none__">Uncategorized</option>`;
+      tdCat.value = (prev === "all" || prev === "__none__" || names.includes(prev)) ? prev : "all";
+    }
+  }
+
   // Conflict-safe merge & commit for one year file (retries once automatically on 409)
   async function commitYearPatch(year, applyPatchFn, commitMsg, retryLeft) {
     const tries = retryLeft === undefined ? 1 : retryLeft;
@@ -1007,9 +1361,20 @@
 
       ghConnected = true;
 
+      // Load synced categories from data/settings.json if present
+      try {
+        const remoteSettings = await fetchRemoteSettings();
+        if (remoteSettings.categories && remoteSettings.categories.length) {
+          store.categories = remoteSettings.categories;
+        } else if (!store.categories || !store.categories.length) {
+          store.categories = DEFAULT_CATEGORIES.map(c => Object.assign({}, c));
+        }
+      } catch (e) {}
+
       if (yearFiles.length === 0) {
         // Brand-new empty private repo — keep any local entries ready to save/push
         loadFromLocal();
+        refreshCategoryDropdowns();
         updateCloudUI();
         return;
       }
@@ -1025,6 +1390,7 @@
 
       persistLocal();
       populateYearFilter();
+      refreshCategoryDropdowns();
       updateCloudUI();
       renderCurrentView();
     } catch (err) {
@@ -1064,8 +1430,10 @@
         });
       }, `${commitLabel || "Sync local data"} (${yr})`);
     }
+    await saveCategoriesToGitHub("Sync task categories");
     persistLocal();
     populateYearFilter();
+    refreshCategoryDropdowns();
     updateCloudUI();
     renderCurrentView();
     return years.length;
@@ -1086,27 +1454,39 @@
   }
 
   // ==================== LOCAL STORE ====================
-  const store = { logsMap: {}, reflections: {}, weeklyGoals: {} };
+  const store = {
+    logsMap: {},
+    reflections: {},
+    weeklyGoals: {},
+    categories: DEFAULT_CATEGORIES.map(c => Object.assign({}, c))
+  };
 
   function loadFromLocal() {
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(LOCAL_DATA_KEY) || "null"); } catch (e) {}
     store.logsMap = {};
     if (saved) {
-      (saved.logs || []).forEach(item => { store.logsMap[item.date + "|" + item.slot] = item; });
+      (saved.logs || []).forEach(item => {
+        if (item.category === undefined) item.category = "";
+        store.logsMap[item.date + "|" + item.slot] = item;
+      });
       store.reflections = saved.reflections || {};
       store.weeklyGoals = saved.weeklyGoals || {};
+      if (Array.isArray(saved.categories) && saved.categories.length) {
+        store.categories = saved.categories;
+      }
     } else {
       const td = todayStr();
       [
-        { date: td, slot: SLOTS[12], planned: "Deep Work / Planning", actual: "", urgent: "N", important: "Y", energy: "High", prod: "Productive", hours: 0.5 },
-        { date: td, slot: SLOTS[13], planned: "Deep Work / Planning", actual: "", urgent: "N", important: "Y", energy: "High", prod: "Productive", hours: 0.5 },
-        { date: td, slot: SLOTS[24], planned: "Exercise", actual: "", urgent: "N", important: "Y", energy: "High", prod: "Productive", hours: 0.5 }
+        { date: td, slot: SLOTS[12], planned: "Deep Work / Planning", actual: "", category: "Work", urgent: "N", important: "Y", energy: "High", prod: "Productive", hours: 0.5 },
+        { date: td, slot: SLOTS[13], planned: "Deep Work / Planning", actual: "", category: "Work", urgent: "N", important: "Y", energy: "High", prod: "Productive", hours: 0.5 },
+        { date: td, slot: SLOTS[24], planned: "Exercise", actual: "", category: "Health & Fitness", urgent: "N", important: "Y", energy: "High", prod: "Productive", hours: 0.5 }
       ].forEach(it => { store.logsMap[it.date + "|" + it.slot] = it; });
       store.reflections = { [td]: { happy: "Yes", takeaway: "Sample entry — click GitHub Sync to connect your private repo." } };
       store.weeklyGoals = { [isoWeekKey(td)]: "Stay consistent with 30-min tracking" };
     }
     populateYearFilter();
+    refreshCategoryDropdowns();
     renderCurrentView();
   }
 
@@ -1115,7 +1495,8 @@
       localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify({
         logs: Object.values(store.logsMap),
         reflections: store.reflections,
-        weeklyGoals: store.weeklyGoals
+        weeklyGoals: store.weeklyGoals,
+        categories: store.categories
       }));
     } catch (e) {}
   }
@@ -1144,8 +1525,29 @@
     trendSeries: "prod",
     hmMode: "prod",
     sideTab: "energy",
-    tvMode: "grouped",
+    category: "all",
+    tvMode: "bycat",
     hideRoutine: false
+  };
+
+  // Dedicated Task Dashboard State (Daily / Weekly / Monthly / All Time)
+  const _nowDt = new Date();
+  const tdState = {
+    periodMode: "weekly",       // "daily" | "weekly" | "monthly" | "all"
+    date: todayStr(),
+    weekMonday: mondayOf(todayStr()),
+    month: _nowDt.getMonth() + 1,
+    year: _nowDt.getFullYear(),
+    allYear: "all",
+    search: "",
+    category: "all",
+    quad: "all",
+    prod: "all",
+    energy: "all",
+    hideRoutine: false,
+    chartGran: "auto",          // "auto" | "daily" | "weekly" | "monthly"
+    viewMode: "bycat",          // "bycat" | "grouped" | "timeline"
+    mergeSlots: true
   };
 
   // Modal Events
@@ -1266,8 +1668,9 @@
   function getOrInitEntry(dateStr, slot) {
     const k = dateStr + "|" + slot;
     if (!store.logsMap[k]) {
-      store.logsMap[k] = { date: dateStr, slot: slot, planned: "", actual: "", urgent: "", important: "", energy: "", prod: "", hours: 0.5 };
+      store.logsMap[k] = { date: dateStr, slot: slot, planned: "", actual: "", category: "", urgent: "", important: "", energy: "", prod: "", hours: 0.5 };
     }
+    if (store.logsMap[k].category === undefined) store.logsMap[k].category = "";
     return store.logsMap[k];
   }
 
@@ -1277,21 +1680,30 @@
       ? Array.from({ length: 34 }, (_, i) => i + 4)
       : Array.from({ length: 48 }, (_, i) => i);
 
+    refreshCategoryDropdowns();
+    const catNames = getCategoryNames();
+
     let loggedCount = 0;
     SLOTS.forEach(sl => {
       const e = store.logsMap[ui.dailyDate + "|" + sl];
-      if (e && (e.actual || e.planned || e.urgent || e.important || e.energy || e.prod)) loggedCount++;
+      if (e && (e.actual || e.planned || e.category || e.urgent || e.important || e.energy || e.prod)) loggedCount++;
     });
     document.getElementById("dailySummaryPill").textContent = (loggedCount * 0.5).toFixed(1) + " hrs logged today";
 
     const listEl = document.getElementById("dailySlotList");
     listEl.innerHTML = indices.map(si => {
       const sl = SLOTS[si];
-      const e = store.logsMap[ui.dailyDate + "|" + sl] || { planned: "", actual: "", urgent: "", important: "", energy: "", prod: "" };
+      const e = store.logsMap[ui.dailyDate + "|" + sl] || { planned: "", actual: "", category: "", urgent: "", important: "", energy: "", prod: "" };
       const displayTask = e.actual || e.planned || "";
+      const catVal = e.category || "";
       const q = getQuad(e.urgent, e.important);
-      const filled = displayTask || e.urgent || e.important || e.energy || e.prod;
+      const filled = displayTask || catVal || e.urgent || e.important || e.energy || e.prod;
       const planHint = e.planned ? `<span class="slot-plan-hint">Weekly plan: ${esc(e.planned)}</span>` : "";
+      const catColor = catVal ? getCategoryColor(catVal) : "";
+      const catBorder = catColor ? `style="border-left:4px solid ${catColor}"` : "";
+      const catOpts = `<option value="">-- Category --</option>`
+        + catNames.map(c => `<option value="${esc(c)}" ${c === catVal ? "selected" : ""}>${esc(c)}</option>`).join("")
+        + `<option value="__manage__">+ Add / Manage Categories...</option>`;
 
       return `<div class="slot-card ${filled ? "filled" : ""} ${q}" data-si="${si}">
         <div class="slot-time-wrap"><span class="slot-time">${sl}</span></div>
@@ -1299,6 +1711,7 @@
           <input type="text" class="slot-task-input" value="${esc(displayTask)}" placeholder="What did you work on?">
           ${planHint}
         </div>
+        <select class="slot-cat-select" ${catBorder} title="Task Category">${catOpts}</select>
         <div class="tap-grp">
           <span class="tap-lbl">Urg</span>
           <button class="tbtn ${e.urgent==="Y"?"on-y":""}" data-field="urgent" data-val="Y">Y</button>
@@ -1345,12 +1758,26 @@
           renderDaily();
         });
       });
+      const catSel = card.querySelector(".slot-cat-select");
+      catSel.addEventListener("change", () => {
+        if (catSel.value === "__manage__") {
+          const cur = store.logsMap[ui.dailyDate + "|" + sl];
+          catSel.value = cur ? (cur.category || "") : "";
+          openCatModal();
+          return;
+        }
+        const entry = getOrInitEntry(ui.dailyDate, sl);
+        entry.category = catSel.value;
+        markDailyDirty(true);
+        renderDaily();
+      });
       card.querySelector(".copy-btn").addEventListener("click", () => {
         if (si === 0) return;
         const prev = store.logsMap[ui.dailyDate + "|" + SLOTS[si - 1]];
         if (!prev) return;
         const entry = getOrInitEntry(ui.dailyDate, sl);
         entry.actual = prev.actual || prev.planned || "";
+        entry.category = prev.category || "";
         entry.urgent = prev.urgent; entry.important = prev.important;
         entry.energy = prev.energy; entry.prod = prev.prod;
         markDailyDirty(true);
@@ -1381,14 +1808,16 @@
     let s = Number(bfStart.value), e = Number(bfEnd.value);
     if (e < s) { const tmp = s; s = e; e = tmp; }
     const task = document.getElementById("bfTask").value.trim();
+    const cat = document.getElementById("bfCat").value;
     const u = document.getElementById("bfUrg").value;
     const imp = document.getElementById("bfImp").value;
     const eng = document.getElementById("bfEng").value;
     const prd = document.getElementById("bfProd").value;
-    if (!task && !u && !imp && !eng && !prd) { toast("Enter a task name or rating first."); return; }
+    if (!task && !cat && !u && !imp && !eng && !prd) { toast("Enter a task name, category, or rating first."); return; }
     for (let i = s; i <= e; i++) {
       const entry = getOrInitEntry(ui.dailyDate, SLOTS[i]);
       if (task) entry.actual = task;
+      if (cat) entry.category = cat;
       if (u) entry.urgent = u;
       if (imp) entry.important = imp;
       if (eng) entry.energy = eng;
@@ -1420,7 +1849,7 @@
     SLOTS.forEach(sl => {
       const k = dayDate + "|" + sl;
       const e = store.logsMap[k];
-      if (!e || (!e.planned && !e.actual && !e.urgent && !e.important && !e.energy && !e.prod)) {
+      if (!e || (!e.planned && !e.actual && !e.category && !e.urgent && !e.important && !e.energy && !e.prod)) {
         delete store.logsMap[k];
       } else {
         dayEntries[k] = Object.assign({}, e);
@@ -1561,7 +1990,7 @@
       plannedUpdates[k] = { date: ds, slot: sl, planned: val };
       const entry = getOrInitEntry(ds, sl);
       entry.planned = val;
-      if (!entry.planned && !entry.actual && !entry.urgent && !entry.important && !entry.energy && !entry.prod) {
+      if (!entry.planned && !entry.actual && !entry.category && !entry.urgent && !entry.important && !entry.energy && !entry.prod) {
         delete store.logsMap[k];
       }
       delete weekEdits[k];
@@ -1581,9 +2010,9 @@
             }
             Object.entries(plannedUpdates).forEach(([k, p]) => {
               if (!p.date.startsWith(yr + "-")) return;
-              const prev = merged.logs[k] || { date: p.date, slot: p.slot, planned: "", actual: "", urgent: "", important: "", energy: "", prod: "", hours: 0.5 };
+              const prev = merged.logs[k] || { date: p.date, slot: p.slot, planned: "", actual: "", category: "", urgent: "", important: "", energy: "", prod: "", hours: 0.5 };
               prev.planned = p.planned;
-              if (!prev.planned && !prev.actual && !prev.urgent && !prev.important && !prev.energy && !prev.prod) {
+              if (!prev.planned && !prev.actual && !prev.category && !prev.urgent && !prev.important && !prev.energy && !prev.prod) {
                 delete merged.logs[k];
               } else {
                 merged.logs[k] = prev;
@@ -1632,6 +2061,11 @@
       if (ui.dayType === "wd" && di.isWeekend) return false;
       if (ui.dayType === "we" && !di.isWeekend) return false;
       if (!opts.ignoreSlot && ui.slotFilter && r.slot !== ui.slotFilter) return false;
+      if (ui.category !== "all") {
+        const rc = (r.category || "").trim();
+        if (ui.category === "__none__" && rc !== "") return false;
+        if (ui.category !== "__none__" && rc.toLowerCase() !== ui.category.toLowerCase()) return false;
+      }
       if (ui.energy !== "all" && r.energy !== ui.energy) return false;
       if (!opts.ignoreProd && ui.prod !== "all" && r.prod !== ui.prod) return false;
       const q = getQuad(r.urgent, r.important);
@@ -1650,15 +2084,16 @@
 
   function syncFilterUI() {
     document.getElementById("fSearch").value = ui.search;
-    document.getElementById("tvSearch").value = ui.search;
+    document.getElementById("fCategory").value = ui.category;
     document.getElementById("fYear").value = ui.year;
     document.getElementById("fQuarter").value = ui.quarter;
     document.getElementById("fMonth").value = ui.month;
-    [["pDayType","dayType"],["pEnergy","energy"],["pProd","prod"],["tGroup","trendGroup"],["tSeries","trendSeries"],["hmMode","hmMode"],["sideTab","sideTab"],["tvMode","tvMode"]].forEach(([id, key]) => {
+    [["pDayType","dayType"],["pEnergy","energy"],["pProd","prod"],["tGroup","trendGroup"],["tSeries","trendSeries"],["hmMode","hmMode"],["sideTab","sideTab"]].forEach(([id, key]) => {
       document.getElementById(id).querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === ui[key]));
     });
     const chips = [];
     if (ui.search) chips.push([`Task: "${ui.search}"`, () => ui.search = ""]);
+    if (ui.category !== "all") chips.push(["Category: " + (ui.category === "__none__" ? "Uncategorized" : ui.category), () => ui.category = "all"]);
     if (ui.year !== "all") chips.push(["Year: " + ui.year, () => ui.year = "all"]);
     if (ui.quarter !== "all") chips.push(["Q" + ui.quarter, () => ui.quarter = "all"]);
     if (ui.month !== "all") chips.push([MONTH_NAMES[Number(ui.month)-1], () => ui.month = "all"]);
@@ -1928,70 +2363,696 @@
     }
   }
 
+  // ==================== CATEGORY MANAGER MODAL ====================
+  const catModal = document.getElementById("catModal");
+  let pickedNewColor = COLOR_SWATCHES[0];
+
+  function renderSwatches() {
+    const el = document.getElementById("catSwatches");
+    el.innerHTML = COLOR_SWATCHES.map(c =>
+      `<button type="button" class="swatch ${c === pickedNewColor ? "picked" : ""}" style="background:${c}" data-col="${c}" title="${c}"></button>`
+    ).join("");
+    el.querySelectorAll(".swatch").forEach(b => {
+      b.addEventListener("click", () => {
+        pickedNewColor = b.dataset.col;
+        document.getElementById("inpNewCatColor").value = pickedNewColor;
+        renderSwatches();
+      });
+    });
+  }
+  document.getElementById("inpNewCatColor").addEventListener("input", e => {
+    pickedNewColor = e.target.value;
+    renderSwatches();
+  });
+
+  function showCatMsg(txt, kind) {
+    const el = document.getElementById("catModalMsg");
+    if (!txt) { el.className = "modal-msg"; el.textContent = ""; return; }
+    el.className = "modal-msg " + kind;
+    el.textContent = txt;
+  }
+
+  function renderCatMgrList() {
+    const list = document.getElementById("catMgrList");
+    if (!store.categories.length) {
+      list.innerHTML = `<div class="empty-state" style="padding:14px">No categories yet. Add your first category above!</div>`;
+      return;
+    }
+    list.innerHTML = store.categories.map((c, idx) => `
+      <div class="cat-mgr-row" data-idx="${idx}">
+        <input type="color" class="cm-col" value="${esc(c.color || "#2563eb")}" title="Change color">
+        <input type="text" class="cm-name" value="${esc(c.name)}">
+        <button class="btn cm-save" style="padding:4px 9px;font-size:0.74rem">Save</button>
+        <button class="btn btn-danger cm-del" style="padding:4px 9px;font-size:0.74rem">Delete</button>
+      </div>`).join("");
+
+    list.querySelectorAll(".cat-mgr-row").forEach(row => {
+      const idx = Number(row.dataset.idx);
+      row.querySelector(".cm-save").addEventListener("click", async () => {
+        const oldName = store.categories[idx].name;
+        const newName = row.querySelector(".cm-name").value.trim();
+        const newCol = row.querySelector(".cm-col").value;
+        if (!newName) { showCatMsg("Category name cannot be empty.", "err"); return; }
+        const dup = store.categories.some((x, i) => i !== idx && x.name.toLowerCase() === newName.toLowerCase());
+        if (dup) { showCatMsg(`Category "${newName}" already exists.`, "err"); return; }
+
+        store.categories[idx] = { name: newName, color: newCol };
+        // If renamed, update any in-memory logged entries with the old name
+        let renamedEntries = 0;
+        if (oldName !== newName) {
+          Object.values(store.logsMap).forEach(r => {
+            if ((r.category || "").toLowerCase() === oldName.toLowerCase()) {
+              r.category = newName;
+              renamedEntries++;
+            }
+          });
+        }
+        await saveCategoriesToGitHub(`Update category: ${newName}`);
+        if (renamedEntries > 0 && ghCfg && ghConnected) {
+          try { await pushAllLocalToGitHub(`Rename category ${oldName} -> ${newName}`); } catch (e) {}
+        }
+        refreshCategoryDropdowns();
+        renderCatMgrList();
+        renderCurrentView();
+        showCatMsg(`Saved "${newName}"` + (renamedEntries ? ` (updated ${renamedEntries} logged slots)` : "") + ".", "ok");
+      });
+
+      row.querySelector(".cm-del").addEventListener("click", async () => {
+        const removed = store.categories[idx].name;
+        store.categories.splice(idx, 1);
+        await saveCategoriesToGitHub(`Remove category: ${removed}`);
+        refreshCategoryDropdowns();
+        renderCatMgrList();
+        renderCurrentView();
+        showCatMsg(`Removed "${removed}" from dropdown list.`, "ok");
+      });
+    });
+  }
+
+  function openCatModal() {
+    showCatMsg("", "");
+    renderSwatches();
+    renderCatMgrList();
+    catModal.classList.add("open");
+  }
+
+  document.getElementById("btnCatModal").addEventListener("click", openCatModal);
+  document.getElementById("btnDailyCats").addEventListener("click", openCatModal);
+  document.getElementById("btnTaskManageCats").addEventListener("click", openCatModal);
+  document.getElementById("btnCloseCatModal").addEventListener("click", () => catModal.classList.remove("open"));
+  document.getElementById("btnDoneCatModal").addEventListener("click", () => catModal.classList.remove("open"));
+  catModal.addEventListener("click", e => { if (e.target === catModal) catModal.classList.remove("open"); });
+
+  document.getElementById("btnAddCat").addEventListener("click", async () => {
+    const inp = document.getElementById("inpNewCatName");
+    const name = inp.value.trim();
+    const color = document.getElementById("inpNewCatColor").value || "#2563eb";
+    if (!name) { showCatMsg("Enter a category name first.", "err"); return; }
+    if (store.categories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+      showCatMsg(`Category "${name}" already exists.`, "err");
+      return;
+    }
+    store.categories.push({ name: name, color: color });
+    inp.value = "";
+    // Cycle to next nice swatch
+    const nextIdx = (COLOR_SWATCHES.indexOf(pickedNewColor) + 1) % COLOR_SWATCHES.length;
+    pickedNewColor = COLOR_SWATCHES[nextIdx];
+    document.getElementById("inpNewCatColor").value = pickedNewColor;
+    renderSwatches();
+    await saveCategoriesToGitHub(`Add category: ${name}`);
+    refreshCategoryDropdowns();
+    renderCatMgrList();
+    renderCurrentView();
+    showCatMsg(`Added category "${name}"! Ready to use in Daily Log and filters.`, "ok");
+    toast(`Category "${name}" added!`);
+  });
+
+  // ==================== INTERACTIVE TASK DASHBOARD (DAILY / WEEKLY / MONTHLY) ====================
+  // Populate Task Dashboard Month & Year dropdowns
+  const tdMonthSel = document.getElementById("tdMonthSel");
+  MONTH_NAMES.forEach((m, i) => {
+    const o = document.createElement("option"); o.value = String(i + 1); o.textContent = m;
+    tdMonthSel.appendChild(o);
+  });
+
+  function populateTdYearSelectors() {
+    const yrsSet = new Set([new Date().getFullYear(), tdState.year]);
+    Object.values(store.logsMap).forEach(r => { if (r.date) yrsSet.add(Number(r.date.slice(0, 4))); });
+    const yrs = [...yrsSet].filter(Boolean).sort((a, b) => a - b);
+
+    const tdYr = document.getElementById("tdYearSel");
+    tdYr.innerHTML = yrs.map(y => `<option value="${y}">${y}</option>`).join("");
+    tdYr.value = String(tdState.year);
+
+    const tdAllYr = document.getElementById("tdAllYearSel");
+    tdAllYr.innerHTML = `<option value="all">All Years</option>` + yrs.map(y => `<option value="${y}">${y}</option>`).join("");
+    tdAllYr.value = tdState.allYear;
+  }
+
+  function tdMatchesPeriod(ds) {
+    if (tdState.periodMode === "daily") return ds === tdState.date;
+    if (tdState.periodMode === "weekly") {
+      const sun = addDays(tdState.weekMonday, 6);
+      return ds >= tdState.weekMonday && ds <= sun;
+    }
+    if (tdState.periodMode === "monthly") {
+      const prefix = `${tdState.year}-${String(tdState.month).padStart(2, "0")}-`;
+      return ds.startsWith(prefix);
+    }
+    if (tdState.allYear !== "all") return ds.startsWith(tdState.allYear + "-");
+    return true;
+  }
+
+  function tdFilterLogs(opts = {}) {
+    const qStr = tdState.search.toLowerCase();
+    return Object.values(store.logsMap).filter(r => {
+      if (!opts.ignorePeriod && !tdMatchesPeriod(r.date)) return false;
+      const rc = (r.category || "").trim();
+      if (!opts.ignoreCategory && tdState.category !== "all") {
+        if (tdState.category === "__none__" && rc !== "") return false;
+        if (tdState.category !== "__none__" && rc.toLowerCase() !== tdState.category.toLowerCase()) return false;
+      }
+      const q = getQuad(r.urgent, r.important);
+      if (tdState.quad !== "all") {
+        if (tdState.quad === "none" && q !== "") return false;
+        if (tdState.quad !== "none" && q !== tdState.quad) return false;
+      }
+      if (tdState.prod !== "all" && r.prod !== tdState.prod) return false;
+      if (tdState.energy !== "all" && r.energy !== tdState.energy) return false;
+      if (tdState.hideRoutine && !q && !r.prod) return false;
+      if (qStr) {
+        const task = (r.actual || r.planned || "").toLowerCase();
+        if (!task.includes(qStr) && !(r.planned || "").toLowerCase().includes(qStr) && !rc.toLowerCase().includes(qStr)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderCatBadge(catName) {
+    if (!catName) return `<span class="cat-badge"><span class="cat-dot" style="background:#94a3b8"></span>Uncategorized</span>`;
+    const col = getCategoryColor(catName);
+    return `<span class="cat-badge" style="border-color:${col}44"><span class="cat-dot" style="background:${col}"></span>${esc(catName)}</span>`;
+  }
+
+  function syncTdControls() {
+    populateTdYearSelectors();
+    refreshCategoryDropdowns();
+
+    document.getElementById("tdPeriodMode").querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === tdState.periodMode));
+    document.getElementById("tdChartGran").querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === tdState.chartGran));
+    document.getElementById("tvMode").querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === tdState.viewMode));
+
+    document.getElementById("tdNavDaily").style.display = tdState.periodMode === "daily" ? "flex" : "none";
+    document.getElementById("tdNavWeekly").style.display = tdState.periodMode === "weekly" ? "flex" : "none";
+    document.getElementById("tdNavMonthly").style.display = tdState.periodMode === "monthly" ? "flex" : "none";
+    document.getElementById("tdNavAll").style.display = tdState.periodMode === "all" ? "flex" : "none";
+
+    document.getElementById("tdDateInput").value = tdState.date;
+    const sun = addDays(tdState.weekMonday, 6);
+    document.getElementById("tdWeekLabel").textContent = `${isoWeekKey(tdState.weekMonday)} · ${tdState.weekMonday.slice(5)} to ${sun.slice(5)}`;
+    document.getElementById("tdMonthSel").value = String(tdState.month);
+    document.getElementById("tdYearSel").value = String(tdState.year);
+    document.getElementById("tdAllYearSel").value = tdState.allYear;
+
+    if (document.activeElement !== document.getElementById("tvSearch")) {
+      document.getElementById("tvSearch").value = tdState.search;
+    }
+    document.getElementById("tdCatSelect").value = tdState.category;
+    document.getElementById("tdQuadSelect").value = tdState.quad;
+    document.getElementById("tdProdSelect").value = tdState.prod;
+    document.getElementById("tdEngSelect").value = tdState.energy;
+    document.getElementById("chkHideRoutine").checked = tdState.hideRoutine;
+    document.getElementById("chkTdMerge").checked = tdState.mergeSlots;
+  }
+
   function renderTasksView() {
-    syncFilterUI();
-    let recs = filterLogs();
-    if (ui.hideRoutine) recs = recs.filter(r => getQuad(r.urgent, r.important) || r.prod);
+    syncTdControls();
+
+    const recsAllCats = tdFilterLogs({ ignoreCategory: true });
+    const recs = tdFilterLogs();
+
+    // 1. Clickable Category Filter Pills (with live hours for current period)
+    const catTotals = new Map();
+    let totAllCatHrs = 0;
+    recsAllCats.forEach(r => {
+      const h = r.hours || 0.5;
+      totAllCatHrs += h;
+      const key = (r.category || "").trim() || "__none__";
+      catTotals.set(key, (catTotals.get(key) || 0) + h);
+    });
+
+    const pillCats = getCategoryNames();
+    const pillsHtml = [
+      `<button class="cat-pill ${tdState.category === "all" ? "active" : ""}" data-cat="all">All Categories <span class="cat-hrs">${totAllCatHrs.toFixed(1)}h</span></button>`
+    ];
+    pillCats.forEach(nm => {
+      const h = catTotals.get(nm) || 0;
+      const col = getCategoryColor(nm);
+      pillsHtml.push(`<button class="cat-pill ${tdState.category === nm ? "active" : ""}" data-cat="${esc(nm)}"><span class="cat-dot" style="background:${col}"></span>${esc(nm)} <span class="cat-hrs">${h.toFixed(1)}h</span></button>`);
+    });
+    if ((catTotals.get("__none__") || 0) > 0 || tdState.category === "__none__") {
+      const uh = catTotals.get("__none__") || 0;
+      pillsHtml.push(`<button class="cat-pill ${tdState.category === "__none__" ? "active" : ""}" data-cat="__none__"><span class="cat-dot" style="background:#94a3b8"></span>Uncategorized <span class="cat-hrs">${uh.toFixed(1)}h</span></button>`);
+    }
+    const pillBox = document.getElementById("tdCatPills");
+    pillBox.innerHTML = pillsHtml.join("");
+    pillBox.querySelectorAll(".cat-pill").forEach(b => {
+      b.addEventListener("click", () => {
+        const c = b.dataset.cat;
+        tdState.category = (tdState.category === c && c !== "all") ? "all" : c;
+        renderTasksView();
+      });
+    });
+
+    // 2. KPIs
+    let totHrs = 0, prodHrs = 0, prodDen = 0;
+    const daysSet = new Set(), taskHours = new Map(), catHours = new Map();
+    recs.forEach(r => {
+      const h = r.hours || 0.5;
+      totHrs += h;
+      daysSet.add(r.date);
+      if (r.prod) { prodDen += h; if (r.prod === "Productive") prodHrs += h; }
+      const tn = (r.actual || r.planned || "(Untitled)").trim();
+      taskHours.set(tn, (taskHours.get(tn) || 0) + h);
+      const cn = (r.category || "").trim() || "Uncategorized";
+      catHours.set(cn, (catHours.get(cn) || 0) + h);
+    });
+
+    const topCatEntry = [...catHours.entries()].sort((a, b) => b[1] - a[1])[0];
+    const topTaskEntry = [...taskHours.entries()].sort((a, b) => b[1] - a[1])[0];
+    const periodLabel = tdState.periodMode === "daily" ? tdState.date
+      : tdState.periodMode === "weekly" ? isoWeekKey(tdState.weekMonday)
+      : tdState.periodMode === "monthly" ? `${MONTH_NAMES[tdState.month - 1]} ${tdState.year}`
+      : (tdState.allYear === "all" ? "All Time" : tdState.allYear);
+
+    const tdKpis = [
+      { lbl: `Total Hours (${periodLabel})`, val: totHrs.toFixed(1) + " hrs", sub: `${daysSet.size} day(s) · ${daysSet.size ? (totHrs / daysSet.size).toFixed(1) : "0.0"}h/day`, acc: "var(--primary)" },
+      { lbl: "Productive Hours", val: prodHrs.toFixed(1) + " hrs", sub: `${fmtPct(prodHrs, prodDen)} of rated`, acc: "var(--prod)", bar: prodDen ? prodHrs / prodDen * 100 : 0 },
+      { lbl: "Top Category", val: topCatEntry ? esc(topCatEntry[0]) : "—", sub: topCatEntry ? `${topCatEntry[1].toFixed(1)}h · ${fmtPct(topCatEntry[1], totHrs)}` : "No logs", acc: topCatEntry ? getCategoryColor(topCatEntry[0]) : "var(--muted)" },
+      { lbl: "Top Task", val: topTaskEntry ? esc(topTaskEntry[0].length > 20 ? topTaskEntry[0].slice(0, 19) + "…" : topTaskEntry[0]) : "—", sub: topTaskEntry ? `${topTaskEntry[1].toFixed(1)} hrs logged` : "No tasks", acc: "var(--ehigh)" },
+      { lbl: "Unique Tasks", val: String(taskHours.size), sub: `Across ${catHours.size} categor${catHours.size === 1 ? "y" : "ies"}`, acc: "var(--emed)" }
+    ];
+    document.getElementById("tdKpiGrid").innerHTML = tdKpis.map(k => `
+      <div class="kpi" style="--kpi-accent:${k.acc}">
+        <div class="kpi-lbl">${k.lbl}</div>
+        <div class="kpi-val" style="font-size:1.25rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${k.val}">${k.val}</div>
+        <div class="kpi-sub">${k.sub}</div>
+        ${k.bar !== undefined ? `<div class="kpi-bar"><span style="width:${Math.min(100, k.bar)}%;background:${k.acc}"></span></div>` : ""}
+      </div>`).join("");
+
+    // 3. Category Breakdown Donut + Share Bars
+    renderTdCategoryChart(recsAllCats, totAllCatHrs);
+
+    // 4. Stacked Task Hours Trend Chart (Daily / Weekly / Monthly)
+    renderTdTrendChart();
+
+    // 5. Task List Views (By Category / Top Tasks / Daily Timeline)
+    renderTdTaskList(recs, totHrs);
+  }
+
+  function renderTdCategoryChart(recsAllCats, totalHrs) {
+    const map = new Map();
+    recsAllCats.forEach(r => {
+      const cn = (r.category || "").trim() || "__none__";
+      map.set(cn, (map.get(cn) || 0) + (r.hours || 0.5));
+    });
+    const entries = [...map.entries()].sort((a, b) => b[1] - a[1]);
+
+    const R = 70, CX = 93, CY = 93, SW = 22, C = 2 * Math.PI * R;
+    let off = 0;
+    let arcs = totalHrs === 0 ? `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="var(--border)" stroke-width="${SW}"/>` : "";
+    entries.forEach(([key, hrs]) => {
+      const col = key === "__none__" ? "#94a3b8" : getCategoryColor(key);
+      const dash = (hrs / totalHrs) * C;
+      const isAct = tdState.category === key;
+      const isDim = tdState.category !== "all" && !isAct;
+      arcs += `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="${col}" stroke-width="${isAct ? SW + 5 : SW}" stroke-dasharray="${dash} ${C - dash}" stroke-dashoffset="${-off}" transform="rotate(-90 ${CX} ${CY})" style="cursor:pointer;opacity:${isDim ? 0.3 : 1}" data-cat="${esc(key)}"><title>${esc(key === "__none__" ? "Uncategorized" : key)}: ${hrs.toFixed(1)}h (${fmtPct(hrs, totalHrs)})</title></circle>`;
+      off += dash;
+    });
+
+    const donutEl = document.getElementById("tdCatDonut");
+    donutEl.innerHTML = `<svg viewBox="0 0 186 186" width="186" height="186">${arcs}</svg>
+      <div class="donut-center">
+        <div class="big">${totalHrs.toFixed(1)}h</div>
+        <div class="sm">${entries.length} Categor${entries.length === 1 ? "y" : "ies"}</div>
+      </div>`;
+    donutEl.querySelectorAll("circle[data-cat]").forEach(el => {
+      el.addEventListener("click", () => {
+        const k = el.dataset.cat;
+        tdState.category = tdState.category === k ? "all" : k;
+        renderTasksView();
+      });
+    });
+
+    const barsEl = document.getElementById("tdCatBars");
+    if (!entries.length) {
+      barsEl.innerHTML = `<div class="empty-state" style="padding:18px">No categorized tasks logged for this period yet.</div>`;
+      return;
+    }
+    const maxH = Math.max(0.5, entries[0][1]);
+    barsEl.innerHTML = entries.map(([key, hrs]) => {
+      const lbl = key === "__none__" ? "Uncategorized" : key;
+      const col = key === "__none__" ? "#94a3b8" : getCategoryColor(key);
+      const isAct = tdState.category === key;
+      return `<div class="bar-row ${isAct ? "active" : ""}" data-cat="${esc(key)}">
+        <span style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:0.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+          <span class="cat-dot" style="background:${col}"></span>${esc(lbl)}
+        </span>
+        <div class="bar-track"><span style="width:${(hrs / maxH * 100).toFixed(1)}%;background:${col}"></span></div>
+        <span style="text-align:right;font-size:0.76rem;font-weight:700">${hrs.toFixed(1)}h <span style="color:var(--muted);font-weight:600">(${Math.round(hrs / totalHrs * 100)}%)</span></span>
+      </div>`;
+    }).join("");
+    barsEl.querySelectorAll(".bar-row").forEach(el => {
+      el.addEventListener("click", () => {
+        const k = el.dataset.cat;
+        tdState.category = tdState.category === k ? "all" : k;
+        renderTasksView();
+      });
+    });
+  }
+
+  function renderTdTrendChart() {
+    // Determine effective granularity
+    let gran = tdState.chartGran;
+    if (gran === "auto") {
+      if (tdState.periodMode === "daily" || tdState.periodMode === "weekly" || tdState.periodMode === "monthly") gran = "daily";
+      else gran = "monthly";
+    }
+
+    // Choose scope of records to display in the bar chart
+    let chartRecs = tdFilterLogs({ ignorePeriod: true });
+    let buckets = [];
+
+    if (gran === "daily") {
+      let startDate, endDate;
+      if (tdState.periodMode === "daily") {
+        startDate = mondayOf(tdState.date);
+        endDate = addDays(startDate, 6);
+        document.getElementById("tdTrendTitle").textContent = `Daily Task Hours (Week of ${startDate})`;
+      } else if (tdState.periodMode === "weekly") {
+        startDate = tdState.weekMonday;
+        endDate = addDays(startDate, 6);
+        document.getElementById("tdTrendTitle").textContent = `Daily Task Hours (${isoWeekKey(startDate)})`;
+      } else if (tdState.periodMode === "monthly") {
+        const daysInMo = new Date(Date.UTC(tdState.year, tdState.month, 0)).getUTCDate();
+        startDate = `${tdState.year}-${String(tdState.month).padStart(2, "0")}-01`;
+        endDate = `${tdState.year}-${String(tdState.month).padStart(2, "0")}-${String(daysInMo).padStart(2, "0")}`;
+        document.getElementById("tdTrendTitle").textContent = `Daily Task Hours (${MONTH_NAMES[tdState.month - 1]} ${tdState.year})`;
+      } else {
+        // Last 14 days from latest logged date (or today)
+        const allDates = chartRecs.map(r => r.date).sort();
+        endDate = allDates.length ? allDates[allDates.length - 1] : todayStr();
+        startDate = addDays(endDate, -13);
+        document.getElementById("tdTrendTitle").textContent = `Daily Task Hours (${startDate} to ${endDate})`;
+      }
+
+      const bMap = new Map();
+      let cur = startDate;
+      while (cur <= endDate) {
+        const di = parseDateInfo(cur);
+        const lbl = (endDate > addDays(startDate, 10)) ? String(Number(cur.slice(8))) : `${DOW_NAMES[di.dow]} ${Number(cur.slice(8))}`;
+        bMap.set(cur, { key: cur, lbl: lbl, cats: {}, total: 0, highlight: tdState.periodMode === "daily" && cur === tdState.date });
+        cur = addDays(cur, 1);
+      }
+      chartRecs.forEach(r => {
+        if (!bMap.has(r.date)) return;
+        const b = bMap.get(r.date);
+        const cn = (r.category || "").trim() || "Uncategorized";
+        const h = r.hours || 0.5;
+        b.cats[cn] = (b.cats[cn] || 0) + h;
+        b.total += h;
+      });
+      buckets = [...bMap.values()];
+    } else if (gran === "weekly") {
+      document.getElementById("tdTrendTitle").textContent = "Weekly Task Hours by Category";
+      const bMap = new Map();
+      chartRecs.forEach(r => {
+        if (tdState.periodMode === "monthly" && !r.date.startsWith(`${tdState.year}-${String(tdState.month).padStart(2, "0")}-`)) return;
+        if (tdState.periodMode === "all" && tdState.allYear !== "all" && !r.date.startsWith(tdState.allYear + "-")) return;
+        const wk = isoWeekKey(r.date);
+        if (!bMap.has(wk)) bMap.set(wk, { key: wk, monday: mondayOf(r.date), lbl: wk.slice(5) + " '" + wk.slice(2, 4), cats: {}, total: 0, highlight: tdState.periodMode === "weekly" && wk === isoWeekKey(tdState.weekMonday) });
+        const b = bMap.get(wk);
+        const cn = (r.category || "").trim() || "Uncategorized";
+        const h = r.hours || 0.5;
+        b.cats[cn] = (b.cats[cn] || 0) + h;
+        b.total += h;
+      });
+      buckets = [...bMap.values()].sort((a, b) => a.key.localeCompare(b.key));
+    } else {
+      document.getElementById("tdTrendTitle").textContent = "Monthly Task Hours by Category";
+      const bMap = new Map();
+      const targetYear = tdState.periodMode === "monthly" ? tdState.year
+        : (tdState.periodMode === "all" && tdState.allYear !== "all" ? Number(tdState.allYear) : null);
+      if (targetYear) {
+        for (let m = 1; m <= 12; m++) {
+          const ym = `${targetYear}-${String(m).padStart(2, "0")}`;
+          bMap.set(ym, { key: ym, lbl: MONTH_NAMES[m - 1], cats: {}, total: 0, highlight: tdState.periodMode === "monthly" && m === tdState.month });
+        }
+      }
+      chartRecs.forEach(r => {
+        if (targetYear && !r.date.startsWith(targetYear + "-")) return;
+        const ym = r.date.slice(0, 7);
+        if (!bMap.has(ym)) bMap.set(ym, { key: ym, lbl: `${MONTH_NAMES[Number(ym.slice(5)) - 1]} '${ym.slice(2, 4)}`, cats: {}, total: 0, highlight: false });
+        const b = bMap.get(ym);
+        const cn = (r.category || "").trim() || "Uncategorized";
+        const h = r.hours || 0.5;
+        b.cats[cn] = (b.cats[cn] || 0) + h;
+        b.total += h;
+      });
+      buckets = [...bMap.values()].sort((a, b) => a.key.localeCompare(b.key));
+    }
+
+    // Collect active categories in chart for stacked series & legend
+    const catSet = new Set();
+    buckets.forEach(b => Object.keys(b.cats).forEach(c => catSet.add(c)));
+    const orderedCats = getCategoryNames().filter(c => catSet.has(c));
+    if (catSet.has("Uncategorized")) orderedCats.push("Uncategorized");
+
+    document.getElementById("tdTrendLegend").innerHTML = orderedCats.map(c =>
+      `<span><i class="dot" style="background:${c === "Uncategorized" ? "#94a3b8" : getCategoryColor(c)}"></i>${esc(c)}</span>`
+    ).join("");
+
+    const chartEl = document.getElementById("tdTrendChart");
+    if (!buckets.length || !orderedCats.length) {
+      chartEl.innerHTML = `<div class="empty-state">No task hours logged for this chart range yet.</div>`;
+      return;
+    }
+
+    const W = Math.max(520, buckets.length * 36 + 70);
+    const H = 225, ML = 42, MR = 14, MT = 18, MB = 34;
+    const PW = W - ML - MR, PH = H - MT - MB;
+    const maxY = Math.max(1, Math.ceil(Math.max(...buckets.map(b => b.total)) * 1.18));
+
+    let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">`;
+    for (let i = 0; i <= 4; i++) {
+      const y = MT + PH - PH * i / 4;
+      svg += `<line x1="${ML}" y1="${y}" x2="${W - MR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3,3"/>`;
+      svg += `<text x="${ML - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="var(--muted)">${(maxY * i / 4).toFixed(maxY < 10 ? 1 : 0)}h</text>`;
+    }
+
+    const step = PW / buckets.length;
+    const bw = Math.min(36, Math.max(8, step * 0.64));
+    buckets.forEach((b, idx) => {
+      const cx = ML + step * idx + step / 2;
+      if (b.highlight) {
+        svg += `<rect x="${cx - step * 0.45}" y="${MT}" width="${step * 0.9}" height="${PH}" fill="var(--primary-soft)" rx="4"/>`;
+      }
+      let yTop = MT + PH;
+      orderedCats.forEach(cn => {
+        const v = b.cats[cn] || 0;
+        if (v <= 0) return;
+        const bh = (v / maxY) * PH;
+        yTop -= bh;
+        const col = cn === "Uncategorized" ? "#94a3b8" : getCategoryColor(cn);
+        svg += `<rect x="${cx - bw / 2}" y="${yTop}" width="${bw}" height="${Math.max(1, bh)}" fill="${col}" rx="2"><title>${b.lbl} · ${esc(cn)}: ${v.toFixed(1)}h (Total: ${b.total.toFixed(1)}h)</title></rect>`;
+      });
+      if (b.total > 0 && buckets.length <= 16) {
+        svg += `<text x="${cx}" y="${Math.max(12, yTop - 4)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text)">${b.total.toFixed(1)}h</text>`;
+      }
+      const skip = buckets.length > 22 ? 2 : 1;
+      if (idx % skip === 0) {
+        svg += `<text x="${cx}" y="${H - MB + 16}" text-anchor="middle" font-size="10" fill="var(--muted)" font-weight="${b.highlight ? "800" : "600"}">${b.lbl}</text>`;
+      }
+      svg += `<rect class="td-bar-hit" data-gran="${gran}" data-key="${b.key}" data-mon="${b.monday || ""}" x="${ML + step * idx}" y="${MT}" width="${step}" height="${PH}" fill="transparent" style="cursor:pointer"><title>${b.lbl}: ${b.total.toFixed(1)}h total (click to inspect)</title></rect>`;
+    });
+    svg += `</svg>`;
+    chartEl.innerHTML = svg;
+
+    chartEl.querySelectorAll(".td-bar-hit").forEach(hit => {
+      hit.addEventListener("click", () => {
+        const g = hit.dataset.gran, k = hit.dataset.key;
+        if (g === "daily") {
+          tdState.periodMode = "daily";
+          tdState.date = k;
+        } else if (g === "weekly" && hit.dataset.mon) {
+          tdState.periodMode = "weekly";
+          tdState.weekMonday = hit.dataset.mon;
+        } else if (g === "monthly") {
+          tdState.periodMode = "monthly";
+          tdState.year = Number(k.slice(0, 4));
+          tdState.month = Number(k.slice(5, 7));
+        }
+        renderTasksView();
+      });
+    });
+  }
+
+  function renderTdTaskList(recs, totHrs) {
     const body = document.getElementById("taskBody");
-    const totH = recs.reduce((s, r) => s + (r.hours || 0.5), 0);
-    document.getElementById("taskMeta").textContent = `${recs.length} slots · ${totH.toFixed(1)} hrs matching active filters`;
-    if (!recs.length) { body.innerHTML = `<div class="empty-state">No tasks match your filters.</div>`; return; }
+    document.getElementById("taskMeta").textContent = `${recs.length} slot(s) · ${totHrs.toFixed(1)} hrs matching current period & filters`;
+    if (!recs.length) {
+      body.innerHTML = `<div class="empty-state">No tasks logged for this period and filter selection. Switch to <strong>Daily Log</strong> to add tasks or click <strong>Clear Filters</strong>.</div>`;
+      return;
+    }
 
     const bQ = q => q ? `<span class="badge b-${q}">${q.toUpperCase()}</span>` : `<span class="badge b-q0">Routine</span>`;
-    const bP = p => p==="Productive"?`<span class="badge b-prod">Productive</span>`:(p==="Neutral"?`<span class="badge b-neut">Neutral</span>`:(p==="Not Productive"?`<span class="badge b-nprod">Not Prod</span>`:`<span class="badge b-q0">—</span>`));
+    const bP = p => p === "Productive" ? `<span class="badge b-prod">Productive</span>` : (p === "Neutral" ? `<span class="badge b-neut">Neutral</span>` : (p === "Not Productive" ? `<span class="badge b-nprod">Not Prod</span>` : `<span class="badge b-q0">—</span>`));
 
-    if (ui.tvMode === "grouped") {
+    // MODE 1: BY CATEGORY (Grouped Category Cards)
+    if (tdState.viewMode === "bycat") {
+      const byCat = new Map();
+      recs.forEach(r => {
+        const cn = (r.category || "").trim() || "Uncategorized";
+        if (!byCat.has(cn)) byCat.set(cn, { name: cn, hrs: 0, prodHrs: 0, tasks: new Map() });
+        const cg = byCat.get(cn);
+        const h = r.hours || 0.5;
+        cg.hrs += h;
+        if (r.prod === "Productive") cg.prodHrs += h;
+        const tn = (r.actual || r.planned || "(Untitled)").trim();
+        const tk = tn.toLowerCase();
+        if (!cg.tasks.has(tk)) cg.tasks.set(tk, { name: tn, hrs: 0, prod: 0, pDen: 0, days: new Set(), qCnt: { q1: 0, q2: 0, q3: 0, q4: 0 } });
+        const tg = cg.tasks.get(tk);
+        tg.hrs += h; tg.days.add(r.date);
+        if (r.prod) { tg.pDen += h; if (r.prod === "Productive") tg.prod += h; }
+        const q = getQuad(r.urgent, r.important); if (q) tg.qCnt[q] += h;
+      });
+
+      const catCards = [...byCat.values()].sort((a, b) => b.hrs - a.hrs);
+      body.innerHTML = catCards.map(cg => {
+        const col = cg.name === "Uncategorized" ? "#94a3b8" : getCategoryColor(cg.name);
+        const tasksArr = [...cg.tasks.values()].sort((a, b) => b.hrs - a.hrs);
+        return `<div class="cat-group-card">
+          <div class="cat-group-hdr" style="border-left:5px solid ${col}">
+            <span style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:0.9rem">
+              <span class="cat-dot" style="background:${col};width:11px;height:11px"></span>
+              ${esc(cg.name)}
+              <span style="font-size:0.74rem;font-weight:600;color:var(--muted)">(${tasksArr.length} task${tasksArr.length !== 1 ? "s" : ""})</span>
+            </span>
+            <span style="font-size:0.82rem;font-weight:800">
+              ${cg.hrs.toFixed(1)} hrs <span style="color:var(--muted);font-weight:600">(${fmtPct(cg.hrs, totHrs)} · ${cg.prodHrs.toFixed(1)}h prod)</span>
+            </span>
+          </div>
+          <div class="cat-group-body">
+            ${tasksArr.map(tg => {
+              let domQ = "", best = 0;
+              Object.keys(tg.qCnt).forEach(q => { if (tg.qCnt[q] > best) { best = tg.qCnt[q]; domQ = q; } });
+              return `<div class="cat-task-row" data-tn="${esc(tg.name)}">
+                <div><strong>${esc(tg.name)}</strong> <span style="font-size:0.72rem;color:var(--muted)">· ${tg.days.size}d</span></div>
+                <div class="bar-track" title="${tg.hrs.toFixed(1)}h of ${cg.hrs.toFixed(1)}h in ${esc(cg.name)}"><span style="width:${(tg.hrs / cg.hrs * 100).toFixed(1)}%;background:${col}"></span></div>
+                <div>${bQ(domQ)}</div>
+                <div style="font-size:0.73rem;color:var(--muted)">${tg.pDen ? fmtPct(tg.prod, tg.pDen) + " prod" : "—"}</div>
+                <div style="text-align:right;font-weight:800">${tg.hrs.toFixed(1)}h</div>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>`;
+      }).join("");
+
+      body.querySelectorAll(".cat-task-row").forEach(el => {
+        el.addEventListener("click", () => {
+          tdState.search = el.dataset.tn;
+          tdState.viewMode = "timeline";
+          renderTasksView();
+        });
+      });
+      return;
+    }
+
+    // MODE 2: TOP TASKS (Ranked across all categories)
+    if (tdState.viewMode === "grouped") {
       const map = new Map();
       recs.forEach(r => {
         const name = (r.actual || r.planned || "(Untitled)").trim();
         const k = name.toLowerCase();
-        if (!map.has(k)) map.set(k, { name, hrs:0, prod:0, pDen:0, days:new Set(), qCnt:{q1:0,q2:0,q3:0,q4:0} });
+        if (!map.has(k)) map.set(k, { name, hrs: 0, prod: 0, pDen: 0, days: new Set(), qCnt: { q1: 0, q2: 0, q3: 0, q4: 0 }, catCnt: {} });
         const g = map.get(k), h = r.hours || 0.5;
         g.hrs += h; g.days.add(r.date);
         if (r.prod) { g.pDen += h; if (r.prod === "Productive") g.prod += h; }
         const q = getQuad(r.urgent, r.important); if (q) g.qCnt[q] += h;
+        const cn = (r.category || "").trim();
+        if (cn) g.catCnt[cn] = (g.catCnt[cn] || 0) + h;
       });
-      const items = [...map.values()].sort((a,b) => b.hrs - a.hrs);
+      const items = [...map.values()].sort((a, b) => b.hrs - a.hrs);
       body.innerHTML = items.map(g => {
-        let domQ = "", best = 0;
-        Object.keys(g.qCnt).forEach(q => { if (g.qCnt[q] > best) { best = g.qCnt[q]; domQ = q; } });
+        let domQ = "", bestQ = 0;
+        Object.keys(g.qCnt).forEach(q => { if (g.qCnt[q] > bestQ) { bestQ = g.qCnt[q]; domQ = q; } });
+        let domCat = "", bestC = 0;
+        Object.keys(g.catCnt).forEach(c => { if (g.catCnt[c] > bestC) { bestC = g.catCnt[c]; domCat = c; } });
         return `<div class="tt-item" data-tn="${esc(g.name)}">
           <div><div style="font-weight:700;font-size:0.86rem">${esc(g.name)}</div><div style="font-size:0.72rem;color:var(--muted)">${g.days.size} day(s)</div></div>
-          <div style="font-size:0.75rem;color:var(--muted)">${g.pDen ? fmtPct(g.prod, g.pDen) + " Productive (" + g.prod.toFixed(1) + "h)" : "Unrated"}</div>
+          <div>${renderCatBadge(domCat)}</div>
+          <div style="font-size:0.75rem;color:var(--muted)">${g.pDen ? fmtPct(g.prod, g.pDen) + " Prod (" + g.prod.toFixed(1) + "h)" : "Unrated"}</div>
           <div>${bQ(domQ)}</div>
           <div style="text-align:right;font-weight:800">${g.hrs.toFixed(1)}h</div>
         </div>`;
       }).join("");
-      body.querySelectorAll(".tt-item").forEach(el => el.addEventListener("click", () => { ui.search = el.dataset.tn; ui.tvMode = "timeline"; renderTasksView(); }));
-    } else {
-      const idxMap = {}; SLOTS.forEach((s, i) => idxMap[s] = i);
-      const sorted = [...recs].sort((a,b) => a.date < b.date ? 1 : (a.date > b.date ? -1 : (idxMap[a.slot]||0) - (idxMap[b.slot]||0)));
-      const byDay = new Map();
-      sorted.forEach(r => { if (!byDay.has(r.date)) byDay.set(r.date, []); byDay.get(r.date).push(r); });
-      body.innerHTML = [...byDay.entries()].map(([ds, list]) => {
-        const ref = store.reflections[ds] || {};
-        const dh = list.reduce((s, r) => s + (r.hours || 0.5), 0);
-        return `<div class="day-card">
-          <div class="day-card-hdr">
-            <span>${ds} · ${dh.toFixed(1)} hrs</span>
-            <span>${ref.happy ? "Happy: " + ref.happy : ""} ${ref.takeaway ? " · " + esc(ref.takeaway) : ""}</span>
-          </div>
-          ${list.map(r => {
-            const task = r.actual || r.planned || "(Untitled)";
-            const chg = (r.planned && r.actual && r.planned !== r.actual) ? `<div style="font-size:0.7rem;color:var(--muted)">Planned: ${esc(r.planned)}</div>` : "";
-            return `<div class="tl-row">
-              <span class="slot-time">${r.slot}</span>
-              <div><strong>${esc(task)}</strong>${chg}</div>
-              ${bQ(getQuad(r.urgent, r.important))}
-              ${bP(r.prod)}
-              <span style="text-align:right;font-weight:700;color:var(--muted)">${(r.hours||0.5).toFixed(1)}h</span>
-            </div>`;
-          }).join("")}
-        </div>`;
-      }).join("");
+      body.querySelectorAll(".tt-item").forEach(el => {
+        el.addEventListener("click", () => { tdState.search = el.dataset.tn; tdState.viewMode = "timeline"; renderTasksView(); });
+      });
+      return;
     }
+
+    // MODE 3: DAILY TIMELINE (with optional back-to-back slot merging)
+    const idxMap = {}; SLOTS.forEach((s, i) => idxMap[s] = i);
+    const sorted = [...recs].sort((a, b) => a.date < b.date ? 1 : (a.date > b.date ? -1 : (idxMap[a.slot] || 0) - (idxMap[b.slot] || 0)));
+    const byDay = new Map();
+    sorted.forEach(r => { if (!byDay.has(r.date)) byDay.set(r.date, []); byDay.get(r.date).push(r); });
+
+    body.innerHTML = [...byDay.entries()].map(([ds, dayList]) => {
+      const ref = store.reflections[ds] || {};
+      const dh = dayList.reduce((s, r) => s + (r.hours || 0.5), 0);
+      // Merge consecutive blocks if checked
+      const blocks = [];
+      dayList.forEach(r => {
+        const si = idxMap[r.slot] !== undefined ? idxMap[r.slot] : -1;
+        const task = (r.actual || r.planned || "(Untitled)").trim();
+        const cat = (r.category || "").trim();
+        const q = getQuad(r.urgent, r.important);
+        const last = blocks[blocks.length - 1];
+        if (tdState.mergeSlots && last && si !== -1 && last.sEnd + 1 === si &&
+            last.task.toLowerCase() === task.toLowerCase() && last.cat === cat && last.q === q && last.prod === r.prod) {
+          last.sEnd = si;
+          last.hrs += (r.hours || 0.5);
+        } else {
+          blocks.push({ sStart: si, sEnd: si, rawSlot: r.slot, task, planned: r.planned, actual: r.actual, cat, q, prod: r.prod, hrs: r.hours || 0.5 });
+        }
+      });
+
+      const slotLbl = b => (b.sStart >= 0 && b.sEnd >= 0)
+        ? `${SLOTS[b.sStart].split(" - ")[0]} - ${SLOTS[b.sEnd].split(" - ")[1]}`
+        : b.rawSlot;
+
+      return `<div class="day-card">
+        <div class="day-card-hdr">
+          <span>${ds} · ${dh.toFixed(1)} hrs</span>
+          <span>${ref.happy ? "Happy: " + ref.happy : ""} ${ref.takeaway ? " · " + esc(ref.takeaway) : ""}</span>
+        </div>
+        ${blocks.map(b => {
+          const chg = (b.planned && b.actual && b.planned !== b.actual) ? `<div style="font-size:0.7rem;color:var(--muted)">Planned: ${esc(b.planned)}</div>` : "";
+          return `<div class="tl-row">
+            <span class="slot-time">${slotLbl(b)}</span>
+            <div><strong>${esc(b.task)}</strong>${chg}</div>
+            ${renderCatBadge(b.cat)}
+            ${bQ(b.q)}
+            ${bP(b.prod)}
+            <span style="text-align:right;font-weight:700;color:var(--muted)">${b.hrs.toFixed(1)}h</span>
+          </div>`;
+        }).join("")}
+      </div>`;
+    }).join("");
   }
 
+  // ==================== FILTER & EVENT BINDINGS ====================
   function bindFilterPills(id, key) {
     document.getElementById(id).querySelectorAll(".pill").forEach(b => {
       b.addEventListener("click", () => { ui[key] = b.dataset.val; renderCurrentView(); });
@@ -2004,29 +3065,84 @@
   bindFilterPills("tSeries", "trendSeries");
   bindFilterPills("hmMode", "hmMode");
   bindFilterPills("sideTab", "sideTab");
-  bindFilterPills("tvMode", "tvMode");
 
-  ["fSearch","tvSearch"].forEach(id => document.getElementById(id).addEventListener("input", e => { ui.search = e.target.value.trim(); renderCurrentView(); }));
-  document.getElementById("fYear").addEventListener("change", e => { ui.year = e.target.value; renderCurrentView(); });
-  document.getElementById("fQuarter").addEventListener("change", e => { ui.quarter = e.target.value; renderCurrentView(); });
-  document.getElementById("fMonth").addEventListener("change", e => { ui.month = e.target.value; renderCurrentView(); });
-  document.getElementById("chkHideRoutine").addEventListener("change", e => { ui.hideRoutine = e.target.checked; renderTasksView(); });
+  document.getElementById("fSearch").addEventListener("input", e => { ui.search = e.target.value.trim(); renderDashboard(); });
+  document.getElementById("fCategory").addEventListener("change", e => { ui.category = e.target.value; renderDashboard(); });
+  document.getElementById("fYear").addEventListener("change", e => { ui.year = e.target.value; renderDashboard(); });
+  document.getElementById("fQuarter").addEventListener("change", e => { ui.quarter = e.target.value; renderDashboard(); });
+  document.getElementById("fMonth").addEventListener("change", e => { ui.month = e.target.value; renderDashboard(); });
   document.getElementById("btnResetFilters").addEventListener("click", () => {
-    Object.assign(ui, { search:"", year:"all", quarter:"all", month:"all", dayType:"all", energy:"all", prod:"all", quad:"all", urgent:"all", important:"all", slotFilter:"" });
-    renderCurrentView();
+    Object.assign(ui, { search:"", category:"all", year:"all", quarter:"all", month:"all", dayType:"all", energy:"all", prod:"all", quad:"all", urgent:"all", important:"all", slotFilter:"" });
+    renderDashboard();
   });
 
+  // Task Dashboard controls
+  document.getElementById("tdPeriodMode").querySelectorAll(".pill").forEach(b => {
+    b.addEventListener("click", () => { tdState.periodMode = b.dataset.val; renderTasksView(); });
+  });
+  document.getElementById("tdChartGran").querySelectorAll(".pill").forEach(b => {
+    b.addEventListener("click", () => { tdState.chartGran = b.dataset.val; renderTasksView(); });
+  });
+  document.getElementById("tvMode").querySelectorAll(".pill").forEach(b => {
+    b.addEventListener("click", () => { tdState.viewMode = b.dataset.val; renderTasksView(); });
+  });
+
+  document.getElementById("tdPrevDay").addEventListener("click", () => { tdState.date = addDays(tdState.date, -1); renderTasksView(); });
+  document.getElementById("tdNextDay").addEventListener("click", () => { tdState.date = addDays(tdState.date, 1); renderTasksView(); });
+  document.getElementById("tdTodayBtn").addEventListener("click", () => { tdState.date = todayStr(); renderTasksView(); });
+  document.getElementById("tdDateInput").addEventListener("change", e => { if (e.target.value) { tdState.date = e.target.value; renderTasksView(); } });
+
+  document.getElementById("tdPrevWeek").addEventListener("click", () => { tdState.weekMonday = addDays(tdState.weekMonday, -7); renderTasksView(); });
+  document.getElementById("tdNextWeek").addEventListener("click", () => { tdState.weekMonday = addDays(tdState.weekMonday, 7); renderTasksView(); });
+  document.getElementById("tdThisWeekBtn").addEventListener("click", () => { tdState.weekMonday = mondayOf(todayStr()); renderTasksView(); });
+
+  document.getElementById("tdPrevMonth").addEventListener("click", () => {
+    tdState.month--; if (tdState.month < 1) { tdState.month = 12; tdState.year--; }
+    renderTasksView();
+  });
+  document.getElementById("tdNextMonth").addEventListener("click", () => {
+    tdState.month++; if (tdState.month > 12) { tdState.month = 1; tdState.year++; }
+    renderTasksView();
+  });
+  document.getElementById("tdThisMonthBtn").addEventListener("click", () => {
+    const n = new Date(); tdState.month = n.getMonth() + 1; tdState.year = n.getFullYear();
+    renderTasksView();
+  });
+  document.getElementById("tdMonthSel").addEventListener("change", e => { tdState.month = Number(e.target.value); renderTasksView(); });
+  document.getElementById("tdYearSel").addEventListener("change", e => { tdState.year = Number(e.target.value); renderTasksView(); });
+  document.getElementById("tdAllYearSel").addEventListener("change", e => { tdState.allYear = e.target.value; renderTasksView(); });
+
+  document.getElementById("tvSearch").addEventListener("input", e => { tdState.search = e.target.value.trim(); renderTasksView(); });
+  document.getElementById("tdCatSelect").addEventListener("change", e => { tdState.category = e.target.value; renderTasksView(); });
+  document.getElementById("tdQuadSelect").addEventListener("change", e => { tdState.quad = e.target.value; renderTasksView(); });
+  document.getElementById("tdProdSelect").addEventListener("change", e => { tdState.prod = e.target.value; renderTasksView(); });
+  document.getElementById("tdEngSelect").addEventListener("change", e => { tdState.energy = e.target.value; renderTasksView(); });
+  document.getElementById("chkHideRoutine").addEventListener("change", e => { tdState.hideRoutine = e.target.checked; renderTasksView(); });
+  document.getElementById("chkTdMerge").addEventListener("change", e => { tdState.mergeSlots = e.target.checked; renderTasksView(); });
+  document.getElementById("tdResetFilters").addEventListener("click", () => {
+    Object.assign(tdState, { search: "", category: "all", quad: "all", prod: "all", energy: "all", hideRoutine: false, chartGran: "auto" });
+    renderTasksView();
+  });
+
+  // Export CSV (scoped to Task Dashboard active period & filters, includes Category!)
   document.getElementById("btnExportCsv").addEventListener("click", () => {
-    const recs = filterLogs();
-    const lines = ["Date,Time Slot,Planned Task,Actual Task,Final Task,Urgent,Important,Energy,Productivity,Hours"];
+    const recs = tdFilterLogs();
+    const lines = ["Date,Time Slot,Category,Planned Task,Actual Task,Final Task,Urgent,Important,Energy,Productivity,Hours"];
     const q = v => '"' + String(v || "").replace(/"/g, '""') + '"';
-    recs.forEach(r => lines.push([r.date, q(r.slot), q(r.planned), q(r.actual), q(r.actual||r.planned), r.urgent, r.important, r.energy, r.prod, r.hours||0.5].join(",")));
+    recs.forEach(r => lines.push([r.date, q(r.slot), q(r.category), q(r.planned), q(r.actual), q(r.actual || r.planned), r.urgent, r.important, r.energy, r.prod, r.hours || 0.5].join(",")));
     const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Time_Tracker_Tasks.csv"; a.click(); URL.revokeObjectURL(a.href);
   });
 
+  // Export Full Backup JSON (includes Categories!)
   document.getElementById("btnExportJson").addEventListener("click", () => {
-    const data = { exportedAt: new Date().toISOString(), logs: Object.values(store.logsMap), reflections: store.reflections, weeklyGoals: store.weeklyGoals };
+    const data = {
+      exportedAt: new Date().toISOString(),
+      categories: store.categories,
+      logs: Object.values(store.logsMap),
+      reflections: store.reflections,
+      weeklyGoals: store.weeklyGoals
+    };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Time_Tracker_Backup.json"; a.click(); URL.revokeObjectURL(a.href);
   });
@@ -2044,10 +3160,13 @@
       const parsed = JSON.parse(txt);
       let importedCount = 0;
 
-      // Support both full Backup JSON ({ logs: [...] }) and yearly file format ({ logs: { ... } })
+      if (Array.isArray(parsed.categories) && parsed.categories.length) {
+        store.categories = parsed.categories;
+      }
       if (Array.isArray(parsed.logs)) {
         parsed.logs.forEach(item => {
           if (item && item.date && item.slot) {
+            if (item.category === undefined) item.category = "";
             store.logsMap[item.date + "|" + item.slot] = item;
             importedCount++;
           }
@@ -2055,6 +3174,7 @@
       } else if (parsed.logs && typeof parsed.logs === "object") {
         Object.entries(parsed.logs).forEach(([k, item]) => {
           if (item && item.date && item.slot) {
+            if (item.category === undefined) item.category = "";
             store.logsMap[k] = item;
             importedCount++;
           }
@@ -2069,6 +3189,7 @@
 
       persistLocal();
       populateYearFilter();
+      refreshCategoryDropdowns();
       renderCurrentView();
 
       if (ghCfg && ghConnected) {
@@ -2090,7 +3211,6 @@
     else if (ui.view === "dashboard") renderDashboard();
     else if (ui.view === "tasks") renderTasksView();
   }
-
 
   // ==================== ONE-CLICK CALENDAR SYNC (.ICS) ====================
   const ICS_LEAD_KEY = "tm_ics_alert_mins_v1";
@@ -2154,6 +3274,7 @@
       }
       if (!task) continue;
 
+      const cat = rec ? (rec.category || "") : "";
       const u = rec ? (rec.urgent || "") : "";
       const imp = rec ? (rec.important || "") : "";
       const eng = rec ? (rec.energy || "") : "";
@@ -2163,11 +3284,12 @@
       const prev = blocks[blocks.length - 1];
       if (prev && prev.endIdx + 1 === si && prev.task.toLowerCase() === task.toLowerCase()) {
         prev.endIdx = si;
+        if (!prev.cat && cat) prev.cat = cat;
         if (!prev.q && q) prev.q = q;
         if (!prev.eng && eng) prev.eng = eng;
         if (!prev.prd && prd) prev.prd = prd;
       } else {
-        blocks.push({ date: dateStr, startIdx: si, endIdx: si, task, q, eng, prd });
+        blocks.push({ date: dateStr, startIdx: si, endIdx: si, task, cat, q, eng, prd });
       }
     }
     return blocks;
@@ -2196,6 +3318,7 @@
       const uid = `tm-${ev.date}-${ev.startIdx}-${ev.endIdx}@timetracker.local`;
 
       const descParts = [];
+      if (ev.cat) descParts.push("Category: " + ev.cat);
       if (ev.q) {
         const qNames = { q1: "Q1: Do First (Urgent & Important)", q2: "Q2: Schedule (Not Urgent & Important)", q3: "Q3: Delegate (Urgent & Not Important)", q4: "Q4: Eliminate" };
         descParts.push("Matrix: " + (qNames[ev.q] || ev.q.toUpperCase()));
