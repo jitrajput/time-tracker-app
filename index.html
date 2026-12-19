@@ -540,6 +540,209 @@
   .ins-main { font-size: 0.92rem; font-weight: 800; color: var(--text); }
   .ins-sub { font-size: 0.74rem; color: var(--muted); }
 
+
+  /* Dedicated Sleep Overview Block */
+  .sleep-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid #6366f1;
+    border-radius: var(--radius);
+    padding: 15px 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .sleep-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .sleep-title-wrap { display: flex; align-items: center; gap: 8px; }
+  .sleep-icon {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: rgba(99, 102, 241, 0.14); color: #6366f1;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.95rem; font-weight: 800; flex-shrink: 0;
+  }
+  [data-theme="dark"] .sleep-icon { background: rgba(129, 140, 248, 0.18); color: #818cf8; }
+  .sleep-layout {
+    display: grid;
+    grid-template-columns: 1.35fr 0.95fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+  @media (max-width: 920px) {
+    .sleep-layout { grid-template-columns: 1fr; }
+  }
+  .sleep-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 600px) {
+    .sleep-metrics { grid-template-columns: 1fr; }
+  }
+  .sleep-stat {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 11px 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3px;
+  }
+  .sleep-stat-lbl {
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--muted);
+  }
+  .sleep-stat-val {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text);
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .sleep-delta {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+  .sleep-delta.good { background: rgba(16, 185, 129, 0.14); color: #059669; }
+  .sleep-delta.warn { background: rgba(245, 158, 11, 0.15); color: #b45309; }
+  .sleep-delta.low { background: rgba(239, 68, 68, 0.14); color: #dc2626; }
+  [data-theme="dark"] .sleep-delta.good { color: #34d399; }
+  [data-theme="dark"] .sleep-delta.warn { color: #fbbf24; }
+  [data-theme="dark"] .sleep-delta.low { color: #f87171; }
+  .sleep-stat-sub { font-size: 0.72rem; color: var(--muted); }
+  .sleep-chart-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 12px 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sleep-chart-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+
+  /* Dashboard & Task Dashboard Averages + Comparison Styles */
+  .delta-pill {
+    display: inline-flex; align-items: center; gap: 2px;
+    font-size: 0.67rem; font-weight: 800; padding: 1px 6px; border-radius: 999px;
+    vertical-align: middle; white-space: nowrap;
+  }
+  .delta-up { background: rgba(16,185,129,0.14); color: #059669; }
+  .delta-dn { background: rgba(239,68,68,0.14); color: #dc2626; }
+  .delta-flat { background: var(--surface-2); color: var(--muted); }
+  [data-theme="dark"] .delta-up { color: #34d399; }
+  [data-theme="dark"] .delta-dn { color: #f87171; }
+
+  .score-badge {
+    display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+    font-size: 0.7rem; font-weight: 800; white-space: nowrap;
+  }
+  .sc-hi { background: rgba(16,185,129,0.15); color: #059669; }
+  .sc-md { background: rgba(245,158,11,0.16); color: #b45309; }
+  .sc-lo { background: rgba(239,68,68,0.15); color: #dc2626; }
+  [data-theme="dark"] .sc-hi { color: #34d399; }
+  [data-theme="dark"] .sc-md { color: #fbbf24; }
+  [data-theme="dark"] .sc-lo { color: #f87171; }
+
+  .quad-avg-row {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
+    margin: 6px 0 2px; flex-wrap: wrap;
+  }
+  .quad-avg-big { font-size: 1.48rem; font-weight: 800; line-height: 1.15; }
+  .quad-avg-unit { font-size: 0.74rem; font-weight: 700; color: var(--muted); }
+  .quad-tot-pill {
+    font-size: 0.71rem; font-weight: 700; color: var(--muted);
+    background: rgba(255,255,255,0.55); padding: 2px 7px; border-radius: 6px;
+  }
+  [data-theme="dark"] .quad-tot-pill { background: rgba(15,23,42,0.45); }
+
+  .mtx-strip-bar {
+    display: flex; height: 9px; border-radius: 99px; overflow: hidden;
+    background: var(--surface-2); margin-top: 10px; border: 1px solid var(--border);
+  }
+  .mtx-strip-bar > span { height: 100%; display: block; transition: width .25s ease; }
+
+  /* Comparison Table & Head-to-Head Comparator */
+  .cmp-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+  table.cmp-tbl { width: 100%; border-collapse: collapse; font-size: 0.79rem; min-width: 820px; }
+  table.cmp-tbl th {
+    background: var(--surface-2); color: var(--muted); font-size: 0.69rem;
+    font-weight: 800; text-transform: uppercase; letter-spacing: .03em;
+    padding: 9px 10px; text-align: right; border-bottom: 2px solid var(--border); white-space: nowrap;
+  }
+  table.cmp-tbl th:first-child, table.cmp-tbl td:first-child { text-align: left; }
+  table.cmp-tbl td {
+    padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--border);
+    white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  table.cmp-tbl tbody tr { cursor: pointer; transition: background .12s; }
+  table.cmp-tbl tbody tr:hover { background: var(--primary-soft); }
+  table.cmp-tbl tbody tr.active-row { background: var(--primary-soft); font-weight: 700; }
+  table.cmp-tbl tfoot td {
+    background: var(--surface-2); font-weight: 800; border-top: 2px solid var(--border);
+    border-bottom: none; padding: 9px 10px;
+  }
+
+  .h2h-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .h2h-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+  }
+  @media (max-width: 1024px) { .h2h-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .h2h-grid { grid-template-columns: 1fr; } }
+  .h2h-card {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px;
+    padding: 11px 13px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .h2h-lbl { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+  .h2h-vals { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-top: 2px; }
+  .h2h-v { font-size: 1.05rem; font-weight: 800; }
+  .h2h-sub { font-size: 0.71rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+
+  /* Task Dashboard 4-Column Insights & Compact Matrix Avg Strip */
+  .td-insights-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  @media (max-width: 1100px) { .td-insights-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .td-insights-grid { grid-template-columns: 1fr; } }
+
+  .td-mtx-strip {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px;
+  }
+  @media (max-width: 820px) { .td-mtx-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .td-mtx-pill {
+    border-radius: 10px; padding: 9px 12px; border: 1.5px solid var(--border);
+    cursor: pointer; transition: transform .12s, box-shadow .12s;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .td-mtx-pill:hover { transform: translateY(-1px); }
+  .td-mtx-pill.active { box-shadow: 0 0 0 2.5px var(--primary); }
+  .td-mtx-pill.q1 { background: var(--q1-bg); border-color: var(--q1-border); }
+  .td-mtx-pill.q2 { background: var(--q2-bg); border-color: var(--q2-border); }
+  .td-mtx-pill.q3 { background: var(--q3-bg); border-color: var(--q3-border); }
+  .td-mtx-pill.q4 { background: var(--q4-bg); border-color: var(--q4-border); }
+
 </style>
 </head>
 <body>
@@ -705,6 +908,9 @@
           <button class="pill" data-val="Neutral">Neut</button>
           <button class="pill" data-val="Not Productive">Not Prod</button>
         </div>
+        <label style="font-size:0.75rem;color:var(--muted);font-weight:600;display:inline-flex;align-items:center;gap:4px;cursor:pointer" title="Exclude Sleep & Nap slots from Dashboard averages and charts">
+          <input type="checkbox" id="chkDashHideSleep"> Hide Sleep
+        </label>
         <button class="btn" id="btnResetFilters">Reset</button>
       </div>
       <div class="active-chips" id="activeChips" style="width:100%"></div>
@@ -727,8 +933,12 @@
       <div class="card">
         <div class="card-hdr">
           <div>
-            <div class="card-title">Productive Hours Breakdown</div>
-            <div class="card-sub">Click any slice or row to filter by status</div>
+            <div class="card-title" id="donutTitle">Average Productivity Breakdown</div>
+            <div class="card-sub" id="donutSub">Daily avg &amp; total hours · Click any slice or row to filter</div>
+          </div>
+          <div class="pill-group" id="donutMode">
+            <button class="pill active" data-val="prod">Productivity</button>
+            <button class="pill" data-val="energy">Energy</button>
           </div>
         </div>
         <div class="donut-area">
@@ -745,6 +955,10 @@
           <div class="card-sub">Switch granularity or metric across months, weeks, and years</div>
         </div>
         <div class="controls">
+          <div class="pill-group" id="tUnit">
+            <button class="pill active" data-val="avg">Avg / Day</button>
+            <button class="pill" data-val="total">Total Hrs</button>
+          </div>
           <div class="pill-group" id="tGroup">
             <button class="pill active" data-val="month">Monthly</button>
             <button class="pill" data-val="week">Weekly</button>
@@ -753,6 +967,7 @@
           </div>
           <div class="pill-group" id="tSeries">
             <button class="pill active" data-val="prod">Productivity</button>
+            <button class="pill" data-val="energy">Energy</button>
             <button class="pill" data-val="matrix">Matrix (Q1-Q4)</button>
           </div>
         </div>
@@ -790,6 +1005,24 @@
         </div>
         <div id="sideBody"></div>
       </div>
+    </div>
+
+    <!-- Monthly & Yearly Benchmark Comparison Card -->
+    <div class="card" id="cmpCard">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title">Monthly &amp; Yearly Comparison (Daily Averages)</div>
+          <div class="card-sub">Compare Average Productivity, Average Energy, and Matrix Hours/Day apples-to-apples across months &amp; years · Click any row to filter</div>
+        </div>
+        <div class="controls">
+          <div class="pill-group" id="cmpTab">
+            <button class="pill active" data-val="monthly">Monthly Table</button>
+            <button class="pill" data-val="yearly">Yearly Table</button>
+            <button class="pill" data-val="h2h">Compare 2 Periods</button>
+          </div>
+        </div>
+      </div>
+      <div id="cmpBody"></div>
     </div>
   </section>
 
@@ -884,16 +1117,57 @@
     <!-- Task Dashboard KPIs -->
     <div class="td-kpi-grid" id="tdKpiGrid"></div>
 
+    <!-- Compact Matrix Hours/Day Strip (Click to Filter) -->
+    <div class="td-mtx-strip" id="tdMatrixStrip"></div>
+
     <!-- Worth-Watching Insights Strip -->
     <div class="td-insights-grid" id="tdInsightsGrid"></div>
+
+    <!-- Dedicated Sleep Tracker Block -->
+    <div class="sleep-card" id="tdSleepCard">
+      <div class="sleep-hdr">
+        <div class="sleep-title-wrap">
+          <span class="sleep-icon" aria-hidden="true">☾</span>
+          <div>
+            <div class="card-title">Sleep Tracker</div>
+            <div class="card-sub" id="tdSleepSub">Daily sleep, weekly average, and monthly average (always tracked even when Hide Sleep is checked)</div>
+          </div>
+        </div>
+        <div class="controls">
+          <label for="tdSleepGoalSel" style="font-size:0.74rem;font-weight:700;color:var(--muted)">Goal:</label>
+          <select id="tdSleepGoalSel" style="padding:5px 8px;font-size:0.76rem">
+            <option value="6.5">6.5 hrs</option>
+            <option value="7">7.0 hrs</option>
+            <option value="7.5" selected>7.5 hrs</option>
+            <option value="8">8.0 hrs</option>
+            <option value="8.5">8.5 hrs</option>
+          </select>
+        </div>
+      </div>
+      <div class="sleep-layout">
+        <div class="sleep-metrics" id="tdSleepMetrics"></div>
+        <div class="sleep-chart-box">
+          <div class="sleep-chart-hdr">
+            <span id="tdSleepChartTitle">7-Day Sleep Breakdown</span>
+            <span id="tdSleepChartLegend" style="color:#6366f1">Goal line: 7.5h</span>
+          </div>
+          <div id="tdSleepWeekChart"></div>
+        </div>
+      </div>
+    </div>
 
     <!-- Interactive Charts Row: Category Donut + Daily/Weekly/Monthly Trend -->
     <div class="td-charts-grid">
       <div class="card" style="margin-bottom:0">
         <div class="card-hdr">
           <div>
-            <div class="card-title">Hours by Category</div>
-            <div class="card-sub">Click any slice or category bar to filter tasks</div>
+            <div class="card-title">Hours &amp; Efficiency by Category</div>
+            <div class="card-sub">Click any slice or bar to filter · Switch between Total, Avg/Day, or Productivity</div>
+          </div>
+          <div class="pill-group" id="tdCatMetric">
+            <button class="pill active" data-val="avg">Avg / Day</button>
+            <button class="pill" data-val="total">Total Hrs</button>
+            <button class="pill" data-val="prod">Prod %</button>
           </div>
         </div>
         <div class="donut-area" style="margin-bottom:14px">
@@ -908,11 +1182,17 @@
             <div class="card-title" id="tdTrendTitle">Task Hours Breakdown</div>
             <div class="card-sub" id="tdTrendSub">Stacked by category · Click any bar to jump to that period</div>
           </div>
-          <div class="pill-group" id="tdChartGran">
-            <button class="pill active" data-val="auto">Auto</button>
-            <button class="pill" data-val="daily">Daily</button>
-            <button class="pill" data-val="weekly">Weekly</button>
-            <button class="pill" data-val="monthly">Monthly</button>
+          <div class="controls">
+            <div class="pill-group" id="tdTrendUnit">
+              <button class="pill active" data-val="total">Total</button>
+              <button class="pill" data-val="avg">Avg/d</button>
+            </div>
+            <div class="pill-group" id="tdChartGran">
+              <button class="pill active" data-val="auto">Auto</button>
+              <button class="pill" data-val="daily">Daily</button>
+              <button class="pill" data-val="weekly">Weekly</button>
+              <button class="pill" data-val="monthly">Monthly</button>
+            </div>
           </div>
         </div>
         <div class="chart-wrap" id="tdTrendChart"></div>
@@ -1566,6 +1846,13 @@
     slotFilter: "",
     trendGroup: "month",
     trendSeries: "prod",
+    trendUnit: "avg",          // "avg" | "total"
+    donutMode: "prod",         // "prod" | "energy"
+    cmpTab: "monthly",         // "monthly" | "yearly" | "h2h"
+    h2hGran: "monthly",        // "monthly" | "yearly"
+    h2hA: "",
+    h2hB: "",
+    dashHideSleep: false,
     hmMode: "prod",
     sideTab: "energy",
     category: "all",
@@ -1590,6 +1877,8 @@
     hideSleep: true,
     hideRoutine: false,
     chartGran: "auto",          // "auto" | "daily" | "weekly" | "monthly"
+    trendUnit: "total",         // "total" | "avg"
+    catMetric: "avg",           // "avg" | "total" | "prod"
     viewMode: "bycat",          // "bycat" | "grouped" | "timeline"
     mergeSlots: true
   };
@@ -2095,9 +2384,124 @@
     return { year: y, month: m, quarter: Math.ceil(m / 3), dow: dow, isWeekend: dow >= 5, ym: ds.slice(0, 7), wk: isoWeekKey(ds) };
   }
 
+  // Shared Period Statistics Helper (Normalized Averages + 0-100 Scores for Month/Year Comparisons)
+  function computeMetrics(records, includeReflectionsFilterFn) {
+    const days = new Set();
+    let totHrs = 0, sleepHrs = 0, activeHrs = 0;
+    let prodHrs = 0, neutHrs = 0, notProdHrs = 0, prodDen = 0;
+    let highE = 0, medE = 0, lowE = 0, engDen = 0;
+    let highEngProd = 0, highEngRated = 0;
+    let qH = { q1: 0, q2: 0, q3: 0, q4: 0, none: 0 };
+    let qP = { q1: 0, q2: 0, q3: 0, q4: 0 }, qPD = { q1: 0, q2: 0, q3: 0, q4: 0 };
+    let qEPoints = { q1: 0, q2: 0, q3: 0, q4: 0 }, qED = { q1: 0, q2: 0, q3: 0, q4: 0 };
+    let leakHrs = 0, highEngImp = 0, highEngCls = 0;
+    const sleepDays = new Set();
+
+    records.forEach(r => {
+      const h = r.hours || 0.5;
+      totHrs += h;
+      days.add(r.date);
+      if (isSleepRecord(r)) { sleepHrs += h; sleepDays.add(r.date); }
+      else { activeHrs += h; }
+
+      const q = getQuad(r.urgent, r.important) || "none";
+      qH[q] += h;
+
+      if (r.prod) {
+        prodDen += h;
+        if (r.prod === "Productive") prodHrs += h;
+        else if (r.prod === "Neutral") neutHrs += h;
+        else if (r.prod === "Not Productive") notProdHrs += h;
+        if (q !== "none") {
+          qPD[q] += h;
+          if (r.prod === "Productive") qP[q] += h;
+        }
+      }
+      if (r.energy) {
+        engDen += h;
+        const ePts = r.energy === "High" ? 100 : (r.energy === "Medium" ? 50 : 0);
+        if (r.energy === "High") {
+          highE += h;
+          if (r.prod) { highEngRated += h; if (r.prod === "Productive") highEngProd += h; }
+          if (q !== "none") { highEngCls += h; if (q === "q1" || q === "q2") highEngImp += h; }
+        } else if (r.energy === "Medium") medE += h;
+        else if (r.energy === "Low") lowE += h;
+        if (q !== "none") { qED[q] += h; qEPoints[q] += ePts * h; }
+      }
+      if (r.prod === "Not Productive" || q === "q4") leakHrs += h;
+    });
+
+    const dCount = days.size;
+    const div = dCount > 0 ? dCount : 1;
+    const clsHrs = qH.q1 + qH.q2 + qH.q3 + qH.q4;
+    const impHrs = qH.q1 + qH.q2;
+    const prodScore = prodDen > 0 ? ((prodHrs * 100 + neutHrs * 50) / prodDen) : null;
+    const engScore = engDen > 0 ? ((highE * 100 + medE * 50) / engDen) : null;
+    const engScale3 = engDen > 0 ? ((highE * 3 + medE * 2 + lowE * 1) / engDen) : null;
+
+    let hTot = 0, hYes = 0;
+    if (includeReflectionsFilterFn) {
+      Object.keys(store.reflections).forEach(ds => {
+        if (!includeReflectionsFilterFn(ds)) return;
+        const hv = store.reflections[ds].happy;
+        if (hv) { hTot++; if (hv === "Yes") hYes++; }
+      });
+    } else {
+      days.forEach(ds => {
+        const hv = store.reflections[ds] ? store.reflections[ds].happy : "";
+        if (hv) { hTot++; if (hv === "Yes") hYes++; }
+      });
+    }
+
+    return {
+      days: dCount,
+      totHrs, avgHrs: dCount ? totHrs / div : 0,
+      activeHrs, avgActiveHrs: dCount ? activeHrs / div : 0,
+      sleepHrs, sleepDays: sleepDays.size, avgSleep: sleepDays.size ? sleepHrs / sleepDays.size : 0,
+      prodHrs, neutHrs, notProdHrs, prodDen,
+      avgProdHrs: dCount ? prodHrs / div : 0,
+      prodPct: prodDen ? (prodHrs / prodDen * 100) : null,
+      prodScore,
+      highE, medE, lowE, engDen,
+      avgHighE: dCount ? highE / div : 0,
+      avgMedE: dCount ? medE / div : 0,
+      avgLowE: dCount ? lowE / div : 0,
+      engScore, engScale3,
+      highEngProd, highEngRated, highEngImp, highEngCls,
+      qH, clsHrs, impHrs,
+      avgImpHrs: dCount ? impHrs / div : 0,
+      avgQ: {
+        q1: dCount ? qH.q1 / div : 0,
+        q2: dCount ? qH.q2 / div : 0,
+        q3: dCount ? qH.q3 / div : 0,
+        q4: dCount ? qH.q4 / div : 0,
+        none: dCount ? qH.none / div : 0
+      },
+      qP, qPD, qEPoints, qED,
+      leakHrs, avgLeakHrs: dCount ? leakHrs / div : 0,
+      hTot, hYes, happyPct: hTot ? (hYes / hTot * 100) : null
+    };
+  }
+
+  function scoreClass(val) {
+    if (val === null || val === undefined) return "";
+    return val >= 70 ? "sc-hi" : (val >= 45 ? "sc-md" : "sc-lo");
+  }
+
+  function fmtDelta(cur, prev, suffix, invertGood) {
+    if (cur === null || prev === null || cur === undefined || prev === undefined) return "";
+    const diff = cur - prev;
+    if (Math.abs(diff) < 0.05) return `<span class="delta-pill delta-flat">0${suffix || ""}</span>`;
+    const isGood = invertGood ? (diff < 0) : (diff > 0);
+    const arrow = diff > 0 ? "▲ +" : "▼ ";
+    const numStr = suffix === " pts" || suffix === "%" ? Math.round(diff) : diff.toFixed(1);
+    return `<span class="delta-pill ${isGood ? "delta-up" : "delta-dn"}">${arrow}${numStr}${suffix || ""}</span>`;
+  }
+
   function filterLogs(opts = {}) {
     const qStr = ui.search.toLowerCase();
     return Object.values(store.logsMap).filter(r => {
+      if (!opts.includeSleep && ui.dashHideSleep && isSleepRecord(r)) return false;
       const di = parseDateInfo(r.date);
       if (ui.year !== "all" && di.year !== Number(ui.year)) return false;
       if (ui.quarter !== "all" && di.quarter !== Number(ui.quarter)) return false;
@@ -2110,7 +2514,7 @@
         if (ui.category === "__none__" && rc !== "") return false;
         if (ui.category !== "__none__" && rc.toLowerCase() !== ui.category.toLowerCase()) return false;
       }
-      if (ui.energy !== "all" && r.energy !== ui.energy) return false;
+      if (!opts.ignoreEnergy && ui.energy !== "all" && r.energy !== ui.energy) return false;
       if (!opts.ignoreProd && ui.prod !== "all" && r.prod !== ui.prod) return false;
       const q = getQuad(r.urgent, r.important);
       if (!opts.ignoreQuad) {
@@ -2132,7 +2536,8 @@
     document.getElementById("fYear").value = ui.year;
     document.getElementById("fQuarter").value = ui.quarter;
     document.getElementById("fMonth").value = ui.month;
-    [["pDayType","dayType"],["pEnergy","energy"],["pProd","prod"],["tGroup","trendGroup"],["tSeries","trendSeries"],["hmMode","hmMode"],["sideTab","sideTab"]].forEach(([id, key]) => {
+    document.getElementById("chkDashHideSleep").checked = ui.dashHideSleep;
+    [["pDayType","dayType"],["pEnergy","energy"],["pProd","prod"],["tGroup","trendGroup"],["tSeries","trendSeries"],["tUnit","trendUnit"],["donutMode","donutMode"],["cmpTab","cmpTab"],["hmMode","hmMode"],["sideTab","sideTab"]].forEach(([id, key]) => {
       document.getElementById(id).querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === ui[key]));
     });
     const chips = [];
@@ -2164,34 +2569,62 @@
     const recs = filterLogs();
     const recsNoQ = filterLogs({ ignoreQuad: true });
     const recsNoP = filterLogs({ ignoreProd: true });
+    const recsNoE = filterLogs({ ignoreEnergy: true });
     const recsNoS = filterLogs({ ignoreSlot: true });
 
-    let tot = 0, cls = 0, imp = 0, q2 = 0, prod = 0, pDen = 0, highE = 0, eDen = 0;
-    const daysSet = new Set();
-    recs.forEach(r => {
-      const h = r.hours || 0.5;
-      tot += h; daysSet.add(r.date);
-      const q = getQuad(r.urgent, r.important);
-      if (q) { cls += h; if (q === "q1" || q === "q2") imp += h; if (q === "q2") q2 += h; }
-      if (r.prod) { pDen += h; if (r.prod === "Productive") prod += h; }
-      if (r.energy) { eDen += h; if (r.energy === "High") highE += h; }
-    });
-    let hTot = 0, hYes = 0;
-    Object.keys(store.reflections).forEach(ds => {
+    const m = computeMetrics(recs, ds => {
       const di = parseDateInfo(ds);
-      if (ui.year !== "all" && di.year !== Number(ui.year)) return;
-      if (ui.quarter !== "all" && di.quarter !== Number(ui.quarter)) return;
-      if (ui.month !== "all" && di.month !== Number(ui.month)) return;
-      if (store.reflections[ds].happy) { hTot++; if (store.reflections[ds].happy === "Yes") hYes++; }
+      if (ui.year !== "all" && di.year !== Number(ui.year)) return false;
+      if (ui.quarter !== "all" && di.quarter !== Number(ui.quarter)) return false;
+      if (ui.month !== "all" && di.month !== Number(ui.month)) return false;
+      if (ui.dayType === "wd" && di.isWeekend) return false;
+      if (ui.dayType === "we" && !di.isWeekend) return false;
+      return true;
     });
 
+    // 1. Upgraded 6 KPI Cards (Daily Averages + Scores for Month/Year Comparisons)
     const kpis = [
-      { lbl: "Logged Hours", val: tot.toFixed(1) + " hrs", sub: daysSet.size + " day(s)", acc: "var(--primary)" },
-      { lbl: "Productive Hours", val: prod.toFixed(1) + " hrs", sub: fmtPct(prod, pDen) + " of rated", acc: "var(--prod)", bar: pDen ? prod/pDen*100 : 0 },
-      { lbl: "Important (Q1+Q2)", val: fmtPct(imp, cls), sub: imp.toFixed(1) + " hrs classified", acc: "var(--q1)", bar: cls ? imp/cls*100 : 0 },
-      { lbl: "Q2 Schedule (NY)", val: fmtPct(q2, cls), sub: q2.toFixed(1) + " proactive hrs", acc: "var(--q2)", bar: cls ? q2/cls*100 : 0 },
-      { lbl: "High Energy", val: highE.toFixed(1) + " hrs", sub: fmtPct(highE, eDen) + " of rated", acc: "var(--ehigh)", bar: eDen ? highE/eDen*100 : 0 },
-      { lbl: "Happy Days", val: hTot ? fmtPct(hYes, hTot) : "—", sub: hTot ? `${hYes}/${hTot} days` : "Log reflections", acc: "var(--q3)", bar: hTot ? hYes/hTot*100 : 0 }
+      {
+        lbl: ui.dashHideSleep ? "Avg Active / Day" : "Avg Logged / Day",
+        val: m.days ? m.avgHrs.toFixed(1) + " h/d" : "0.0 h/d",
+        sub: `${m.totHrs.toFixed(1)}h total · ${m.days} day(s)`,
+        acc: "var(--primary)"
+      },
+      {
+        lbl: "Avg Productivity",
+        val: m.days ? m.avgProdHrs.toFixed(1) + " h/d" : "0.0 h/d",
+        sub: m.prodScore !== null ? `Score ${Math.round(m.prodScore)}/100 · ${fmtPct(m.prodHrs, m.prodDen)} Prod` : "Rate Productivity in Daily Log",
+        acc: "var(--prod)",
+        bar: m.prodScore !== null ? m.prodScore : 0
+      },
+      {
+        lbl: "Avg Energy Score",
+        val: m.engScore !== null ? `${Math.round(m.engScore)} / 100` : "—",
+        sub: m.engDen ? `High ${m.avgHighE.toFixed(1)} · Med ${m.avgMedE.toFixed(1)} · Low ${m.avgLowE.toFixed(1)} h/d` : "Rate Energy in Daily Log",
+        acc: "var(--ehigh)",
+        bar: m.engScore !== null ? m.engScore : 0
+      },
+      {
+        lbl: "Avg Important (Q1+Q2)",
+        val: m.days ? m.avgImpHrs.toFixed(1) + " h/d" : "0.0 h/d",
+        sub: m.clsHrs ? `${fmtPct(m.impHrs, m.clsHrs)} of matrix · ${m.impHrs.toFixed(1)}h total` : "Tag Urgent/Imp in Daily Log",
+        acc: "var(--q1)",
+        bar: m.clsHrs ? (m.impHrs / m.clsHrs * 100) : 0
+      },
+      {
+        lbl: "Avg Q2 Schedule (NY)",
+        val: m.days ? m.avgQ.q2.toFixed(1) + " h/d" : "0.0 h/d",
+        sub: m.clsHrs ? `${fmtPct(m.qH.q2, m.clsHrs)} proactive · ${m.qH.q2.toFixed(1)}h total` : "Proactive growth work",
+        acc: "var(--q2)",
+        bar: m.clsHrs ? (m.qH.q2 / m.clsHrs * 100) : 0
+      },
+      {
+        lbl: "Happy Days",
+        val: m.hTot ? fmtPct(m.hYes, m.hTot) : "—",
+        sub: m.hTot ? `${m.hYes}/${m.hTot} days` : "Log reflections",
+        acc: "var(--q3)",
+        bar: m.hTot ? (m.hYes / m.hTot * 100) : 0
+      }
     ];
     document.getElementById("kpiGrid").innerHTML = kpis.map(k => `
       <div class="kpi" style="--kpi-accent:${k.acc}">
@@ -2201,16 +2634,13 @@
         ${k.bar !== undefined ? `<div class="kpi-bar"><span style="width:${Math.min(100,k.bar)}%;background:${k.acc}"></span></div>` : ""}
       </div>`).join("");
 
-    // Matrix
-    const qH = { q1:0, q2:0, q3:0, q4:0, none:0 };
-    const qP = { q1:0, q2:0, q3:0, q4:0 }, qPD = { q1:0, q2:0, q3:0, q4:0 };
-    recsNoQ.forEach(r => {
-      const h = r.hours || 0.5, q = getQuad(r.urgent, r.important) || "none";
-      qH[q] += h;
-      if (q !== "none" && r.prod) { qPD[q] += h; if (r.prod === "Productive") qP[q] += h; }
-    });
-    const clsT = qH.q1 + qH.q2 + qH.q3 + qH.q4;
+    // 2. Upgraded Eisenhower Matrix with Hours/Day Average, Total, Avg Productivity & Avg Energy per Quadrant
+    const mq = computeMetrics(recsNoQ);
+    const qH = mq.qH, avgQ = mq.avgQ, clsT = mq.clsHrs, mDays = mq.days || 1;
     const urgY = qH.q1 + qH.q3, urgN = qH.q2 + qH.q4, impY = qH.q1 + qH.q2, impN = qH.q3 + qH.q4;
+    const avgUrgY = mq.days ? urgY / mDays : 0, avgUrgN = mq.days ? urgN / mDays : 0;
+    const avgImpY = mq.days ? impY / mDays : 0, avgImpN = mq.days ? impN / mDays : 0;
+
     const qInfo = {
       q1: ["Do First", "YY", "Urgent & Important"],
       q2: ["Schedule", "NY", "Not Urgent & Important"],
@@ -2218,59 +2648,125 @@
       q4: ["Eliminate", "NN", "Not Urgent & Not Important"]
     };
     const isDim = q => (ui.quad !== "all" && ui.quad !== q) || (ui.urgent === "Y" && q !== "q1" && q !== "q3") || (ui.urgent === "N" && q !== "q2" && q !== "q4") || (ui.important === "Y" && q !== "q1" && q !== "q2") || (ui.important === "N" && q !== "q3" && q !== "q4");
-    const qCard = q => `
+    const qCard = q => {
+      const qProdAvg = mq.days ? (mq.qP[q] / mDays) : 0;
+      const qEngAvg = mq.qED[q] > 0 ? Math.round(mq.qEPoints[q] / mq.qED[q]) : null;
+      return `
       <div class="quad ${q} ${ui.quad===q?"selected":""} ${isDim(q)?"dimmed":""}" data-q="${q}">
         <div>
           <div class="quad-top"><span class="quad-badge">${qInfo[q][0]}</span><span style="font-size:0.7rem;color:var(--muted);font-weight:700">${q.toUpperCase()} · ${qInfo[q][1]}</span></div>
-          <div style="font-size:0.84rem;font-weight:700;margin-top:4px">${qInfo[q][2]}</div>
-          <div class="quad-hrs">${qH[q].toFixed(1)} <span style="font-size:0.8rem;color:var(--muted)">hrs</span></div>
-          <div class="quad-pct">${fmtPct(qH[q], clsT)} of matrix</div>
+          <div style="font-size:0.82rem;font-weight:700;margin-top:4px">${qInfo[q][2]}</div>
+          <div class="quad-avg-row">
+            <div><span class="quad-avg-big">${avgQ[q].toFixed(2)}</span> <span class="quad-avg-unit">hrs/day</span></div>
+            <span class="quad-tot-pill">${qH[q].toFixed(1)}h · ${fmtPct(qH[q], clsT)}</span>
+          </div>
         </div>
-        <div class="quad-prod"><span>Productive: <strong>${qP[q].toFixed(1)}h</strong></span><span>${qPD[q]?fmtPct(qP[q],qPD[q]):"—"}</span></div>
+        <div class="quad-prod">
+          <span>Prod: <strong>${qProdAvg.toFixed(1)}h/d</strong> (${mq.qPD[q]?fmtPct(mq.qP[q],mq.qPD[q]):"—"})</span>
+          <span>Eng: <strong>${qEngAvg !== null ? qEngAvg + "/100" : "—"}</strong></span>
+        </div>
       </div>`;
+    };
     const mw = document.getElementById("matrixWrap");
     mw.innerHTML = `
-      <div class="mtx-corner">Priority<br>Matrix</div>
-      <div class="mtx-axis-col ${ui.urgent==="Y"?"active":""}" data-urg="Y"><span class="mtx-axis-name">Urgent (Y)</span><span class="mtx-axis-stat">${urgY.toFixed(1)}h · ${fmtPct(urgY,clsT)}</span></div>
-      <div class="mtx-axis-col ${ui.urgent==="N"?"active":""}" data-urg="N"><span class="mtx-axis-name">Not Urgent (N)</span><span class="mtx-axis-stat">${urgN.toFixed(1)}h · ${fmtPct(urgN,clsT)}</span></div>
-      <div class="mtx-axis-row ${ui.important==="Y"?"active":""}" data-imp="Y"><span class="mtx-axis-name">Imp (Y)</span><span class="mtx-axis-stat">${impY.toFixed(1)}h<br>${fmtPct(impY,clsT)}</span></div>
+      <div class="mtx-corner">Priority<br>Matrix<br><span style="font-size:0.62rem;opacity:0.8">${mq.days}d avg</span></div>
+      <div class="mtx-axis-col ${ui.urgent==="Y"?"active":""}" data-urg="Y"><span class="mtx-axis-name">Urgent (Y)</span><span class="mtx-axis-stat"><strong>${avgUrgY.toFixed(1)} h/d</strong> · ${urgY.toFixed(1)}h (${fmtPct(urgY,clsT)})</span></div>
+      <div class="mtx-axis-col ${ui.urgent==="N"?"active":""}" data-urg="N"><span class="mtx-axis-name">Not Urgent (N)</span><span class="mtx-axis-stat"><strong>${avgUrgN.toFixed(1)} h/d</strong> · ${urgN.toFixed(1)}h (${fmtPct(urgN,clsT)})</span></div>
+      <div class="mtx-axis-row ${ui.important==="Y"?"active":""}" data-imp="Y"><span class="mtx-axis-name">Imp (Y)</span><span class="mtx-axis-stat"><strong>${avgImpY.toFixed(1)}h/d</strong><br>${fmtPct(impY,clsT)}</span></div>
       ${qCard("q1")}${qCard("q2")}
-      <div class="mtx-axis-row ${ui.important==="N"?"active":""}" data-imp="N"><span class="mtx-axis-name">Not Imp</span><span class="mtx-axis-stat">${impN.toFixed(1)}h<br>${fmtPct(impN,clsT)}</span></div>
+      <div class="mtx-axis-row ${ui.important==="N"?"active":""}" data-imp="N"><span class="mtx-axis-name">Not Imp</span><span class="mtx-axis-stat"><strong>${avgImpN.toFixed(1)}h/d</strong><br>${fmtPct(impN,clsT)}</span></div>
       ${qCard("q3")}${qCard("q4")}`;
     mw.querySelectorAll(".quad").forEach(el => el.addEventListener("click", () => { ui.quad = ui.quad === el.dataset.q ? "all" : el.dataset.q; ui.urgent = "all"; ui.important = "all"; renderDashboard(); }));
     mw.querySelectorAll(".mtx-axis-col").forEach(el => el.addEventListener("click", () => { ui.urgent = ui.urgent === el.dataset.urg ? "all" : el.dataset.urg; ui.quad = "all"; renderDashboard(); }));
     mw.querySelectorAll(".mtx-axis-row").forEach(el => el.addEventListener("click", () => { ui.important = ui.important === el.dataset.imp ? "all" : el.dataset.imp; ui.quad = "all"; renderDashboard(); }));
-    document.getElementById("matrixFoot").textContent = `Classified: ${clsT.toFixed(1)} hrs · Unclassified (Sleep/Meals/Routine): ${qH.none.toFixed(1)} hrs`;
 
-    // Donut
-    const pH = { "Productive": 0, "Neutral": 0, "Not Productive": 0 };
-    recsNoP.forEach(r => { if (r.prod in pH) pH[r.prod] += (r.hours || 0.5); });
-    const pCols = { "Productive": "#10b981", "Neutral": "#f59e0b", "Not Productive": "#ef4444" };
-    const pTot = pH["Productive"] + pH["Neutral"] + pH["Not Productive"];
+    const pctQ = q => clsT > 0 ? (qH[q] / clsT * 100).toFixed(1) : 0;
+    document.getElementById("matrixFoot").innerHTML = `
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+        <span>Classified Avg: <strong>${(mq.days ? clsT / mDays : 0).toFixed(1)} hrs/day</strong> (${clsT.toFixed(1)}h total)</span>
+        <span>Unclassified Avg: <strong>${avgQ.none.toFixed(1)} hrs/day</strong> (${qH.none.toFixed(1)}h)</span>
+      </div>
+      ${clsT > 0 ? `<div class="mtx-strip-bar" title="Matrix Share: Q1 ${pctQ('q1')}% · Q2 ${pctQ('q2')}% · Q3 ${pctQ('q3')}% · Q4 ${pctQ('q4')}%">
+        <span style="width:${pctQ('q1')}%;background:var(--q1)"></span>
+        <span style="width:${pctQ('q2')}%;background:var(--q2)"></span>
+        <span style="width:${pctQ('q3')}%;background:var(--q3)"></span>
+        <span style="width:${pctQ('q4')}%;background:var(--q4)"></span>
+      </div>` : ""}`;
+
+    // 3. Upgraded Donut: Switchable between Productivity & Energy with Daily Avg + Score
+    const isEngDonut = ui.donutMode === "energy";
+    const dRecs = isEngDonut ? recsNoE : recsNoP;
+    const dm = computeMetrics(dRecs);
+    const dDays = dm.days || 1;
+    const items = isEngDonut
+      ? [
+          { key: "High", hrs: dm.highE, col: "#0ea5e9" },
+          { key: "Medium", hrs: dm.medE, col: "#8b5cf6" },
+          { key: "Low", hrs: dm.lowE, col: "#94a3b8" }
+        ]
+      : [
+          { key: "Productive", hrs: dm.prodHrs, col: "#10b981" },
+          { key: "Neutral", hrs: dm.neutHrs, col: "#f59e0b" },
+          { key: "Not Productive", hrs: dm.notProdHrs, col: "#ef4444" }
+        ];
+    const dTot = items.reduce((s, x) => s + x.hrs, 0);
+    const activeKey = isEngDonut ? ui.energy : ui.prod;
+    const scoreNum = isEngDonut ? dm.engScore : dm.prodScore;
+
+    document.getElementById("donutTitle").textContent = isEngDonut ? "Average Energy Breakdown" : "Average Productivity Breakdown";
+    document.getElementById("donutSub").textContent = isEngDonut
+      ? `Avg ${dm.days ? (dTot / dDays).toFixed(1) : "0.0"} rated hrs/day · Click to filter Energy`
+      : `Avg ${dm.days ? (dTot / dDays).toFixed(1) : "0.0"} rated hrs/day · Click to filter Productivity`;
+
     const R = 70, CX = 93, CY = 93, SW = 22, C = 2 * Math.PI * R;
-    let off = 0, arcs = pTot === 0 ? `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="var(--border)" stroke-width="${SW}"/>` : "";
-    Object.keys(pH).forEach(k => {
-      if (pH[k] <= 0) return;
-      const dash = (pH[k] / pTot) * C;
-      arcs += `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="${pCols[k]}" stroke-width="${ui.prod===k?SW+5:SW}" stroke-dasharray="${dash} ${C-dash}" stroke-dashoffset="${-off}" transform="rotate(-90 ${CX} ${CY})" style="cursor:pointer;opacity:${ui.prod!=="all"&&ui.prod!==k?0.3:1}" data-p="${k}"/>`;
+    let off = 0, arcs = dTot === 0 ? `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="var(--border)" stroke-width="${SW}"/>` : "";
+    items.forEach(it => {
+      if (it.hrs <= 0) return;
+      const dash = (it.hrs / dTot) * C;
+      arcs += `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="${it.col}" stroke-width="${activeKey===it.key?SW+5:SW}" stroke-dasharray="${dash} ${C-dash}" stroke-dashoffset="${-off}" transform="rotate(-90 ${CX} ${CY})" style="cursor:pointer;opacity:${activeKey!=="all"&&activeKey!==it.key?0.3:1}" data-k="${it.key}"/>`;
       off += dash;
     });
-    document.getElementById("donutBox").innerHTML = `<svg viewBox="0 0 186 186" width="186" height="186">${arcs}</svg><div class="donut-center"><div class="big">${pH["Productive"].toFixed(1)}h</div><div class="sm">${fmtPct(pH["Productive"], pTot)} Prod</div></div>`;
-    document.getElementById("donutBox").querySelectorAll("circle[data-p]").forEach(el => el.addEventListener("click", () => { ui.prod = ui.prod === el.dataset.p ? "all" : el.dataset.p; renderDashboard(); }));
+    const centerBig = scoreNum !== null ? `${Math.round(scoreNum)}/100` : "—";
+    const centerSm = isEngDonut
+      ? (dm.engScale3 !== null ? `Avg ${dm.engScale3.toFixed(2)} / 3.0` : "Energy Score")
+      : `${dm.days ? dm.avgProdHrs.toFixed(1) : "0.0"}h/d Prod`;
+
+    document.getElementById("donutBox").innerHTML = `<svg viewBox="0 0 186 186" width="186" height="186">${arcs}</svg><div class="donut-center"><div class="big">${centerBig}</div><div class="sm">${centerSm}</div></div>`;
+    document.getElementById("donutBox").querySelectorAll("circle[data-k]").forEach(el => el.addEventListener("click", () => {
+      if (isEngDonut) ui.energy = ui.energy === el.dataset.k ? "all" : el.dataset.k;
+      else ui.prod = ui.prod === el.dataset.k ? "all" : el.dataset.k;
+      renderDashboard();
+    }));
     const dl = document.getElementById("donutLegend");
-    dl.innerHTML = Object.keys(pH).map(k => `<div class="leg-item ${ui.prod===k?"active":""}" data-p="${k}"><span><i class="dot" style="background:${pCols[k]}"></i><strong>${k}</strong></span><span><strong>${pH[k].toFixed(1)}h</strong> (${fmtPct(pH[k], pTot)})</span></div>`).join("");
-    dl.querySelectorAll(".leg-item").forEach(el => el.addEventListener("click", () => { ui.prod = ui.prod === el.dataset.p ? "all" : el.dataset.p; renderDashboard(); }));
+    dl.innerHTML = items.map(it => {
+      const avgD = dm.days ? (it.hrs / dDays).toFixed(1) : "0.0";
+      return `<div class="leg-item ${activeKey===it.key?"active":""}" data-k="${it.key}">
+        <span><i class="dot" style="background:${it.col}"></i><strong>${it.key}</strong></span>
+        <span style="text-align:right"><strong>${avgD} h/d</strong> <span style="color:var(--muted);font-size:0.72rem">(${it.hrs.toFixed(1)}h · ${fmtPct(it.hrs, dTot)})</span></span>
+      </div>`;
+    }).join("");
+    dl.querySelectorAll(".leg-item").forEach(el => el.addEventListener("click", () => {
+      if (isEngDonut) ui.energy = ui.energy === el.dataset.k ? "all" : el.dataset.k;
+      else ui.prod = ui.prod === el.dataset.k ? "all" : el.dataset.k;
+      renderDashboard();
+    }));
 
     renderTrend(recs);
     renderHeatmap(recsNoS);
     renderSidePanel(recs);
+    renderBenchmarkCard();
   }
 
   function renderTrend(recs) {
-    const g = ui.trendGroup, isMtx = ui.trendSeries === "matrix";
-    document.getElementById("trendTitle").textContent = (isMtx ? "Eisenhower Matrix" : "Productive Hours") + " Trend (" + g + ")";
+    const g = ui.trendGroup, ser = ui.trendSeries, isAvg = ui.trendUnit === "avg";
+    const serName = ser === "matrix" ? "Eisenhower Matrix" : (ser === "energy" ? "Energy Levels" : "Productive Hours");
+    document.getElementById("trendTitle").textContent = `${serName} Trend — ${isAvg ? "Avg Hrs / Day" : "Total Hours"} (${g})`;
+
     const map = new Map();
-    const ensure = (k, lbl) => { if (!map.has(k)) map.set(k, { k, lbl, p:[0,0,0], q:[0,0,0,0] }); return map.get(k); };
+    const ensure = (k, lbl) => {
+      if (!map.has(k)) map.set(k, { k, lbl, days: new Set(), p: [0,0,0], e: [0,0,0], q: [0,0,0,0] });
+      return map.get(k);
+    };
     if (g === "dow") DOW_NAMES.forEach((n, i) => ensure(String(i), n));
     recs.forEach(r => {
       const di = parseDateInfo(r.date), h = r.hours || 0.5;
@@ -2280,40 +2776,296 @@
       else if (g === "year") { k = String(di.year); lbl = String(di.year); }
       else { k = String(di.dow); lbl = DOW_NAMES[di.dow]; }
       const b = ensure(k, lbl);
+      b.days.add(r.date);
       if (r.prod === "Productive") b.p[0] += h;
       else if (r.prod === "Neutral") b.p[1] += h;
       else if (r.prod === "Not Productive") b.p[2] += h;
+      if (r.energy === "High") b.e[0] += h;
+      else if (r.energy === "Medium") b.e[1] += h;
+      else if (r.energy === "Low") b.e[2] += h;
       const q = getQuad(r.urgent, r.important);
       if (q === "q1") b.q[0] += h; else if (q === "q2") b.q[1] += h; else if (q === "q3") b.q[2] += h; else if (q === "q4") b.q[3] += h;
     });
+
     const rows = g === "dow" ? DOW_NAMES.map((_, i) => map.get(String(i))) : [...map.values()].sort((a,b) => a.k.localeCompare(b.k));
-    const meta = isMtx
+    const meta = ser === "matrix"
       ? [["Q1 (YY)","#ef4444"],["Q2 (NY)","#10b981"],["Q3 (YN)","#f59e0b"],["Q4 (NN)","#64748b"]]
-      : [["Productive","#10b981"],["Neutral","#f59e0b"],["Not Productive","#ef4444"]];
-    document.getElementById("trendLegend").innerHTML = meta.map(([n,c]) => `<span><i class="dot" style="background:${c}"></i>${n}</span>`).join("");
+      : (ser === "energy"
+        ? [["High Energy","#0ea5e9"],["Medium Energy","#8b5cf6"],["Low Energy","#94a3b8"]]
+        : [["Productive","#10b981"],["Neutral","#f59e0b"],["Not Productive","#ef4444"]]);
+
+    const scoreNote = ser === "prod" ? " · Click a Monthly/Yearly bar to zoom" : (ser === "energy" ? " · Normalized per logged day in Avg/Day mode" : " · Click a Monthly/Yearly bar to zoom");
+    document.getElementById("trendLegend").innerHTML = meta.map(([n,c]) => `<span><i class="dot" style="background:${c}"></i>${n}</span>`).join("") + `<span style="margin-left:auto;font-weight:500">${scoreNote}</span>`;
+
     const el = document.getElementById("trendChart");
     if (!rows.length) { el.innerHTML = `<div class="empty-state">Log tasks in Daily Log to see your trends here.</div>`; return; }
-    const W = Math.max(660, rows.length * 46 + 80), H = 240, ML = 44, MR = 16, MT = 16, MB = 34, PW = W-ML-MR, PH = H-MT-MB;
-    const maxY = Math.max(1, Math.ceil(Math.max(...rows.map(b => (isMtx?b.q:b.p).reduce((a,c)=>a+c,0))) * 1.15));
+
+    const getVals = b => {
+      const raw = ser === "matrix" ? b.q : (ser === "energy" ? b.e : b.p);
+      const d = isAvg ? Math.max(1, b.days.size) : 1;
+      return raw.map(v => v / d);
+    };
+    const unit = isAvg ? "h/d" : "h";
+    const W = Math.max(660, rows.length * 52 + 80), H = 250, ML = 48, MR = 16, MT = 22, MB = 34, PW = W-ML-MR, PH = H-MT-MB;
+    const maxY = Math.max(1, Math.ceil(Math.max(...rows.map(b => getVals(b).reduce((a,c)=>a+c,0))) * 1.18));
+
     let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">`;
     for (let i = 0; i <= 4; i++) {
       const y = MT + PH - PH*i/4;
       svg += `<line x1="${ML}" y1="${y}" x2="${W-MR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3,3"/>`;
-      svg += `<text x="${ML-6}" y="${y+4}" text-anchor="end" font-size="10" fill="var(--muted)">${(maxY*i/4).toFixed(maxY<10?1:0)}h</text>`;
+      svg += `<text x="${ML-6}" y="${y+4}" text-anchor="end" font-size="10" fill="var(--muted)">${(maxY*i/4).toFixed(maxY<10?1:0)}${unit}</text>`;
     }
-    const step = PW / rows.length, bw = Math.min(40, Math.max(10, step * 0.6));
+    const step = PW / rows.length, bw = Math.min(42, Math.max(12, step * 0.6));
     rows.forEach((b, idx) => {
-      const cx = ML + step*idx + step/2, arr = isMtx ? b.q : b.p;
+      const cx = ML + step*idx + step/2, arr = getVals(b);
+      const sum = arr.reduce((a, c) => a + c, 0);
+      const pDen = b.p[0] + b.p[1] + b.p[2], pSc = pDen > 0 ? Math.round((b.p[0]*100 + b.p[1]*50)/pDen) : null;
+      const eDen = b.e[0] + b.e[1] + b.e[2], eSc = eDen > 0 ? Math.round((b.e[0]*100 + b.e[1]*50)/eDen) : null;
+      const extraTip = `${b.days.size}d | Prod Score: ${pSc !== null ? pSc+"/100" : "—"} | Eng Score: ${eSc !== null ? eSc+"/100" : "—"}`;
       let yTop = MT + PH;
       arr.forEach((v, si) => {
         if (v <= 0) return;
         const bh = (v / maxY) * PH; yTop -= bh;
-        svg += `<rect x="${cx-bw/2}" y="${yTop}" width="${bw}" height="${Math.max(1,bh)}" fill="${meta[si][1]}" rx="2"><title>${b.lbl} · ${meta[si][0]}: ${v.toFixed(1)}h</title></rect>`;
+        svg += `<rect x="${cx-bw/2}" y="${yTop}" width="${bw}" height="${Math.max(1,bh)}" fill="${meta[si][1]}" rx="2"><title>${b.lbl} · ${meta[si][0]}: ${v.toFixed(1)}${unit} (${extraTip})</title></rect>`;
       });
+      if (sum > 0 && rows.length <= 18) {
+        svg += `<text x="${cx}" y="${Math.max(12, yTop - 4)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text)">${sum.toFixed(1)}${unit}</text>`;
+      }
       svg += `<text x="${cx}" y="${H-MB+16}" text-anchor="middle" font-size="10" fill="var(--muted)" font-weight="600">${b.lbl}</text>`;
+      if (g === "month" || g === "year") {
+        svg += `<rect class="dash-bar-hit" data-g="${g}" data-k="${b.k}" x="${ML + step*idx}" y="${MT}" width="${step}" height="${PH}" fill="transparent" style="cursor:pointer"><title>${b.lbl}: ${sum.toFixed(1)}${unit} (${extraTip}) — click to filter</title></rect>`;
+      }
     });
     svg += `</svg>`;
     el.innerHTML = svg;
+
+    el.querySelectorAll(".dash-bar-hit").forEach(hit => {
+      hit.addEventListener("click", () => {
+        if (hit.dataset.g === "month") {
+          const [yy, mm] = hit.dataset.k.split("-");
+          const yrStr = String(Number(yy)), moStr = String(Number(mm));
+          if (ui.year === yrStr && ui.month === moStr) { ui.month = "all"; }
+          else { ui.year = yrStr; ui.month = moStr; ui.quarter = "all"; }
+        } else if (hit.dataset.g === "year") {
+          ui.year = ui.year === hit.dataset.k ? "all" : hit.dataset.k;
+        }
+        renderDashboard();
+      });
+    });
+  }
+
+  // ==================== MONTHLY & YEARLY BENCHMARK COMPARISON CARD ====================
+  function buildPeriodBuckets(gran) {
+    // Respect category, dayType, search, dashHideSleep — ignore year/quarter/month so all periods compare side-by-side!
+    const qStr = ui.search.toLowerCase();
+    const allSleepByPeriod = new Map();
+    const byPeriod = new Map();
+
+    Object.values(store.logsMap).forEach(r => {
+      if (!r || !r.date) return;
+      const di = parseDateInfo(r.date);
+      if (ui.dayType === "wd" && di.isWeekend) return;
+      if (ui.dayType === "we" && !di.isWeekend) return;
+      const pk = gran === "yearly" ? String(di.year) : di.ym;
+
+      // Track true sleep per period independently
+      if (isSleepRecord(r)) {
+        if (!allSleepByPeriod.has(pk)) allSleepByPeriod.set(pk, {});
+        const sm = allSleepByPeriod.get(pk);
+        sm[r.date] = (sm[r.date] || 0) + (r.hours || 0.5);
+      }
+
+      if (ui.dashHideSleep && isSleepRecord(r)) return;
+      if (ui.category !== "all") {
+        const rc = (r.category || "").trim();
+        if (ui.category === "__none__" && rc !== "") return;
+        if (ui.category !== "__none__" && rc.toLowerCase() !== ui.category.toLowerCase()) return;
+      }
+      if (qStr) {
+        const task = (r.actual || r.planned || "").toLowerCase();
+        if (!task.includes(qStr) && !(r.planned || "").toLowerCase().includes(qStr)) return;
+      }
+      if (!byPeriod.has(pk)) byPeriod.set(pk, []);
+      byPeriod.get(pk).push(r);
+    });
+
+    const keys = [...byPeriod.keys()].sort();
+    return keys.map(pk => {
+      const list = byPeriod.get(pk);
+      const stats = computeMetrics(list, ds => gran === "yearly" ? ds.startsWith(pk + "-") : ds.startsWith(pk + "-"));
+      const sleepMap = allSleepByPeriod.get(pk) || {};
+      const slDates = Object.keys(sleepMap);
+      const slTot = slDates.reduce((s, d) => s + sleepMap[d], 0);
+      stats.trueAvgSleep = slDates.length ? slTot / slDates.length : null;
+      const lbl = gran === "yearly" ? pk : `${MONTH_NAMES[Number(pk.slice(5)) - 1]} ${pk.slice(0, 4)}`;
+      return { key: pk, lbl, stats };
+    });
+  }
+
+  function renderBenchmarkCard() {
+    const body = document.getElementById("cmpBody");
+    if (ui.cmpTab === "monthly" || ui.cmpTab === "yearly") {
+      const gran = ui.cmpTab;
+      const rows = buildPeriodBuckets(gran);
+      if (!rows.length) {
+        body.innerHTML = `<div class="empty-state">Log tasks across days to compare monthly and yearly averages here.</div>`;
+        return;
+      }
+
+      // Compute overall weighted average row across all periods
+      const allRecs = Object.values(store.logsMap).filter(r => {
+        if (ui.dashHideSleep && isSleepRecord(r)) return false;
+        const di = parseDateInfo(r.date);
+        if (ui.dayType === "wd" && di.isWeekend) return false;
+        if (ui.dayType === "we" && !di.isWeekend) return false;
+        if (ui.category !== "all") {
+          const rc = (r.category || "").trim();
+          if (ui.category === "__none__" && rc !== "") return false;
+          if (ui.category !== "__none__" && rc.toLowerCase() !== ui.category.toLowerCase()) return false;
+        }
+        return true;
+      });
+      const ov = computeMetrics(allRecs);
+      const allSleepDays = rows.filter(r => r.stats.trueAvgSleep !== null);
+      const ovSleep = allSleepDays.length ? (allSleepDays.reduce((s, r) => s + r.stats.trueAvgSleep, 0) / allSleepDays.length) : null;
+
+      // Display newest period first for easy scanning, while computing deltas against chronologically previous period
+      const displayRows = [...rows].reverse();
+      const idxByKey = {};
+      rows.forEach((r, i) => { idxByKey[r.key] = i; });
+
+      const fmtScoreCell = (score, subTxt, prevScore) => {
+        if (score === null) return `<span style="color:var(--muted)">—</span>`;
+        const d = prevScore !== null && prevScore !== undefined ? fmtDelta(score, prevScore, " pts") : "";
+        return `<span class="score-badge ${scoreClass(score)}">${Math.round(score)}/100</span> ${d}<div style="font-size:0.69rem;color:var(--muted)">${subTxt}</div>`;
+      };
+
+      body.innerHTML = `<div class="cmp-wrap"><table class="cmp-tbl">
+        <thead><tr>
+          <th>${gran === "yearly" ? "Year" : "Month"}</th>
+          <th>Days</th>
+          <th>Avg Hrs/d</th>
+          <th>Avg Productivity</th>
+          <th>Avg Energy</th>
+          <th style="color:var(--q1)">Q1 (YY) h/d</th>
+          <th style="color:var(--q2)">Q2 (NY) h/d</th>
+          <th style="color:var(--q3)">Q3 (YN) h/d</th>
+          <th style="color:var(--q4)">Q4 (NN) h/d</th>
+          <th>Sleep h/d</th>
+          <th>Happy %</th>
+        </tr></thead>
+        <tbody>
+          ${displayRows.map(row => {
+            const s = row.stats;
+            const prevIdx = idxByKey[row.key] - 1;
+            const prev = prevIdx >= 0 ? rows[prevIdx].stats : null;
+            const isSel = (gran === "yearly" && ui.year === row.key) || (gran === "monthly" && ui.year === String(Number(row.key.slice(0,4))) && ui.month === String(Number(row.key.slice(5))));
+            return `<tr data-gran="${gran}" data-k="${row.key}" class="${isSel ? "active-row" : ""}" title="Click to filter Dashboard to ${row.lbl}">
+              <td><strong>${row.lbl}</strong></td>
+              <td>${s.days}</td>
+              <td><strong>${s.avgHrs.toFixed(1)}h</strong> ${prev ? fmtDelta(s.avgHrs, prev.avgHrs, "h") : ""}</td>
+              <td>${fmtScoreCell(s.prodScore, `${s.avgProdHrs.toFixed(1)}h/d (${s.prodPct !== null ? s.prodPct.toFixed(0)+"%" : "—"})`, prev ? prev.prodScore : null)}</td>
+              <td>${fmtScoreCell(s.engScore, `High ${s.avgHighE.toFixed(1)}h/d`, prev ? prev.engScore : null)}</td>
+              <td><strong>${s.avgQ.q1.toFixed(2)}</strong></td>
+              <td><strong>${s.avgQ.q2.toFixed(2)}</strong></td>
+              <td>${s.avgQ.q3.toFixed(2)}</td>
+              <td>${s.avgQ.q4.toFixed(2)}</td>
+              <td>${s.trueAvgSleep !== null ? s.trueAvgSleep.toFixed(1) + "h" : "—"}</td>
+              <td>${s.happyPct !== null ? Math.round(s.happyPct) + "%" : "—"}</td>
+            </tr>`;
+          }).join("")}
+        </tbody>
+        <tfoot><tr>
+          <td>Overall Avg (${rows.length} ${gran === "yearly" ? "yr" : "mo"})</td>
+          <td>${ov.days}</td>
+          <td>${ov.avgHrs.toFixed(1)}h/d</td>
+          <td>${ov.prodScore !== null ? Math.round(ov.prodScore) + "/100 (" + ov.avgProdHrs.toFixed(1) + "h/d)" : "—"}</td>
+          <td>${ov.engScore !== null ? Math.round(ov.engScore) + "/100 (Hi " + ov.avgHighE.toFixed(1) + "h/d)" : "—"}</td>
+          <td>${ov.avgQ.q1.toFixed(2)}</td>
+          <td>${ov.avgQ.q2.toFixed(2)}</td>
+          <td>${ov.avgQ.q3.toFixed(2)}</td>
+          <td>${ov.avgQ.q4.toFixed(2)}</td>
+          <td>${ovSleep !== null ? ovSleep.toFixed(1) + "h" : "—"}</td>
+          <td>${ov.happyPct !== null ? Math.round(ov.happyPct) + "%" : "—"}</td>
+        </tr></tfoot>
+      </table></div>`;
+
+      body.querySelectorAll("tbody tr").forEach(tr => {
+        tr.addEventListener("click", () => {
+          const g = tr.dataset.gran, k = tr.dataset.k;
+          if (g === "yearly") {
+            ui.year = ui.year === k ? "all" : k;
+            ui.month = "all"; ui.quarter = "all";
+          } else {
+            const yr = String(Number(k.slice(0, 4))), mo = String(Number(k.slice(5)));
+            if (ui.year === yr && ui.month === mo) { ui.month = "all"; }
+            else { ui.year = yr; ui.month = mo; ui.quarter = "all"; }
+          }
+          renderDashboard();
+        });
+      });
+    } else {
+      // Head-to-Head Period Comparator (Compare any 2 Months or any 2 Years)
+      const rows = buildPeriodBuckets(ui.h2hGran);
+      if (!rows.length) {
+        body.innerHTML = `<div class="empty-state">Log data to compare periods head-to-head.</div>`;
+        return;
+      }
+      const validKeys = rows.map(r => r.key);
+      if (!validKeys.includes(ui.h2hB)) ui.h2hB = validKeys[validKeys.length - 1];
+      if (!validKeys.includes(ui.h2hA)) ui.h2hA = validKeys.length > 1 ? validKeys[validKeys.length - 2] : validKeys[0];
+
+      const rowA = rows.find(r => r.key === ui.h2hA) || rows[0];
+      const rowB = rows.find(r => r.key === ui.h2hB) || rows[rows.length - 1];
+      const a = rowA.stats, b = rowB.stats;
+
+      const cards = [
+        { lbl: "Avg Productivity Score", vA: a.prodScore !== null ? Math.round(a.prodScore)+"/100" : "—", vB: b.prodScore !== null ? Math.round(b.prodScore)+"/100" : "—", delta: fmtDelta(b.prodScore, a.prodScore, " pts"), sub: `Prod hrs/d: ${a.avgProdHrs.toFixed(1)}h → ${b.avgProdHrs.toFixed(1)}h` },
+        { lbl: "Avg Energy Score", vA: a.engScore !== null ? Math.round(a.engScore)+"/100" : "—", vB: b.engScore !== null ? Math.round(b.engScore)+"/100" : "—", delta: fmtDelta(b.engScore, a.engScore, " pts"), sub: `High Eng/d: ${a.avgHighE.toFixed(1)}h → ${b.avgHighE.toFixed(1)}h` },
+        { lbl: "Q1: Do First (YY) / Day", vA: a.avgQ.q1.toFixed(2)+"h", vB: b.avgQ.q1.toFixed(2)+"h", delta: fmtDelta(b.avgQ.q1, a.avgQ.q1, "h"), sub: `Total: ${a.qH.q1.toFixed(1)}h → ${b.qH.q1.toFixed(1)}h` },
+        { lbl: "Q2: Schedule (NY) / Day", vA: a.avgQ.q2.toFixed(2)+"h", vB: b.avgQ.q2.toFixed(2)+"h", delta: fmtDelta(b.avgQ.q2, a.avgQ.q2, "h"), sub: `Proactive growth work` },
+        { lbl: "Q3: Delegate (YN) / Day", vA: a.avgQ.q3.toFixed(2)+"h", vB: b.avgQ.q3.toFixed(2)+"h", delta: fmtDelta(b.avgQ.q3, a.avgQ.q3, "h", true), sub: `Lower is usually better` },
+        { lbl: "Q4: Eliminate (NN) / Day", vA: a.avgQ.q4.toFixed(2)+"h", vB: b.avgQ.q4.toFixed(2)+"h", delta: fmtDelta(b.avgQ.q4, a.avgQ.q4, "h", true), sub: `Lower means fewer leaks` },
+        { lbl: "Avg Sleep / Night", vA: a.trueAvgSleep !== null ? a.trueAvgSleep.toFixed(1)+"h" : "—", vB: b.trueAvgSleep !== null ? b.trueAvgSleep.toFixed(1)+"h" : "—", delta: fmtDelta(b.trueAvgSleep, a.trueAvgSleep, "h"), sub: `Logged days: ${a.days}d → ${b.days}d` },
+        { lbl: "Happy Days %", vA: a.happyPct !== null ? Math.round(a.happyPct)+"%" : "—", vB: b.happyPct !== null ? Math.round(b.happyPct)+"%" : "—", delta: fmtDelta(b.happyPct, a.happyPct, "%"), sub: `Reflections: ${a.hTot}d → ${b.hTot}d` }
+      ];
+
+      const optsHtml = rows.map(r => `<option value="${r.key}">${r.lbl} (${r.stats.days}d)</option>`).join("");
+      body.innerHTML = `
+        <div class="h2h-controls">
+          <div class="pill-group" id="h2hGranPills">
+            <button class="pill ${ui.h2hGran==="monthly"?"active":""}" data-val="monthly">Months</button>
+            <button class="pill ${ui.h2hGran==="yearly"?"active":""}" data-val="yearly">Years</button>
+          </div>
+          <label style="font-size:0.75rem;font-weight:700;color:var(--muted)">Baseline (A):</label>
+          <select id="selH2hA">${optsHtml}</select>
+          <strong style="color:var(--muted)">vs.</strong>
+          <label style="font-size:0.75rem;font-weight:700;color:var(--muted)">Compare (B):</label>
+          <select id="selH2hB">${optsHtml}</select>
+          ${rows.length < 2 ? `<span style="font-size:0.74rem;color:var(--muted)">Log across 2+ ${ui.h2hGran === "yearly" ? "years" : "months"} to see period-over-period changes.</span>` : ""}
+        </div>
+        <div class="h2h-grid">
+          ${cards.map(c => `
+            <div class="h2h-card">
+              <div class="h2h-lbl">${c.lbl}</div>
+              <div class="h2h-vals">
+                <span class="h2h-v" style="color:var(--muted);font-size:0.9rem">${c.vA}</span>
+                <span style="color:var(--muted);font-size:0.78rem">→</span>
+                <span class="h2h-v">${c.vB}</span>
+              </div>
+              <div class="h2h-sub"><span>${c.sub}</span>${c.delta}</div>
+            </div>`).join("")}
+        </div>`;
+
+      const selA = document.getElementById("selH2hA");
+      const selB = document.getElementById("selH2hB");
+      selA.value = rowA.key; selB.value = rowB.key;
+      selA.addEventListener("change", e => { ui.h2hA = e.target.value; renderBenchmarkCard(); });
+      selB.addEventListener("change", e => { ui.h2hB = e.target.value; renderBenchmarkCard(); });
+      document.getElementById("h2hGranPills").querySelectorAll(".pill").forEach(btn => {
+        btn.addEventListener("click", () => { ui.h2hGran = btn.dataset.val; ui.h2hA = ""; ui.h2hB = ""; renderBenchmarkCard(); });
+      });
+    }
   }
 
   function renderHeatmap(recs) {
@@ -2567,10 +3319,13 @@
     return true;
   }
 
+  const SLEEP_TASK_RE = /^(sleep|sleeping|nap|napping|bedtime|night sleep|afternoon nap|power nap|deep sleep)(|\s*[-:(])/i;
+  const SLEEP_CAT_RE = /^sleep$/i;
+
   function isSleepRecord(r) {
     const task = (r.actual || r.planned || "").trim();
     const cat = (r.category || "").trim();
-    return /^(sleep|sleeping|nap|napping|bedtime|night sleep)$/i.test(task) || /^sleep$/i.test(cat);
+    return SLEEP_TASK_RE.test(task) || SLEEP_CAT_RE.test(cat);
   }
 
   function tdFilterLogs(opts = {}) {
@@ -2584,7 +3339,7 @@
         if (tdState.category !== "__none__" && rc.toLowerCase() !== tdState.category.toLowerCase()) return false;
       }
       const q = getQuad(r.urgent, r.important);
-      if (tdState.quad !== "all") {
+      if (!opts.ignoreQuad && tdState.quad !== "all") {
         if (tdState.quad === "none" && q !== "") return false;
         if (tdState.quad !== "none" && q !== tdState.quad) return false;
       }
@@ -2611,6 +3366,8 @@
 
     document.getElementById("tdPeriodMode").querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === tdState.periodMode));
     document.getElementById("tdChartGran").querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === tdState.chartGran));
+    document.getElementById("tdTrendUnit").querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === tdState.trendUnit));
+    document.getElementById("tdCatMetric").querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === tdState.catMetric));
     document.getElementById("tvMode").querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === tdState.viewMode));
 
     document.getElementById("tdNavDaily").style.display = tdState.periodMode === "daily" ? "flex" : "none";
@@ -2676,50 +3433,17 @@
       });
     });
 
-    // 2. High-Signal KPIs (Active Hours, Productive, Important Q1+Q2, High-Energy Yield, Time Leaks)
-    let totHrs = 0, prodHrs = 0, prodDen = 0;
-    let impHrs = 0, q2Hrs = 0, clsHrs = 0;
-    let highEngHrs = 0, highEngProdHrs = 0, highEngRatedHrs = 0;
-    let leakHrs = 0, notProdHrs = 0, q4Hrs = 0;
-    const daysSet = new Set();
+    // 2. High-Signal KPIs with Avg Productivity, Avg Energy, Matrix Avg & Prev-Period Deltas
+    const m = computeMetrics(recs);
+    const prevRecs = getPrevPeriodTdLogs();
+    const pm = prevRecs.length ? computeMetrics(prevRecs) : null;
 
-    recs.forEach(r => {
-      const h = r.hours || 0.5;
-      totHrs += h;
-      daysSet.add(r.date);
-      const q = getQuad(r.urgent, r.important);
-      if (q) {
-        clsHrs += h;
-        if (q === "q1" || q === "q2") impHrs += h;
-        if (q === "q2") q2Hrs += h;
-        if (q === "q4") q4Hrs += h;
-      }
-      if (r.prod) {
-        prodDen += h;
-        if (r.prod === "Productive") prodHrs += h;
-        if (r.prod === "Not Productive") notProdHrs += h;
-      }
-      if (r.energy === "High") {
-        highEngHrs += h;
-        if (r.prod) {
-          highEngRatedHrs += h;
-          if (r.prod === "Productive") highEngProdHrs += h;
-        }
-      }
-      if (r.prod === "Not Productive" || q === "q4") {
-        leakHrs += h;
-      }
-    });
-
-    // Calculate sleep summary separately for the selected period (so you still see sleep avg without cluttering tasks)
+    // Sleep summary for selected period
     let sleepHrs = 0;
     const sleepDays = new Set();
     Object.values(store.logsMap).forEach(r => {
       if (!tdMatchesPeriod(r.date)) return;
-      if (isSleepRecord(r)) {
-        sleepHrs += (r.hours || 0.5);
-        sleepDays.add(r.date);
-      }
+      if (isSleepRecord(r)) { sleepHrs += (r.hours || 0.5); sleepDays.add(r.date); }
     });
 
     const periodLabel = tdState.periodMode === "daily" ? tdState.date
@@ -2727,70 +3451,152 @@
       : tdState.periodMode === "monthly" ? `${MONTH_NAMES[tdState.month - 1]} ${tdState.year}`
       : (tdState.allYear === "all" ? "All Time" : tdState.allYear);
 
-    const activeSub = `${daysSet.size}d · ${daysSet.size ? (totHrs / daysSet.size).toFixed(1) : "0.0"}h/d`
+    const prevLbl = tdState.periodMode === "daily" ? "vs prev day"
+      : (tdState.periodMode === "weekly" ? "vs prev wk" : (tdState.periodMode === "monthly" ? "vs prev mo" : ""));
+
+    const activeSub = `${m.totHrs.toFixed(1)}h across ${m.days}d`
       + (sleepDays.size ? ` · Sleep ${(sleepHrs / sleepDays.size).toFixed(1)}h/d` : "");
 
     const tdKpis = [
       {
-        lbl: `${tdState.hideSleep ? "Active" : "Total"} Hours (${periodLabel})`,
-        val: totHrs.toFixed(1) + " hrs",
+        lbl: `${tdState.hideSleep ? "Avg Active" : "Avg Logged"} (${periodLabel})`,
+        val: `${m.days ? m.avgHrs.toFixed(1) : "0.0"} h/d`,
+        delta: pm ? fmtDelta(m.avgHrs, pm.avgHrs, "h") : "",
         sub: activeSub,
         acc: "var(--primary)"
       },
       {
-        lbl: "Productive Hours",
-        val: prodHrs.toFixed(1) + " hrs",
-        sub: `${fmtPct(prodHrs, prodDen)} of rated time`,
+        lbl: "Avg Productivity",
+        val: m.prodScore !== null ? `${Math.round(m.prodScore)}/100` : "—",
+        delta: pm ? fmtDelta(m.prodScore, pm.prodScore, " pts") : "",
+        sub: `${m.avgProdHrs.toFixed(1)}h/d Prod · ${fmtPct(m.prodHrs, m.prodDen)} of rated`,
         acc: "var(--prod)",
-        bar: prodDen ? prodHrs / prodDen * 100 : 0
+        bar: m.prodScore !== null ? m.prodScore : 0
       },
       {
-        lbl: "Important (Q1+Q2)",
-        val: impHrs.toFixed(1) + " hrs",
-        sub: clsHrs ? `${fmtPct(impHrs, clsHrs)} · Q2 Proactive: ${q2Hrs.toFixed(1)}h` : "Tag Urgent/Imp in Daily Log",
-        acc: "var(--q2)",
-        bar: clsHrs ? impHrs / clsHrs * 100 : 0
-      },
-      {
-        lbl: "High-Energy Yield",
-        val: highEngHrs.toFixed(1) + " hrs",
-        sub: highEngRatedHrs ? `${fmtPct(highEngProdHrs, highEngRatedHrs)} productive at peak` : "Tag Energy in Daily Log",
+        lbl: "Avg Energy Score",
+        val: m.engScore !== null ? `${Math.round(m.engScore)}/100` : "—",
+        delta: pm ? fmtDelta(m.engScore, pm.engScore, " pts") : "",
+        sub: m.engDen ? `High ${m.avgHighE.toFixed(1)}h/d · ${m.highEngRated ? fmtPct(m.highEngProd, m.highEngRated) + " peak prod" : "Med " + m.avgMedE.toFixed(1) + "h/d"}` : "Tag Energy in Daily Log",
         acc: "var(--ehigh)",
-        bar: highEngRatedHrs ? highEngProdHrs / highEngRatedHrs * 100 : 0
+        bar: m.engScore !== null ? m.engScore : 0
       },
       {
-        lbl: "Time Leaks (Not Prod/Q4)",
-        val: leakHrs.toFixed(1) + " hrs",
-        sub: totHrs ? `${fmtPct(leakHrs, totHrs)} of active · ${notProdHrs.toFixed(1)}h Not Prod` : "No leaks logged",
-        acc: leakHrs > 0 ? "var(--nprod)" : "var(--prod)",
-        bar: totHrs ? leakHrs / totHrs * 100 : 0
+        lbl: "Avg Important (Q1+Q2)",
+        val: `${m.days ? m.avgImpHrs.toFixed(1) : "0.0"} h/d`,
+        delta: pm ? fmtDelta(m.avgImpHrs, pm.avgImpHrs, "h") : "",
+        sub: m.clsHrs ? `${fmtPct(m.impHrs, m.clsHrs)} · Q2 Proactive ${m.avgQ.q2.toFixed(1)}h/d` : "Tag Urgent/Imp in Daily Log",
+        acc: "var(--q2)",
+        bar: m.clsHrs ? (m.impHrs / m.clsHrs * 100) : 0
+      },
+      {
+        lbl: "Avg Time Leaks / Day",
+        val: `${m.days ? m.avgLeakHrs.toFixed(1) : "0.0"} h/d`,
+        delta: pm ? fmtDelta(m.avgLeakHrs, pm.avgLeakHrs, "h", true) : "",
+        sub: m.totHrs ? `${m.leakHrs.toFixed(1)}h total (${fmtPct(m.leakHrs, m.totHrs)}) ${prevLbl && pm ? "· " + prevLbl : ""}` : "Zero leaks logged",
+        acc: m.leakHrs > 0 ? "var(--nprod)" : "var(--prod)",
+        bar: m.totHrs ? (m.leakHrs / m.totHrs * 100) : 0
       }
     ];
     document.getElementById("tdKpiGrid").innerHTML = tdKpis.map(k => `
       <div class="kpi" style="--kpi-accent:${k.acc}">
         <div class="kpi-lbl">${k.lbl}</div>
-        <div class="kpi-val" style="font-size:1.25rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${k.val}">${k.val}</div>
+        <div class="kpi-val" style="font-size:1.22rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap">${k.val} ${k.delta || ""}</div>
         <div class="kpi-sub">${k.sub}</div>
         ${k.bar !== undefined ? `<div class="kpi-bar"><span style="width:${Math.min(100, k.bar)}%;background:${k.acc}"></span></div>` : ""}
       </div>`).join("");
 
-    // 2b. Worth-Watching Actionable Insights Strip
-    renderTdInsights(recs, recsAllCats);
+    // 2a. Compact Matrix Hours/Day Strip (Click any quadrant to filter Task Dashboard)
+    const mNoQ = computeMetrics(tdFilterLogs({ ignoreQuad: true }));
+    const qMetaStrip = [
+      { q: "q1", name: "Q1: Do First (YY)" },
+      { q: "q2", name: "Q2: Schedule (NY)" },
+      { q: "q3", name: "Q3: Delegate (YN)" },
+      { q: "q4", name: "Q4: Eliminate (NN)" }
+    ];
+    const stripEl = document.getElementById("tdMatrixStrip");
+    stripEl.innerHTML = qMetaStrip.map(item => {
+      const avgH = mNoQ.avgQ[item.q];
+      const totQ = mNoQ.qH[item.q];
+      return `<div class="td-mtx-pill ${item.q} ${tdState.quad === item.q ? "active" : ""}" data-q="${item.q}" title="Click to filter Task Dashboard by ${item.name}">
+        <div>
+          <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;color:var(--muted)">${item.name}</div>
+          <div style="font-size:0.72rem;color:var(--muted);margin-top:2px">${totQ.toFixed(1)}h · ${fmtPct(totQ, mNoQ.clsHrs)}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:1.05rem;font-weight:800">${avgH.toFixed(2)}</div>
+          <div style="font-size:0.66rem;font-weight:700;color:var(--muted)">hrs/day</div>
+        </div>
+      </div>`;
+    }).join("");
+    stripEl.querySelectorAll(".td-mtx-pill").forEach(el => {
+      el.addEventListener("click", () => {
+        tdState.quad = tdState.quad === el.dataset.q ? "all" : el.dataset.q;
+        renderTasksView();
+      });
+    });
 
-    // 3. Category Breakdown Donut + Share Bars
+    // 2b. Worth-Watching Actionable Insights Strip (4 Insights)
+    renderTdInsights(recs, recsAllCats, m);
+
+    // 2c. Dedicated Sleep Tracker Block
+    renderTdSleepBlock();
+
+    // 3. Category Breakdown Donut + Switchable Bars (Avg/Day, Total, Prod %)
     renderTdCategoryChart(recsAllCats, totAllCatHrs);
 
-    // 4. Stacked Task Hours Trend Chart (Daily / Weekly / Monthly)
+    // 4. Stacked Task Hours Trend Chart (Total or Avg/Day)
     renderTdTrendChart();
 
     // 5. Task List Views (By Category / Top Tasks / Daily Timeline)
-    renderTdTaskList(recs, totHrs);
+    renderTdTaskList(recs, m.totHrs);
   }
 
-  function renderTdInsights(recs, recsAllCats) {
-    const el = document.getElementById("tdInsightsGrid");
+  function getPrevPeriodTdLogs() {
+    if (tdState.periodMode === "all") return [];
+    let matchFn;
+    if (tdState.periodMode === "daily") {
+      const prevD = addDays(tdState.date, -1);
+      matchFn = ds => ds === prevD;
+    } else if (tdState.periodMode === "weekly") {
+      const pMon = addDays(tdState.weekMonday, -7), pSun = addDays(pMon, 6);
+      matchFn = ds => ds >= pMon && ds <= pSun;
+    } else {
+      let pm = tdState.month - 1, py = tdState.year;
+      if (pm < 1) { pm = 12; py--; }
+      const pfx = `${py}-${String(pm).padStart(2, "0")}-`;
+      matchFn = ds => ds.startsWith(pfx);
+    }
+    const qStr = tdState.search.toLowerCase();
+    return Object.values(store.logsMap).filter(r => {
+      if (!matchFn(r.date)) return false;
+      if (tdState.hideSleep && isSleepRecord(r)) return false;
+      const rc = (r.category || "").trim();
+      if (tdState.category !== "all") {
+        if (tdState.category === "__none__" && rc !== "") return false;
+        if (tdState.category !== "__none__" && rc.toLowerCase() !== tdState.category.toLowerCase()) return false;
+      }
+      const q = getQuad(r.urgent, r.important);
+      if (tdState.quad !== "all") {
+        if (tdState.quad === "none" && q !== "") return false;
+        if (tdState.quad !== "none" && q !== tdState.quad) return false;
+      }
+      if (tdState.prod !== "all" && r.prod !== tdState.prod) return false;
+      if (tdState.energy !== "all" && r.energy !== tdState.energy) return false;
+      if (tdState.hideRoutine && !q && !r.prod) return false;
+      if (qStr) {
+        const task = (r.actual || r.planned || "").toLowerCase();
+        if (!task.includes(qStr) && !(r.planned || "").toLowerCase().includes(qStr) && !rc.toLowerCase().includes(qStr)) return false;
+      }
+      return true;
+    });
+  }
 
-    // Insight 1: Peak 2-Hour Focus Window (highest productive hours in any 4 consecutive 30-min slots)
+  function renderTdInsights(recs, recsAllCats, metrics) {
+    const el = document.getElementById("tdInsightsGrid");
+    const m = metrics || computeMetrics(recs);
+
+    // Insight 1: Peak 2-Hour Focus Window
     const slotProd = new Array(48).fill(0);
     const slotRated = new Array(48).fill(0);
     const slotIdxMap = {};
@@ -2818,7 +3624,7 @@
       ? `${bestWinProd.toFixed(1)}h productive (${fmtPct(bestWinProd, bestWinRated)} hit rate)`
       : "Mark Productive in Daily Log to reveal your peak window";
 
-    // Insight 2: Strongest Productive Category (highest productive hours / ratio across categories)
+    // Insight 2: Strongest Productive Category
     const catProdMap = new Map();
     recsAllCats.forEach(r => {
       const cn = (r.category || "").trim();
@@ -2837,7 +3643,14 @@
       ? `${bestCat.prod.toFixed(1)}h productive (${fmtPct(bestCat.prod, bestCat.rated)} of rated) · Click to filter`
       : "Assign categories & Productive status in Daily Log";
 
-    // Insight 3: Biggest Time Leak (Not Productive or Q4 Eliminate task)
+    // Insight 3: Energy-to-Priority Alignment (High Energy spent on Important Q1+Q2 work)
+    const alignPct = m.highEngCls > 0 ? Math.round(m.highEngImp / m.highEngCls * 100) : null;
+    const alignMain = alignPct !== null ? `${alignPct}% Aligned` : "Tag Energy + Matrix";
+    const alignSub = alignPct !== null
+      ? `${m.highEngImp.toFixed(1)}h of ${m.highEngCls.toFixed(1)}h High Energy went to Important (Q1+Q2)`
+      : "Match High Energy slots with Important Q1/Q2 work";
+
+    // Insight 4: Biggest Time Leak (Not Productive or Q4 Eliminate task)
     const leakTaskMap = new Map();
     recs.forEach(r => {
       const q = getQuad(r.urgent, r.important);
@@ -2857,7 +3670,7 @@
 
     el.innerHTML = `
       <div class="ins-card" style="border-left:4px solid var(--ehigh)">
-        <div class="ins-kicker"><span>Peak Productivity Window</span><span style="color:var(--ehigh)">Best 2-Hr Block</span></div>
+        <div class="ins-kicker"><span>Peak Focus Window</span><span style="color:var(--ehigh)">Best 2-Hr</span></div>
         <div class="ins-main">${peakMain}</div>
         <div class="ins-sub">${peakSub}</div>
       </div>
@@ -2865,6 +3678,11 @@
         <div class="ins-kicker"><span>Most Productive Category</span><span style="color:var(--prod)">Top Driver</span></div>
         <div class="ins-main">${strongMain}</div>
         <div class="ins-sub">${strongSub}</div>
+      </div>
+      <div class="ins-card" style="border-left:4px solid var(--emed)">
+        <div class="ins-kicker"><span>Energy Alignment</span><span style="color:var(--emed)">High Eng → Q1/Q2</span></div>
+        <div class="ins-main">${alignMain}</div>
+        <div class="ins-sub">${alignSub}</div>
       </div>
       <div class="ins-card ${topLeak ? "clickable" : ""}" id="insTopLeak" data-task="${topLeak ? esc(topLeak.name) : ""}" style="border-left:4px solid ${topLeak ? "var(--nprod)" : "var(--prod)"}">
         <div class="ins-kicker"><span>Biggest Time Leak</span><span style="color:${topLeak ? "var(--nprod)" : "var(--prod)"}">${topLeak ? "Watch Closely" : "Clean"}</span></div>
@@ -2889,31 +3707,206 @@
     }
   }
 
+  const SLEEP_GOAL_KEY = "tm_sleep_goal_hrs_v1";
+  let sleepGoalHrs = 7.5;
+  try {
+    const sg = Number(localStorage.getItem(SLEEP_GOAL_KEY));
+    if (sg >= 4 && sg <= 12) sleepGoalHrs = sg;
+  } catch (e) {}
+
+  const sleepGoalSel = document.getElementById("tdSleepGoalSel");
+  if (sleepGoalSel) {
+    sleepGoalSel.value = String(sleepGoalHrs);
+    sleepGoalSel.addEventListener("change", e => {
+      sleepGoalHrs = Number(e.target.value) || 7.5;
+      try { localStorage.setItem(SLEEP_GOAL_KEY, String(sleepGoalHrs)); } catch (err) {}
+      renderTdSleepBlock();
+    });
+  }
+
+  function renderTdSleepBlock() {
+    // Aggregate total sleep hours per date across ALL logs (independent of Hide Sleep / Category filters)
+    const sleepByDate = {};
+    Object.values(store.logsMap).forEach(r => {
+      if (!r || !r.date || !isSleepRecord(r)) return;
+      sleepByDate[r.date] = (sleepByDate[r.date] || 0) + (r.hours || 0.5);
+    });
+
+    const today = todayStr();
+    const curWeekMon = mondayOf(today);
+    const curMonthPrefix = today.slice(0, 7);
+
+    // Pick reference day, week, and month based on active Task Dashboard view
+    const refDay = tdState.periodMode === "daily" ? tdState.date : today;
+    const refWeekMon = tdState.periodMode === "weekly" ? tdState.weekMonday
+      : (tdState.periodMode === "daily" ? mondayOf(tdState.date) : curWeekMon);
+    const refMonthPrefix = tdState.periodMode === "monthly"
+      ? `${tdState.year}-${String(tdState.month).padStart(2, "0")}`
+      : (tdState.periodMode === "daily" ? tdState.date.slice(0, 7)
+        : (tdState.periodMode === "weekly" ? addDays(tdState.weekMonday, 3).slice(0, 7) : curMonthPrefix));
+
+    // 1. Day Sleep (Selected Day or Today)
+    const dayHrs = sleepByDate[refDay] || 0;
+    const allSleepDates = Object.keys(sleepByDate).sort();
+    const latestSleepDate = allSleepDates.length ? allSleepDates[allSleepDates.length - 1] : "";
+    const isTodayRef = (refDay === today);
+    const dayLbl = isTodayRef ? `Sleep Today (${refDay.slice(5)})` : `Sleep (${refDay})`;
+
+    // 2. Weekly Avg Sleep (Mon - Sun of refWeekMon)
+    const weekDays = Array.from({ length: 7 }, (_, i) => addDays(refWeekMon, i));
+    let wkTot = 0, wkLoggedDays = 0;
+    weekDays.forEach(ds => {
+      const h = sleepByDate[ds] || 0;
+      if (h > 0) { wkTot += h; wkLoggedDays++; }
+    });
+    const wkAvg = wkLoggedDays ? (wkTot / wkLoggedDays) : 0;
+    const wkKey = isoWeekKey(refWeekMon);
+    const wkLbl = (refWeekMon === curWeekMon) ? `Avg Sleep This Week (${wkKey.slice(5)})` : `Avg Sleep (${wkKey})`;
+
+    // 3. Monthly Avg Sleep (refMonthPrefix)
+    let moTot = 0, moLoggedDays = 0, moMin = Infinity, moMax = 0;
+    Object.entries(sleepByDate).forEach(([ds, h]) => {
+      if (!ds.startsWith(refMonthPrefix + "-") || h <= 0) return;
+      moTot += h;
+      moLoggedDays++;
+      if (h < moMin) moMin = h;
+      if (h > moMax) moMax = h;
+    });
+    const moAvg = moLoggedDays ? (moTot / moLoggedDays) : 0;
+    const [moY, moM] = refMonthPrefix.split("-").map(Number);
+    const moName = `${MONTH_NAMES[moM - 1]} ${moY}`;
+    const moLbl = (refMonthPrefix === curMonthPrefix) ? `Avg Sleep This Month (${MONTH_NAMES[moM - 1]})` : `Avg Sleep (${moName})`;
+
+    function sleepBadge(hrs) {
+      if (hrs <= 0) return "";
+      const diff = hrs - sleepGoalHrs;
+      if (diff >= 0) return `<span class="sleep-delta good">On Goal</span>`;
+      if (diff >= -1.0) return `<span class="sleep-delta warn">${diff.toFixed(1)}h</span>`;
+      return `<span class="sleep-delta low">${diff.toFixed(1)}h</span>`;
+    }
+
+    const daySub = dayHrs > 0
+      ? `Target: ${sleepGoalHrs.toFixed(1)} hrs · ${dayHrs >= sleepGoalHrs ? "Met daily sleep goal" : (sleepGoalHrs - dayHrs).toFixed(1) + "h below goal"}`
+      : (latestSleepDate
+        ? `Not logged yet · Latest: ${latestSleepDate} (${sleepByDate[latestSleepDate].toFixed(1)}h)`
+        : `Log "Sleep" slots in Daily Log to track`);
+
+    const wkSub = wkLoggedDays > 0
+      ? `${wkTot.toFixed(1)}h total across ${wkLoggedDays} logged day${wkLoggedDays !== 1 ? "s" : ""}`
+      : `No sleep logged in ${wkKey}`;
+
+    const moSub = moLoggedDays > 0
+      ? `${moTot.toFixed(1)}h across ${moLoggedDays}d · Min ${moMin.toFixed(1)}h / Max ${moMax.toFixed(1)}h`
+      : `No sleep logged in ${moName}`;
+
+    document.getElementById("tdSleepMetrics").innerHTML = `
+      <div class="sleep-stat">
+        <div class="sleep-stat-lbl">${dayLbl}</div>
+        <div class="sleep-stat-val">${dayHrs > 0 ? dayHrs.toFixed(1) + " hrs" : "—"} ${sleepBadge(dayHrs)}</div>
+        <div class="sleep-stat-sub">${daySub}</div>
+      </div>
+      <div class="sleep-stat">
+        <div class="sleep-stat-lbl">${wkLbl}</div>
+        <div class="sleep-stat-val">${wkLoggedDays > 0 ? wkAvg.toFixed(1) + " hrs/d" : "—"} ${sleepBadge(wkAvg)}</div>
+        <div class="sleep-stat-sub">${wkSub}</div>
+      </div>
+      <div class="sleep-stat">
+        <div class="sleep-stat-lbl">${moLbl}</div>
+        <div class="sleep-stat-val">${moLoggedDays > 0 ? moAvg.toFixed(1) + " hrs/d" : "—"} ${sleepBadge(moAvg)}</div>
+        <div class="sleep-stat-sub">${moSub}</div>
+      </div>`;
+
+    // 4. Compact 7-Day Sleep Sparkline Bar Chart (Mon - Sun) with Goal Line
+    document.getElementById("tdSleepChartTitle").textContent = `7-Day Sleep (${wkKey} · ${refWeekMon.slice(5)} to ${weekDays[6].slice(5)})`;
+    document.getElementById("tdSleepChartLegend").textContent = `Goal line: ${sleepGoalHrs.toFixed(1)}h`;
+
+    const W = 380, H = 112, ML = 26, MR = 10, MT = 16, MB = 22;
+    const PW = W - ML - MR, PH = H - MT - MB;
+    const maxVal = Math.max(10, sleepGoalHrs + 1.5, ...weekDays.map(ds => sleepByDate[ds] || 0));
+    const goalY = MT + PH - (sleepGoalHrs / maxVal) * PH;
+    const step = PW / 7;
+    const bw = 28;
+
+    let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">`;
+    svg += `<line x1="${ML}" y1="${goalY.toFixed(1)}" x2="${W - MR}" y2="${goalY.toFixed(1)}" stroke="#6366f1" stroke-width="1.3" stroke-dasharray="4,3"/>`;
+    svg += `<text x="${ML - 4}" y="${(goalY + 3).toFixed(1)}" text-anchor="end" font-size="8.5" font-weight="700" fill="#6366f1">${sleepGoalHrs}h</text>`;
+    svg += `<line x1="${ML}" y1="${MT + PH}" x2="${W - MR}" y2="${MT + PH}" stroke="var(--border)"/>`;
+
+    weekDays.forEach((ds, i) => {
+      const h = sleepByDate[ds] || 0;
+      const cx = ML + step * i + step / 2;
+      const isSelected = (ds === refDay);
+      if (isSelected) {
+        svg += `<rect x="${(cx - step * 0.44).toFixed(1)}" y="${MT - 4}" width="${(step * 0.88).toFixed(1)}" height="${PH + 6}" fill="var(--primary-soft)" rx="5"/>`;
+      }
+      if (h > 0) {
+        const bh = Math.max(3, (h / maxVal) * PH);
+        const y = MT + PH - bh;
+        const fill = h >= sleepGoalHrs ? "#10b981" : (h >= sleepGoalHrs - 1.0 ? "#f59e0b" : "#ef4444");
+        svg += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw}" height="${bh.toFixed(1)}" fill="${fill}" rx="4"><title>${DOW_NAMES[i]} (${ds}): ${h.toFixed(1)} hrs sleep</title></rect>`;
+        svg += `<text x="${cx.toFixed(1)}" y="${Math.max(10, y - 3).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="800" fill="var(--text)">${h.toFixed(1)}h</text>`;
+      } else {
+        svg += `<text x="${cx.toFixed(1)}" y="${(MT + PH - 5).toFixed(1)}" text-anchor="middle" font-size="9" fill="var(--muted)">—</text>`;
+      }
+      svg += `<text x="${cx.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="9.5" font-weight="${isSelected ? "800" : "600"}" fill="${isSelected ? "var(--primary)" : "var(--muted)"}">${DOW_NAMES[i]}</text>`;
+      svg += `<rect class="sleep-day-hit" data-d="${ds}" x="${(ML + step * i).toFixed(1)}" y="${MT - 4}" width="${step.toFixed(1)}" height="${PH + MB}" fill="transparent" style="cursor:pointer"><title>${DOW_NAMES[i]} ${ds}: ${h > 0 ? h.toFixed(1) + " hrs" : "No sleep logged"} (click to inspect day)</title></rect>`;
+    });
+    svg += `</svg>`;
+
+    const chartBox = document.getElementById("tdSleepWeekChart");
+    chartBox.innerHTML = svg;
+    chartBox.querySelectorAll(".sleep-day-hit").forEach(hit => {
+      hit.addEventListener("click", () => {
+        tdState.periodMode = "daily";
+        tdState.date = hit.dataset.d;
+        renderTasksView();
+      });
+    });
+  }
+
   function renderTdCategoryChart(recsAllCats, totalHrs) {
+    const daysSet = new Set();
     const map = new Map();
     recsAllCats.forEach(r => {
+      daysSet.add(r.date);
       const cn = (r.category || "").trim() || "__none__";
-      map.set(cn, (map.get(cn) || 0) + (r.hours || 0.5));
+      if (!map.has(cn)) map.set(cn, { key: cn, hrs: 0, prod: 0, neut: 0, pDen: 0, ePts: 0, eDen: 0 });
+      const st = map.get(cn), h = r.hours || 0.5;
+      st.hrs += h;
+      if (r.prod) { st.pDen += h; if (r.prod === "Productive") st.prod += h; else if (r.prod === "Neutral") st.neut += h; }
+      if (r.energy) { st.eDen += h; st.ePts += (r.energy === "High" ? 100 : (r.energy === "Medium" ? 50 : 0)) * h; }
     });
-    const entries = [...map.entries()].sort((a, b) => b[1] - a[1]);
+    const dCount = Math.max(1, daysSet.size);
+    const metric = tdState.catMetric;
+    const entries = [...map.values()].map(st => ({
+      key: st.key,
+      hrs: st.hrs,
+      avgDay: st.hrs / dCount,
+      prodPct: st.pDen > 0 ? (st.prod / st.pDen * 100) : 0,
+      prodScore: st.pDen > 0 ? ((st.prod * 100 + st.neut * 50) / st.pDen) : null,
+      engScore: st.eDen > 0 ? (st.ePts / st.eDen) : null,
+      pDen: st.pDen
+    })).sort((a, b) => metric === "prod" ? (b.prodPct - a.prodPct || b.hrs - a.hrs) : (b.hrs - a.hrs));
 
     const R = 70, CX = 93, CY = 93, SW = 22, C = 2 * Math.PI * R;
     let off = 0;
     let arcs = totalHrs === 0 ? `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="var(--border)" stroke-width="${SW}"/>` : "";
-    entries.forEach(([key, hrs]) => {
-      const col = key === "__none__" ? "#94a3b8" : getCategoryColor(key);
-      const dash = (hrs / totalHrs) * C;
-      const isAct = tdState.category === key;
+    entries.forEach(st => {
+      const col = st.key === "__none__" ? "#94a3b8" : getCategoryColor(st.key);
+      const dash = (st.hrs / totalHrs) * C;
+      const isAct = tdState.category === st.key;
       const isDim = tdState.category !== "all" && !isAct;
-      arcs += `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="${col}" stroke-width="${isAct ? SW + 5 : SW}" stroke-dasharray="${dash} ${C - dash}" stroke-dashoffset="${-off}" transform="rotate(-90 ${CX} ${CY})" style="cursor:pointer;opacity:${isDim ? 0.3 : 1}" data-cat="${esc(key)}"><title>${esc(key === "__none__" ? "Uncategorized" : key)}: ${hrs.toFixed(1)}h (${fmtPct(hrs, totalHrs)})</title></circle>`;
+      const lbl = st.key === "__none__" ? "Uncategorized" : st.key;
+      arcs += `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="${col}" stroke-width="${isAct ? SW + 5 : SW}" stroke-dasharray="${dash} ${C - dash}" stroke-dashoffset="${-off}" transform="rotate(-90 ${CX} ${CY})" style="cursor:pointer;opacity:${isDim ? 0.3 : 1}" data-cat="${esc(st.key)}"><title>${esc(lbl)}: ${st.avgDay.toFixed(1)}h/d (${st.hrs.toFixed(1)}h · ${fmtPct(st.hrs, totalHrs)})</title></circle>`;
       off += dash;
     });
 
     const donutEl = document.getElementById("tdCatDonut");
+    const centerBig = metric === "avg" ? `${(totalHrs / dCount).toFixed(1)}h/d` : `${totalHrs.toFixed(1)}h`;
     donutEl.innerHTML = `<svg viewBox="0 0 186 186" width="186" height="186">${arcs}</svg>
       <div class="donut-center">
-        <div class="big">${totalHrs.toFixed(1)}h</div>
-        <div class="sm">${entries.length} Categor${entries.length === 1 ? "y" : "ies"}</div>
+        <div class="big">${centerBig}</div>
+        <div class="sm">${entries.length} Categor${entries.length === 1 ? "y" : "ies"} · ${daysSet.size}d</div>
       </div>`;
     donutEl.querySelectorAll("circle[data-cat]").forEach(el => {
       el.addEventListener("click", () => {
@@ -2928,17 +3921,24 @@
       barsEl.innerHTML = `<div class="empty-state" style="padding:18px">No categorized tasks logged for this period yet.</div>`;
       return;
     }
-    const maxH = Math.max(0.5, entries[0][1]);
-    barsEl.innerHTML = entries.map(([key, hrs]) => {
-      const lbl = key === "__none__" ? "Uncategorized" : key;
-      const col = key === "__none__" ? "#94a3b8" : getCategoryColor(key);
-      const isAct = tdState.category === key;
-      return `<div class="bar-row ${isAct ? "active" : ""}" data-cat="${esc(key)}">
+    const maxVal = metric === "prod" ? 100 : Math.max(0.5, ...entries.map(e => metric === "avg" ? e.avgDay : e.hrs));
+    barsEl.innerHTML = entries.map(st => {
+      const lbl = st.key === "__none__" ? "Uncategorized" : st.key;
+      const col = st.key === "__none__" ? "#94a3b8" : getCategoryColor(st.key);
+      const isAct = tdState.category === st.key;
+      const valNum = metric === "prod" ? st.prodPct : (metric === "avg" ? st.avgDay : st.hrs);
+      const rightTxt = metric === "prod"
+        ? (st.pDen > 0 ? `${Math.round(st.prodPct)}% <span style="color:var(--muted);font-weight:600">(${st.avgDay.toFixed(1)}h/d)</span>` : `<span style="color:var(--muted)">Unrated</span>`)
+        : (metric === "avg"
+          ? `${st.avgDay.toFixed(1)}h/d <span style="color:var(--muted);font-weight:600">(${Math.round(st.hrs / totalHrs * 100)}%)</span>`
+          : `${st.hrs.toFixed(1)}h <span style="color:var(--muted);font-weight:600">(${Math.round(st.hrs / totalHrs * 100)}%)</span>`);
+      const tip = `${lbl}: ${st.avgDay.toFixed(1)}h/day (${st.hrs.toFixed(1)}h total) | Prod Score: ${st.prodScore !== null ? Math.round(st.prodScore)+"/100" : "—"} | Eng Score: ${st.engScore !== null ? Math.round(st.engScore)+"/100" : "—"}`;
+      return `<div class="bar-row ${isAct ? "active" : ""}" data-cat="${esc(st.key)}" title="${esc(tip)}">
         <span style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:0.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
           <span class="cat-dot" style="background:${col}"></span>${esc(lbl)}
         </span>
-        <div class="bar-track"><span style="width:${(hrs / maxH * 100).toFixed(1)}%;background:${col}"></span></div>
-        <span style="text-align:right;font-size:0.76rem;font-weight:700">${hrs.toFixed(1)}h <span style="color:var(--muted);font-weight:600">(${Math.round(hrs / totalHrs * 100)}%)</span></span>
+        <div class="bar-track"><span style="width:${(valNum / maxVal * 100).toFixed(1)}%;background:${col}"></span></div>
+        <span style="text-align:right;font-size:0.75rem;font-weight:700;white-space:nowrap">${rightTxt}</span>
       </div>`;
     }).join("");
     barsEl.querySelectorAll(".bar-row").forEach(el => {
@@ -2951,14 +3951,14 @@
   }
 
   function renderTdTrendChart() {
-    // Determine effective granularity
     let gran = tdState.chartGran;
     if (gran === "auto") {
       if (tdState.periodMode === "daily" || tdState.periodMode === "weekly" || tdState.periodMode === "monthly") gran = "daily";
       else gran = "monthly";
     }
+    const useAvg = (tdState.trendUnit === "avg" && gran !== "daily");
+    const unit = useAvg ? "h/d" : "h";
 
-    // Choose scope of records to display in the bar chart
     let chartRecs = tdFilterLogs({ ignorePeriod: true });
     let buckets = [];
 
@@ -2978,7 +3978,6 @@
         endDate = `${tdState.year}-${String(tdState.month).padStart(2, "0")}-${String(daysInMo).padStart(2, "0")}`;
         document.getElementById("tdTrendTitle").textContent = `Daily Task Hours (${MONTH_NAMES[tdState.month - 1]} ${tdState.year})`;
       } else {
-        // Last 14 days from latest logged date (or today)
         const allDates = chartRecs.map(r => r.date).sort();
         endDate = allDates.length ? allDates[allDates.length - 1] : todayStr();
         startDate = addDays(endDate, -13);
@@ -2990,12 +3989,13 @@
       while (cur <= endDate) {
         const di = parseDateInfo(cur);
         const lbl = (endDate > addDays(startDate, 10)) ? String(Number(cur.slice(8))) : `${DOW_NAMES[di.dow]} ${Number(cur.slice(8))}`;
-        bMap.set(cur, { key: cur, lbl: lbl, cats: {}, total: 0, highlight: tdState.periodMode === "daily" && cur === tdState.date });
+        bMap.set(cur, { key: cur, lbl: lbl, days: new Set(), cats: {}, total: 0, highlight: tdState.periodMode === "daily" && cur === tdState.date });
         cur = addDays(cur, 1);
       }
       chartRecs.forEach(r => {
         if (!bMap.has(r.date)) return;
         const b = bMap.get(r.date);
+        b.days.add(r.date);
         const cn = (r.category || "").trim() || "Uncategorized";
         const h = r.hours || 0.5;
         b.cats[cn] = (b.cats[cn] || 0) + h;
@@ -3003,14 +4003,15 @@
       });
       buckets = [...bMap.values()];
     } else if (gran === "weekly") {
-      document.getElementById("tdTrendTitle").textContent = "Weekly Task Hours by Category";
+      document.getElementById("tdTrendTitle").textContent = `Weekly Task Hours (${useAvg ? "Avg/Day" : "Total"})`;
       const bMap = new Map();
       chartRecs.forEach(r => {
         if (tdState.periodMode === "monthly" && !r.date.startsWith(`${tdState.year}-${String(tdState.month).padStart(2, "0")}-`)) return;
         if (tdState.periodMode === "all" && tdState.allYear !== "all" && !r.date.startsWith(tdState.allYear + "-")) return;
         const wk = isoWeekKey(r.date);
-        if (!bMap.has(wk)) bMap.set(wk, { key: wk, monday: mondayOf(r.date), lbl: wk.slice(5) + " '" + wk.slice(2, 4), cats: {}, total: 0, highlight: tdState.periodMode === "weekly" && wk === isoWeekKey(tdState.weekMonday) });
+        if (!bMap.has(wk)) bMap.set(wk, { key: wk, monday: mondayOf(r.date), lbl: wk.slice(5) + " '" + wk.slice(2, 4), days: new Set(), cats: {}, total: 0, highlight: tdState.periodMode === "weekly" && wk === isoWeekKey(tdState.weekMonday) });
         const b = bMap.get(wk);
+        b.days.add(r.date);
         const cn = (r.category || "").trim() || "Uncategorized";
         const h = r.hours || 0.5;
         b.cats[cn] = (b.cats[cn] || 0) + h;
@@ -3018,21 +4019,22 @@
       });
       buckets = [...bMap.values()].sort((a, b) => a.key.localeCompare(b.key));
     } else {
-      document.getElementById("tdTrendTitle").textContent = "Monthly Task Hours by Category";
+      document.getElementById("tdTrendTitle").textContent = `Monthly Task Hours (${useAvg ? "Avg/Day" : "Total"})`;
       const bMap = new Map();
       const targetYear = tdState.periodMode === "monthly" ? tdState.year
         : (tdState.periodMode === "all" && tdState.allYear !== "all" ? Number(tdState.allYear) : null);
       if (targetYear) {
         for (let m = 1; m <= 12; m++) {
           const ym = `${targetYear}-${String(m).padStart(2, "0")}`;
-          bMap.set(ym, { key: ym, lbl: MONTH_NAMES[m - 1], cats: {}, total: 0, highlight: tdState.periodMode === "monthly" && m === tdState.month });
+          bMap.set(ym, { key: ym, lbl: MONTH_NAMES[m - 1], days: new Set(), cats: {}, total: 0, highlight: tdState.periodMode === "monthly" && m === tdState.month });
         }
       }
       chartRecs.forEach(r => {
         if (targetYear && !r.date.startsWith(targetYear + "-")) return;
         const ym = r.date.slice(0, 7);
-        if (!bMap.has(ym)) bMap.set(ym, { key: ym, lbl: `${MONTH_NAMES[Number(ym.slice(5)) - 1]} '${ym.slice(2, 4)}`, cats: {}, total: 0, highlight: false });
+        if (!bMap.has(ym)) bMap.set(ym, { key: ym, lbl: `${MONTH_NAMES[Number(ym.slice(5)) - 1]} '${ym.slice(2, 4)}`, days: new Set(), cats: {}, total: 0, highlight: false });
         const b = bMap.get(ym);
+        b.days.add(r.date);
         const cn = (r.category || "").trim() || "Uncategorized";
         const h = r.hours || 0.5;
         b.cats[cn] = (b.cats[cn] || 0) + h;
@@ -3041,7 +4043,6 @@
       buckets = [...bMap.values()].sort((a, b) => a.key.localeCompare(b.key));
     }
 
-    // Collect active categories in chart for stacked series & legend
     const catSet = new Set();
     buckets.forEach(b => Object.keys(b.cats).forEach(c => catSet.add(c)));
     const orderedCats = getCategoryNames().filter(c => catSet.has(c));
@@ -3057,42 +4058,45 @@
       return;
     }
 
+    const divOf = b => useAvg ? Math.max(1, b.days.size) : 1;
     const W = Math.max(520, buckets.length * 36 + 70);
-    const H = 225, ML = 42, MR = 14, MT = 18, MB = 34;
+    const H = 225, ML = 46, MR = 14, MT = 18, MB = 34;
     const PW = W - ML - MR, PH = H - MT - MB;
-    const maxY = Math.max(1, Math.ceil(Math.max(...buckets.map(b => b.total)) * 1.18));
+    const maxY = Math.max(1, Math.ceil(Math.max(...buckets.map(b => b.total / divOf(b))) * 1.18));
 
     let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">`;
     for (let i = 0; i <= 4; i++) {
       const y = MT + PH - PH * i / 4;
       svg += `<line x1="${ML}" y1="${y}" x2="${W - MR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3,3"/>`;
-      svg += `<text x="${ML - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="var(--muted)">${(maxY * i / 4).toFixed(maxY < 10 ? 1 : 0)}h</text>`;
+      svg += `<text x="${ML - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="var(--muted)">${(maxY * i / 4).toFixed(maxY < 10 ? 1 : 0)}${unit}</text>`;
     }
 
     const step = PW / buckets.length;
     const bw = Math.min(36, Math.max(8, step * 0.64));
     buckets.forEach((b, idx) => {
       const cx = ML + step * idx + step / 2;
+      const d = divOf(b);
+      const dispTot = b.total / d;
       if (b.highlight) {
         svg += `<rect x="${cx - step * 0.45}" y="${MT}" width="${step * 0.9}" height="${PH}" fill="var(--primary-soft)" rx="4"/>`;
       }
       let yTop = MT + PH;
       orderedCats.forEach(cn => {
-        const v = b.cats[cn] || 0;
+        const v = (b.cats[cn] || 0) / d;
         if (v <= 0) return;
         const bh = (v / maxY) * PH;
         yTop -= bh;
         const col = cn === "Uncategorized" ? "#94a3b8" : getCategoryColor(cn);
-        svg += `<rect x="${cx - bw / 2}" y="${yTop}" width="${bw}" height="${Math.max(1, bh)}" fill="${col}" rx="2"><title>${b.lbl} · ${esc(cn)}: ${v.toFixed(1)}h (Total: ${b.total.toFixed(1)}h)</title></rect>`;
+        svg += `<rect x="${cx - bw / 2}" y="${yTop}" width="${bw}" height="${Math.max(1, bh)}" fill="${col}" rx="2"><title>${b.lbl} · ${esc(cn)}: ${v.toFixed(1)}${unit} (Period: ${dispTot.toFixed(1)}${unit})</title></rect>`;
       });
-      if (b.total > 0 && buckets.length <= 16) {
-        svg += `<text x="${cx}" y="${Math.max(12, yTop - 4)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text)">${b.total.toFixed(1)}h</text>`;
+      if (dispTot > 0 && buckets.length <= 16) {
+        svg += `<text x="${cx}" y="${Math.max(12, yTop - 4)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text)">${dispTot.toFixed(1)}${unit}</text>`;
       }
       const skip = buckets.length > 22 ? 2 : 1;
       if (idx % skip === 0) {
         svg += `<text x="${cx}" y="${H - MB + 16}" text-anchor="middle" font-size="10" fill="var(--muted)" font-weight="${b.highlight ? "800" : "600"}">${b.lbl}</text>`;
       }
-      svg += `<rect class="td-bar-hit" data-gran="${gran}" data-key="${b.key}" data-mon="${b.monday || ""}" x="${ML + step * idx}" y="${MT}" width="${step}" height="${PH}" fill="transparent" style="cursor:pointer"><title>${b.lbl}: ${b.total.toFixed(1)}h total (click to inspect)</title></rect>`;
+      svg += `<rect class="td-bar-hit" data-gran="${gran}" data-key="${b.key}" data-mon="${b.monday || ""}" x="${ML + step * idx}" y="${MT}" width="${step}" height="${PH}" fill="transparent" style="cursor:pointer"><title>${b.lbl}: ${dispTot.toFixed(1)}${unit} across ${b.days.size}d (click to inspect)</title></rect>`;
     });
     svg += `</svg>`;
     chartEl.innerHTML = svg;
@@ -3282,6 +4286,10 @@
   bindFilterPills("pProd", "prod");
   bindFilterPills("tGroup", "trendGroup");
   bindFilterPills("tSeries", "trendSeries");
+  bindFilterPills("tUnit", "trendUnit");
+  bindFilterPills("donutMode", "donutMode");
+  bindFilterPills("cmpTab", "cmpTab");
+  document.getElementById("chkDashHideSleep").addEventListener("change", e => { ui.dashHideSleep = e.target.checked; renderDashboard(); });
   bindFilterPills("hmMode", "hmMode");
   bindFilterPills("sideTab", "sideTab");
 
@@ -3301,6 +4309,12 @@
   });
   document.getElementById("tdChartGran").querySelectorAll(".pill").forEach(b => {
     b.addEventListener("click", () => { tdState.chartGran = b.dataset.val; renderTasksView(); });
+  });
+  document.getElementById("tdTrendUnit").querySelectorAll(".pill").forEach(b => {
+    b.addEventListener("click", () => { tdState.trendUnit = b.dataset.val; renderTasksView(); });
+  });
+  document.getElementById("tdCatMetric").querySelectorAll(".pill").forEach(b => {
+    b.addEventListener("click", () => { tdState.catMetric = b.dataset.val; renderTasksView(); });
   });
   document.getElementById("tvMode").querySelectorAll(".pill").forEach(b => {
     b.addEventListener("click", () => { tdState.viewMode = b.dataset.val; renderTasksView(); });
