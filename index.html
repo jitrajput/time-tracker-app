@@ -920,6 +920,22 @@
   .mn-type-btn.active[data-type="income"] { background: var(--prod); color: #fff; border-color: var(--prod); }
   .mn-type-btn.active[data-type="investment"] { background: #2563eb; color: #fff; border-color: #2563eb; }
   .mn-type-btn.active[data-type="lent"] { background: #f59e0b; color: #fff; border-color: #f59e0b; }
+  .mn-type-btn.active[data-type="card_payment"] { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+  .pay-impact-hint {
+    margin-top: 9px;
+    padding: 7px 11px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px dashed var(--border);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
 
   .mn-form-grid {
     display: grid;
@@ -1716,6 +1732,7 @@
       <!-- Entry Type Selector -->
       <div class="mn-type-pills" id="mnTypePills">
         <button type="button" class="mn-type-btn active" data-type="expense">Expense / Spend</button>
+        <button type="button" class="mn-type-btn" data-type="card_payment">Settle Card Bill</button>
         <button type="button" class="mn-type-btn" data-type="income">Salary / Income</button>
         <button type="button" class="mn-type-btn" data-type="investment">Investment</button>
         <button type="button" class="mn-type-btn" data-type="lent">Money Given (Lent)</button>
@@ -1760,6 +1777,8 @@
             </div>
           </div>
         </div>
+
+        <div class="pay-impact-hint" id="mnPayImpactHint" style="display:none"></div>
 
         <!-- Inline Money Lent Details (auto-appears when Category = Money Lent under Expense) -->
         <div class="txn-lent-box" id="mnTxnLentWrap" style="display:none">
@@ -1868,6 +1887,46 @@
             <button type="button" class="btn btn-primary" id="btnMnSaveRec">Save Money Given</button>
           </div>
         </div>
+      </div>
+
+      <!-- Settle Credit Card Bill Form (Deducts from Bank Account & Reduces Card Utilized on Chosen Date) -->
+      <div id="mnBillFormWrap" style="display:none">
+        <input type="hidden" id="mnEditBillId">
+        <div class="mn-form-grid">
+          <div class="field">
+            <label for="mnBillDate">Settlement Date</label>
+            <input type="date" id="mnBillDate">
+          </div>
+          <div class="field">
+            <label for="mnBillCard">Credit Card to Settle</label>
+            <select id="mnBillCard"></select>
+          </div>
+          <div class="field">
+            <label for="mnBillBank">Pay From Bank Account</label>
+            <select id="mnBillBank"></select>
+          </div>
+          <div class="field">
+            <label for="mnBillAmt">Settlement Amount (₹)</label>
+            <div style="display:flex;gap:5px">
+              <input type="text" inputmode="decimal" id="mnBillAmt" placeholder="e.g., 15000" style="flex:1">
+              <button type="button" class="btn" id="btnMnBillFillDue" title="Fill full current utilized amount" style="padding:6px 8px;font-size:0.72rem;white-space:nowrap">Full Due</button>
+            </div>
+          </div>
+          <div class="field" style="grid-column: span 2">
+            <label for="mnBillNotes">Notes (Optional)</label>
+            <input type="text" id="mnBillNotes" placeholder="e.g., December statement full settlement...">
+          </div>
+          <div class="controls" style="grid-column: span 2;justify-content:space-between;align-items:center">
+            <label style="font-size:0.72rem;color:var(--muted);font-weight:600;display:inline-flex;align-items:center;gap:4px;cursor:pointer">
+              <input type="checkbox" id="chkBillAutoBal" checked> Deduct from Bank &amp; reduce Card Utilized
+            </label>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="btn" id="btnMnBillCancelEdit" style="display:none">Cancel</button>
+              <button type="button" class="btn btn-primary" id="btnMnSaveBill">Settle Card Bill</button>
+            </div>
+          </div>
+        </div>
+        <div class="pay-impact-hint" id="mnBillImpactHint" style="display:none"></div>
       </div>
     </div>
 
@@ -2184,24 +2243,38 @@
 <div class="modal-backdrop" id="payCardModal">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-      <h2>Pay Credit Card Bill</h2>
+      <h2>Settle Credit Card Bill</h2>
       <button class="btn" id="btnClosePayCardModal" style="padding:3px 9px">✕</button>
     </div>
-    <p class="sub" id="payCardSub">Reduces the card&rsquo;s utilized limit and deducts from your chosen bank account.</p>
+    <p class="sub" id="payCardSub">Deducts from your chosen bank account and reduces the credit card&rsquo;s utilized amount on the date you select.</p>
     <input type="hidden" id="payCardId">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div class="field">
-        <label for="payCardAmt">Payment Amount (₹)</label>
+        <label for="payCardDate">Settlement Date</label>
+        <input type="date" id="payCardDate">
+      </div>
+      <div class="field">
+        <label for="payCardAmt">Settlement Amount (₹)</label>
         <input type="text" inputmode="decimal" id="payCardAmt">
       </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div class="field">
         <label for="payCardBank">Pay From Bank Account</label>
         <select id="payCardBank" style="width:100%"></select>
       </div>
+      <div class="field">
+        <label for="payCardNote">Notes (Optional)</label>
+        <input type="text" id="payCardNote" placeholder="e.g., Monthly statement paid">
+      </div>
     </div>
-    <div class="controls" style="justify-content:flex-end;margin-top:10px">
+    <label style="font-size:0.75rem;color:var(--text);font-weight:700;display:flex;align-items:center;gap:6px;margin:4px 0 10px;cursor:pointer">
+      <input type="checkbox" id="payCardAutoBal" checked>
+      <span>Deduct from Bank balance &amp; reduce Credit Card utilized amount</span>
+    </label>
+    <div class="controls" style="justify-content:flex-end;margin-top:6px">
       <button class="btn" id="btnCancelPayCard">Cancel</button>
-      <button class="btn btn-primary" id="btnConfirmPayCard">Confirm Payment</button>
+      <button class="btn btn-primary" id="btnConfirmPayCard">Confirm Settlement</button>
     </div>
   </div>
 </div>
@@ -7279,6 +7352,26 @@
       mdModeSel.innerHTML = buildPayMethodOptions(true, false);
       mdModeSel.value = [...mdModeSel.options].some(o => o.value === mdState.payMode) ? mdState.payMode : "all";
     }
+    // 4. Settle Card Bill form dropdowns
+    const billCardSel = document.getElementById("mnBillCard");
+    if (billCardSel) {
+      const prev = billCardSel.value;
+      billCardSel.innerHTML = cards.map(c => {
+        const u = Number(c.utilized) || 0;
+        return `<option value="${esc(c.id)}">💳 ${esc(c.name)} (Utilized: ${fmtMoney(u)})</option>`;
+      }).join("");
+      if (prev && [...billCardSel.options].some(o => o.value === prev)) billCardSel.value = prev;
+    }
+    const billBankSel = document.getElementById("mnBillBank");
+    if (billBankSel) {
+      const prev = billBankSel.value;
+      billBankSel.innerHTML = banks.map(b =>
+        `<option value="${esc(b.id)}">🏦 ${esc(b.name)} (${fmtMoney(b.balance)})</option>`
+      ).join("") + `<option value="">External / Don't deduct from bank</option>`;
+      if (prev && [...billBankSel.options].some(o => o.value === prev)) billBankSel.value = prev;
+    }
+    if (typeof updateTxnImpactHint === "function") updateTxnImpactHint();
+    if (typeof updateBillImpactHint === "function") updateBillImpactHint();
   }
 
   function populateMoneyPeriodSelects() {
@@ -7320,6 +7413,7 @@
 
   // Initialize default dates in Money Tracker forms
   document.getElementById("mnDate").value = todayStr();
+  document.getElementById("mnBillDate").value = todayStr();
   document.getElementById("mnRecDateGiven").value = todayStr();
   document.getElementById("mnRecExpected").value = addDays(todayStr(), 14);
 
@@ -7327,27 +7421,127 @@
     moneyState.entryType = t;
     document.getElementById("mnTypePills").querySelectorAll(".mn-type-btn").forEach(b => b.classList.toggle("active", b.dataset.type === t));
     const isLent = (t === "lent");
-    document.getElementById("mnTxnFormWrap").style.display = isLent ? "none" : "block";
+    const isBill = (t === "card_payment");
+    document.getElementById("mnTxnFormWrap").style.display = (!isLent && !isBill) ? "block" : "none";
     document.getElementById("mnLentFormWrap").style.display = isLent ? "block" : "none";
+    document.getElementById("mnBillFormWrap").style.display = isBill ? "block" : "none";
     const titles = {
       expense: "Add Expense / Spending",
+      card_payment: "Settle Credit Card Bill from Bank Account",
       income: "Add Salary / Money Received",
       investment: "Add Investment",
       lent: "Record Money Given to Someone (Receivable)"
     };
-    const isEditing = Boolean(document.getElementById("mnEditTxnId").value || document.getElementById("mnEditRecId").value);
+    const isEditing = Boolean(document.getElementById("mnEditTxnId").value || document.getElementById("mnEditRecId").value || document.getElementById("mnEditBillId").value);
     if (!isEditing) document.getElementById("mnFormTitle").textContent = titles[t] || "Add Money Entry";
     refreshMoneyCategoryDropdowns();
     syncTxnLentUI();
+    updateTxnImpactHint();
+    updateBillImpactHint();
   }
 
   document.getElementById("mnTypePills").querySelectorAll(".mn-type-btn").forEach(b => {
     b.addEventListener("click", () => {
       clearTxnEdit();
       clearRecEdit();
+      clearBillEdit();
       setMoneyEntryType(b.dataset.type);
     });
   });
+
+  function clearBillEdit() {
+    document.getElementById("mnEditBillId").value = "";
+    document.getElementById("mnBillDate").value = todayStr();
+    document.getElementById("mnBillAmt").value = "";
+    document.getElementById("mnBillNotes").value = "";
+    document.getElementById("chkBillAutoBal").checked = true;
+    document.getElementById("btnMnBillCancelEdit").style.display = "none";
+    document.getElementById("btnMnSaveBill").textContent = "Settle Card Bill";
+    updateBillImpactHint();
+  }
+
+  function updateTxnImpactHint() {
+    const el = document.getElementById("mnPayImpactHint");
+    if (!el) return;
+    if (moneyState.entryType === "lent" || moneyState.entryType === "card_payment") { el.style.display = "none"; return; }
+    const payVal = (document.getElementById("mnPayMethod") && document.getElementById("mnPayMethod").value) || "";
+    const autoBal = document.getElementById("chkMnAutoBal") && document.getElementById("chkMnAutoBal").checked;
+    const rawAmt = parseFloat(String((document.getElementById("mnAmount") && document.getElementById("mnAmount").value) || "").replace(/,/g, ""));
+    const amt = (!isNaN(rawAmt) && rawAmt > 0) ? Math.round(rawAmt * 100) / 100 : 0;
+
+    if (!payVal.startsWith("card:") && !payVal.startsWith("bank:")) { el.style.display = "none"; return; }
+    el.style.display = "flex";
+    if (!autoBal) {
+      el.innerHTML = `<span>Auto-update is unchecked — this entry will be recorded in history without changing your bank or card balance.</span>`;
+      return;
+    }
+    if (payVal.startsWith("card:")) {
+      const c = (store.moneyAccounts.cards || []).find(x => x.id === payVal.slice(5));
+      if (!c) { el.style.display = "none"; return; }
+      const cur = Number(c.utilized) || 0;
+      const isInc = (moneyState.entryType === "income");
+      const next = Math.round((isInc ? (cur - amt) : (cur + amt)) * 100) / 100;
+      const actionTxt = isInc
+        ? `💳 Refund / Credit on <strong>${esc(c.name)}</strong>: Utilized decreases`
+        : `💳 Spend on <strong>${esc(c.name)}</strong>: Utilized increases`;
+      el.innerHTML = `<span>${actionTxt}</span><span style="color:${isInc ? "var(--prod)" : "var(--nprod)"}">${fmtMoney(cur)}${amt > 0 ? " → " + fmtMoney(next) : ""}</span>`;
+    } else {
+      const b = (store.moneyAccounts.banks || []).find(x => x.id === payVal.slice(5));
+      if (!b) { el.style.display = "none"; return; }
+      const cur = Number(b.balance) || 0;
+      const isInc = (moneyState.entryType === "income");
+      const next = Math.round((isInc ? (cur + amt) : (cur - amt)) * 100) / 100;
+      const actionTxt = isInc
+        ? `🏦 Credit to <strong>${esc(b.name)}</strong>`
+        : `🏦 Deduct from <strong>${esc(b.name)}</strong>`;
+      el.innerHTML = `<span>${actionTxt}</span><span style="color:${isInc ? "var(--prod)" : "var(--nprod)"}">${fmtMoney(cur)}${amt > 0 ? " → " + fmtMoney(next) : ""}</span>`;
+    }
+  }
+
+  function updateBillImpactHint() {
+    const el = document.getElementById("mnBillImpactHint");
+    if (!el || moneyState.entryType !== "card_payment") { if (el) el.style.display = "none"; return; }
+    const cid = (document.getElementById("mnBillCard") && document.getElementById("mnBillCard").value) || "";
+    const bid = (document.getElementById("mnBillBank") && document.getElementById("mnBillBank").value) || "";
+    const autoBal = document.getElementById("chkBillAutoBal") && document.getElementById("chkBillAutoBal").checked;
+    const rawAmt = parseFloat(String((document.getElementById("mnBillAmt") && document.getElementById("mnBillAmt").value) || "").replace(/,/g, ""));
+    const amt = (!isNaN(rawAmt) && rawAmt > 0) ? Math.round(rawAmt * 100) / 100 : 0;
+    const c = (store.moneyAccounts.cards || []).find(x => x.id === cid);
+    const b = bid ? (store.moneyAccounts.banks || []).find(x => x.id === bid) : null;
+    if (!c) { el.style.display = "none"; return; }
+    el.style.display = "flex";
+    if (!autoBal) {
+      el.innerHTML = `<span>Record-only mode — bill payment will be saved in history without changing Bank or Card balances.</span>`;
+      return;
+    }
+    const curU = Number(c.utilized) || 0;
+    const nextU = Math.round((curU - amt) * 100) / 100;
+    const cardStr = `💳 <strong>${esc(c.name)}</strong> Utilized: ${fmtMoney(curU)}${amt > 0 ? " → <span style='color:var(--prod)'>" + fmtMoney(nextU) + "</span>" : ""}`;
+    const bankStr = b
+      ? `🏦 <strong>${esc(b.name)}</strong>: ${fmtMoney(b.balance)}${amt > 0 ? " → <span style='color:var(--nprod)'>" + fmtMoney(Math.round(((Number(b.balance)||0) - amt)*100)/100) + "</span>" : ""}`
+      : `🏦 External payment (no bank deduction)`;
+    el.innerHTML = `<span>${cardStr}</span><span>${bankStr}</span>`;
+  }
+
+  document.getElementById("mnPayMethod").addEventListener("change", updateTxnImpactHint);
+  document.getElementById("mnAmount").addEventListener("input", updateTxnImpactHint);
+  document.getElementById("chkMnAutoBal").addEventListener("change", updateTxnImpactHint);
+
+  document.getElementById("mnBillCard").addEventListener("change", updateBillImpactHint);
+  document.getElementById("mnBillBank").addEventListener("change", updateBillImpactHint);
+  document.getElementById("mnBillAmt").addEventListener("input", updateBillImpactHint);
+  document.getElementById("chkBillAutoBal").addEventListener("change", updateBillImpactHint);
+
+  document.getElementById("btnMnBillFillDue").addEventListener("click", () => {
+    const cid = document.getElementById("mnBillCard").value;
+    const c = (store.moneyAccounts.cards || []).find(x => x.id === cid);
+    if (!c) return;
+    const u = Number(c.utilized) || 0;
+    if (u <= 0) { toast(`${c.name} has no pending utilized balance (${fmtMoney(u)}).`); return; }
+    document.getElementById("mnBillAmt").value = String(u);
+    updateBillImpactHint();
+  });
+  document.getElementById("btnMnBillCancelEdit").addEventListener("click", () => { clearBillEdit(); setMoneyEntryType("card_payment"); });
 
   function syncTxnLentUI() {
     const cat = (document.getElementById("mnCat") && document.getElementById("mnCat").value) || "";
@@ -7595,7 +7789,15 @@
     } else if (isLentExp && linkedRec) {
       toast(`Saved ${fmtMoney(roundedAmt)} lent to ${linkedRec.person} in Expenses & Money Lent (Return: ${linkedRec.expectedReturnDate})!`);
     } else {
-      toast(ghCfg && ghConnected ? `Saved ${fmtMoney(roundedAmt)} to GitHub (data/money_${yr}.json)!` : `Saved ${fmtMoney(roundedAmt)} locally!`);
+      let extra = "";
+      if (appliedNow && pm.accountRef.startsWith("card:")) {
+        const cc = (store.moneyAccounts.cards || []).find(x => x.id === pm.accountRef.slice(5));
+        if (cc) extra = ` · ${cc.name} Utilized: ${fmtMoney(cc.utilized)}`;
+      } else if (appliedNow && pm.accountRef.startsWith("bank:")) {
+        const bk = (store.moneyAccounts.banks || []).find(x => x.id === pm.accountRef.slice(5));
+        if (bk) extra = ` · ${bk.name}: ${fmtMoney(bk.balance)}`;
+      }
+      toast(`Saved ${fmtMoney(roundedAmt)}${extra}!`);
     }
   }
   document.getElementById("btnMnSaveTxn").addEventListener("click", () => saveMoneyTransaction(false));
@@ -7872,15 +8074,17 @@
 
   function renderMoneyLedger() {
     const txns = getFilteredMoneyTxns();
-    let sumExp = 0, sumInc = 0, sumInv = 0;
+    let sumExp = 0, sumInc = 0, sumInv = 0, sumBill = 0;
     txns.forEach(t => {
       const a = Number(t.amount) || 0;
       if (t.type === "expense") sumExp += a;
       else if (t.type === "income") sumInc += a;
       else if (t.type === "investment") sumInv += a;
+      else if (t.type === "card_payment") sumBill += a;
     });
     document.getElementById("mnListMeta").textContent =
-      `${txns.length} entry(s) · Income: ${fmtMoney(sumInc)} · Spendings: ${fmtMoney(sumExp)} · Invested: ${fmtMoney(sumInv)}`;
+      `${txns.length} entry(s) · Income: ${fmtMoney(sumInc)} · Spendings: ${fmtMoney(sumExp)} · Invested: ${fmtMoney(sumInv)}`
+      + (sumBill > 0 ? ` · Card Bills Settled: ${fmtMoney(sumBill)}` : "");
 
     const body = document.getElementById("mnListBody");
     if (!txns.length) {
@@ -7914,7 +8118,7 @@
         <div class="tx-amt ${t.type}">${prefix}${fmtMoney(t.amount)}</div>
         <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">
           ${linkedRec && linkedRec.status !== "Returned" ? `<button class="btn-xs primary tx-ret-date" data-rid="${linkedRec.id}" title="Set or update Expected Return Date &amp; Calendar reminder">📅 Return Date</button>` : ""}
-          ${t.type !== "card_payment" ? `<button class="btn-xs tx-edit" data-id="${t.id}">Edit</button>` : ""}
+          <button class="btn-xs tx-edit" data-id="${t.id}">Edit</button>
           <button class="btn-xs danger tx-del" data-id="${t.id}">✕</button>
         </div>
       </div>`;
@@ -7923,8 +8127,29 @@
     body.querySelectorAll(".tx-ret-date").forEach(b => b.addEventListener("click", () => openSetReturnDateModal(b.dataset.rid)));
     body.querySelectorAll(".tx-edit").forEach(b => b.addEventListener("click", () => {
       const t = store.moneyTxns[b.dataset.id];
-      if (!t || t.type === "card_payment") return;
+      if (!t) return;
       clearRecEdit();
+      if (t.type === "card_payment") {
+        clearTxnEdit();
+        setMoneyEntryType("card_payment");
+        document.getElementById("mnEditBillId").value = t.id;
+        document.getElementById("mnFormTitle").textContent = `Edit Card Bill Settlement — ${t.toAccountName || ""}`;
+        document.getElementById("mnBillDate").value = t.date || todayStr();
+        refreshMoneyCategoryDropdowns();
+        if (t.toAccountRef && t.toAccountRef.startsWith("card:")) {
+          document.getElementById("mnBillCard").value = t.toAccountRef.slice(5);
+        }
+        document.getElementById("mnBillBank").value = (t.fromAccountRef && t.fromAccountRef.startsWith("bank:")) ? t.fromAccountRef.slice(5) : "";
+        document.getElementById("mnBillAmt").value = String(t.amount || "");
+        document.getElementById("mnBillNotes").value = t.notes || "";
+        document.getElementById("chkBillAutoBal").checked = t.balanceApplied !== false;
+        document.getElementById("btnMnBillCancelEdit").style.display = "inline-block";
+        document.getElementById("btnMnSaveBill").textContent = "Update Settlement";
+        updateBillImpactHint();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      clearBillEdit();
       setMoneyEntryType(t.type);
       document.getElementById("mnEditTxnId").value = t.id;
       document.getElementById("mnFormTitle").textContent = `Edit ${t.type.charAt(0).toUpperCase() + t.type.slice(1)} Entry`;
@@ -9395,7 +9620,7 @@
               <div style="display:flex;gap:4px;flex-wrap:wrap">
                 <button class="btn-xs primary btn-save-one-cc" data-id="${c.id}">Save</button>
                 <button class="btn-xs acct-hist-btn" data-ref="card:${c.id}">📜 History (${getAccountHistory("card:" + c.id).length})</button>
-                ${util > 0 ? `<button class="btn-xs cc-pay" data-id="${c.id}">✓ Pay Bill</button>` : ""}
+                <button class="btn-xs cc-pay" data-id="${c.id}">✓ Settle Bill</button>
                 ${c.dueDay ? `<button class="btn-xs cc-due-ics" data-id="${c.id}" title="Export monthly due reminder">📅 Due</button>` : ""}
               </div>
               <div style="display:flex;gap:4px">
@@ -9667,7 +9892,7 @@
             <div style="display:flex;gap:4px;flex-wrap:wrap">
               <button class="btn-xs md-hist-btn" data-ref="card:${c.id}">📜 History (${getAccountHistory("card:" + c.id).length})</button>
               <button class="btn-xs primary md-upd-cc" data-id="${c.id}">Update</button>
-              ${util > 0 ? `<button class="btn-xs md-pay-cc" data-id="${c.id}">✓ Pay</button>` : ""}
+              <button class="btn-xs md-pay-cc" data-id="${c.id}">✓ Settle</button>
               ${c.dueDay ? `<button class="btn-xs md-due-cc" data-id="${c.id}" title="Export monthly bill due reminder">📅</button>` : ""}
             </div>
           </div>
@@ -9791,55 +10016,54 @@
     toast(`Saved ${name} (${fmtMoney(payload.utilized)} / ${fmtMoney(payload.limit)}${limitGroup ? " · " + limitGroup : ""})!`);
   });
 
-  function openPayCardModal(cardId) {
-    const c = (store.moneyAccounts.cards || []).find(x => x.id === cardId);
-    if (!c) return;
-    const util = Number(c.utilized) || 0;
-    document.getElementById("payCardId").value = c.id;
-    document.getElementById("payCardSub").textContent = `${c.name} — Current Utilized: ${fmtMoney(util)} (${c.limitGroup ? c.limitGroup + " Limit" : "Limit"}: ${fmtMoney(c.limit || 0)})`;
-    document.getElementById("payCardAmt").value = String(util);
-    const sel = document.getElementById("payCardBank");
-    const banks = store.moneyAccounts.banks || [];
-    sel.innerHTML = banks.map(b => `<option value="${esc(b.id)}">🏦 ${esc(b.name)} (${fmtMoney(b.balance)})</option>`).join("")
-      + `<option value="">Don't deduct from bank</option>`;
-    payCardModal.classList.add("open");
-  }
-  document.getElementById("btnClosePayCardModal").addEventListener("click", () => payCardModal.classList.remove("open"));
-  document.getElementById("btnCancelPayCard").addEventListener("click", () => payCardModal.classList.remove("open"));
-  payCardModal.addEventListener("click", e => { if (e.target === payCardModal) payCardModal.classList.remove("open"); });
+  // Unified Credit Card Bill Settlement Engine (used by both Settle Card Bill tab & Card Modal)
+  async function recordCardBillSettlement(opts) {
+    const editId = opts.editId || "";
+    const settleDate = opts.date || todayStr();
+    const cid = opts.cardId;
+    const bid = opts.bankId || "";
+    const amount = parseFloat(String(opts.amount || "0").replace(/,/g, ""));
+    const applyBalances = opts.applyBalances !== false;
+    const customNotes = String(opts.notes || "").trim();
 
-  document.getElementById("btnConfirmPayCard").addEventListener("click", async () => {
-    const cid = document.getElementById("payCardId").value;
     const c = (store.moneyAccounts.cards || []).find(x => x.id === cid);
-    if (!c) return;
-    const amt = parseFloat(String(document.getElementById("payCardAmt").value || "0").replace(/,/g, ""));
-    if (isNaN(amt) || amt <= 0) { toast("Enter a valid payment amount."); return; }
-    const bid = document.getElementById("payCardBank").value;
-    const td = todayStr();
+    if (!c) { toast("Select a credit card to settle."); return false; }
+    if (isNaN(amount) || amount <= 0) { toast("Enter a valid settlement amount (₹)."); return false; }
 
-    const roundedAmt = Math.round(amt * 100) / 100;
-    // Allow negative utilized if overpaid (credit balance)
-    c.utilized = Math.round(((Number(c.utilized) || 0) - roundedAmt) * 100) / 100;
-    c.updatedAt = td;
-    let fromName = "", fromBankName = "External", fromRef = "";
-    if (bid) {
-      const b = (store.moneyAccounts.banks || []).find(x => x.id === bid);
+    const roundedAmt = Math.round(amount * 100) / 100;
+    const prevTxn = editId ? store.moneyTxns[editId] : null;
+    const prevYr = prevTxn && prevTxn.date ? prevTxn.date.slice(0, 4) : null;
+    const bpId = editId || makeId("tx");
+
+    let acctTouched = false;
+    // Reverse previous settlement impact if editing an existing card_payment entry
+    if (prevTxn && prevTxn.type === "card_payment" && prevTxn.balanceApplied) {
+      if (prevTxn.fromAccountRef && reverseTxnFromAccountBalance(prevTxn.fromAccountRef, "expense", Number(prevTxn.amount) || 0)) acctTouched = true;
+      if (prevTxn.toAccountRef && reverseTxnFromAccountBalance(prevTxn.toAccountRef, "income", Number(prevTxn.amount) || 0)) acctTouched = true;
+    }
+
+    const b = bid ? (store.moneyAccounts.banks || []).find(x => x.id === bid) : null;
+    const fromBankName = b ? b.name : "External";
+    const fromRef = b ? ("bank:" + b.id) : "";
+    const fromName = b ? ` from ${b.name}` : "";
+
+    if (applyBalances) {
+      // Reduce credit card utilized amount (allows negative credit balance if overpaid)
+      c.utilized = Math.round(((Number(c.utilized) || 0) - roundedAmt) * 100) / 100;
+      c.updatedAt = settleDate;
+      acctTouched = true;
       if (b) {
         b.balance = Math.round(((Number(b.balance) || 0) - roundedAmt) * 100) / 100;
-        b.updatedAt = td;
-        fromName = ` from ${b.name}`;
-        fromBankName = b.name;
-        fromRef = "bank:" + b.id;
+        b.updatedAt = settleDate;
       }
     }
-    // Log card bill payment into transaction history so both Bank & Card histories track it!
-    const bpId = makeId("tx");
+
     const bpTxn = {
       id: bpId,
-      date: td,
+      date: settleDate,
       type: "card_payment",
       category: "Credit Card Bill",
-      title: `Card Bill Payment — ${c.name}`,
+      title: `Card Bill Settlement — ${c.name}`,
       amount: roundedAmt,
       paymentMode: fromBankName,
       accountRef: fromRef,
@@ -9848,20 +10072,82 @@
       fromAccountName: fromBankName,
       toAccountRef: "card:" + c.id,
       toAccountName: c.name,
-      balanceApplied: true,
-      notes: `Paid ${c.name} bill${fromName}`,
+      balanceApplied: applyBalances,
+      notes: customNotes || `Settled ${c.name} bill${fromName} on ${settleDate}`,
       updatedAt: new Date().toISOString()
     };
     store.moneyTxns[bpId] = bpTxn;
+    persistLocal();
 
-    payCardModal.classList.remove("open");
-    await saveMoneyAccountsToGitHub(`Paid ${fmtMoney(roundedAmt)} for ${c.name}${fromName}`);
-    if (ghCfg && ghConnected) {
-      try { await commitMoneyYearPatch(td.slice(0, 4), merged => { merged[bpId] = bpTxn; }, `Log card bill payment: ${c.name}`); } catch (e) {}
+    if (acctTouched) {
+      await saveMoneyAccountsToGitHub(`Settled ${fmtMoney(roundedAmt)} for ${c.name}${fromName} (${settleDate})`);
     }
+    const yr = settleDate.slice(0, 4);
+    if (ghCfg && ghConnected) {
+      try {
+        if (prevYr && prevYr !== yr) {
+          await commitMoneyYearPatch(prevYr, merged => { delete merged[bpId]; }, `Move card settlement ${bpId} out of ${prevYr}`);
+        }
+        await commitMoneyYearPatch(yr, merged => { merged[bpId] = bpTxn; }, `${editId ? "Update" : "Log"} card bill settlement: ${c.name} (${settleDate})`);
+        persistLocal();
+      } catch (e) {
+        toast("Saved locally; GitHub sync warning: " + e.message);
+      }
+    }
+
     refreshMoneyCategoryDropdowns();
     renderCurrentView();
-    toast(`Paid ${fmtMoney(roundedAmt)} towards ${c.name}${fromName} & logged in history!`);
+    toast(`Settled ${fmtMoney(roundedAmt)} for ${c.name} on ${settleDate} (Card Utilized: ${fmtMoney(c.utilized)}${b ? " · " + b.name + ": " + fmtMoney(b.balance) : ""})!`);
+    return true;
+  }
+
+  document.getElementById("btnMnSaveBill").addEventListener("click", async () => {
+    const ok = await recordCardBillSettlement({
+      editId: document.getElementById("mnEditBillId").value,
+      date: document.getElementById("mnBillDate").value || todayStr(),
+      cardId: document.getElementById("mnBillCard").value,
+      bankId: document.getElementById("mnBillBank").value,
+      amount: document.getElementById("mnBillAmt").value,
+      notes: document.getElementById("mnBillNotes").value,
+      applyBalances: document.getElementById("chkBillAutoBal").checked
+    });
+    if (ok) {
+      clearBillEdit();
+      setMoneyEntryType("card_payment");
+    }
+  });
+
+  function openPayCardModal(cardId) {
+    const c = (store.moneyAccounts.cards || []).find(x => x.id === cardId);
+    if (!c) return;
+    const util = Number(c.utilized) || 0;
+    document.getElementById("payCardId").value = c.id;
+    document.getElementById("payCardSub").textContent = `${c.name} — Current Utilized: ${fmtMoney(util)} (${c.limitGroup ? c.limitGroup + " Limit" : "Limit"}: ${fmtMoney(c.limit || 0)})`;
+    document.getElementById("payCardDate").value = todayStr();
+    document.getElementById("payCardAmt").value = util > 0 ? String(util) : "";
+    document.getElementById("payCardNote").value = "";
+    document.getElementById("payCardAutoBal").checked = true;
+    const sel = document.getElementById("payCardBank");
+    const banks = store.moneyAccounts.banks || [];
+    sel.innerHTML = banks.map(b => `<option value="${esc(b.id)}">🏦 ${esc(b.name)} (${fmtMoney(b.balance)})</option>`).join("")
+      + `<option value="">External / Don't deduct from bank</option>`;
+    payCardModal.classList.add("open");
+  }
+  document.getElementById("btnClosePayCardModal").addEventListener("click", () => payCardModal.classList.remove("open"));
+  document.getElementById("btnCancelPayCard").addEventListener("click", () => payCardModal.classList.remove("open"));
+  payCardModal.addEventListener("click", e => { if (e.target === payCardModal) payCardModal.classList.remove("open"); });
+
+  document.getElementById("btnConfirmPayCard").addEventListener("click", async () => {
+    const ok = await recordCardBillSettlement({
+      editId: "",
+      date: document.getElementById("payCardDate").value || todayStr(),
+      cardId: document.getElementById("payCardId").value,
+      bankId: document.getElementById("payCardBank").value,
+      amount: document.getElementById("payCardAmt").value,
+      notes: document.getElementById("payCardNote").value,
+      applyBalances: document.getElementById("payCardAutoBal").checked
+    });
+    if (ok) payCardModal.classList.remove("open");
   });
 
   // Dashboard shortcut buttons
