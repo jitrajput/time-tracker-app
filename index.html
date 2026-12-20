@@ -743,6 +743,170 @@
   .td-mtx-pill.q3 { background: var(--q3-bg); border-color: var(--q3-border); }
   .td-mtx-pill.q4 { background: var(--q4-bg); border-color: var(--q4-border); }
 
+
+  /* ==================== GOALS & CHUNKING STYLES ==================== */
+  .goal-kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+  @media (max-width: 1024px) { .goal-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .goal-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .goal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .goal-card-hdr {
+    padding: 14px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .goal-card-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .goal-title-txt { font-size: 1.02rem; font-weight: 800; color: var(--text); }
+  .goal-desc-txt { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+  .goal-meta-row {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    margin-top: 8px; font-size: 0.73rem; color: var(--muted); font-weight: 600;
+  }
+  .goal-prog-wrap {
+    padding: 10px 16px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .goal-prog-bar {
+    flex: 1; min-width: 160px; height: 9px;
+    background: var(--border); border-radius: 99px; overflow: hidden;
+  }
+  .goal-prog-bar > span { display: block; height: 100%; border-radius: 99px; transition: width .25s ease; }
+
+  .goal-weeks-body { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .wk-chunk {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .wk-chunk.done-wk { opacity: 0.78; }
+  .wk-chunk-hdr {
+    padding: 9px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .wk-chunk-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1; min-width: 200px; }
+  .wk-key-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 6px;
+    background: var(--primary-soft); color: var(--primary); white-space: nowrap;
+  }
+  .wk-chunk-title { font-size: 0.86rem; font-weight: 700; color: var(--text); }
+  .wk-chunk-title.struck, .dy-title.struck { text-decoration: line-through; color: var(--muted); }
+  .wk-mini-bar { width: 64px; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; display: inline-block; vertical-align: middle; }
+  .wk-mini-bar > span { display: block; height: 100%; border-radius: 99px; background: var(--prod); }
+
+  .dy-list { padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .dy-row {
+    display: grid;
+    grid-template-columns: 22px 92px 1fr auto auto auto;
+    gap: 8px;
+    align-items: center;
+    padding: 6px 9px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.8rem;
+  }
+  @media (max-width: 760px) {
+    .dy-row { grid-template-columns: 22px 1fr auto; }
+    .dy-date-badge { grid-column: 2 / -1; }
+  }
+  .dy-check { width: 16px; height: 16px; cursor: pointer; accent-color: var(--prod); }
+  .dy-date-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.7rem; font-weight: 700; color: var(--muted); white-space: nowrap;
+  }
+  .dy-date-badge.today { color: var(--primary); font-weight: 800; }
+  .dy-date-badge.overdue { color: var(--q1); font-weight: 800; }
+  .dy-title { font-weight: 600; color: var(--text); }
+  .dy-hrs-pill {
+    font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); white-space: nowrap;
+  }
+  .dy-sched-pill {
+    font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    background: rgba(16,185,129,0.14); color: #059669; white-space: nowrap;
+  }
+  [data-theme="dark"] .dy-sched-pill { color: #34d399; }
+
+  .inline-add-bar {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    padding: 8px 10px; border-top: 1px dashed var(--border); background: var(--surface-2);
+  }
+  .inline-add-bar input, .inline-add-bar select { padding: 5px 8px; font-size: 0.78rem; }
+
+  .btn-xs {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    padding: 3px 8px; border-radius: 6px; font-size: 0.71rem; font-weight: 700; cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-xs:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-xs.primary { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+  .btn-xs.primary:hover { background: var(--primary); color: #fff; }
+  .btn-xs.danger { color: var(--q1); }
+  .btn-xs.danger:hover { background: var(--q1); color: #fff; border-color: var(--q1); }
+
+  .prio-hi { background: var(--q1-bg); color: var(--q1); border: 1px solid var(--q1-border); }
+  .prio-md { background: var(--q3-bg); color: var(--q3); border: 1px solid var(--q3-border); }
+  .prio-lo { background: var(--q4-bg); color: var(--q4); border: 1px solid var(--q4-border); }
+  .hz-badge { background: var(--primary-soft); color: var(--primary); }
+
+  .dow-picker { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+  .dow-btn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+    padding: 5px 9px; border-radius: 7px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+  }
+  .dow-btn.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* Compact Goal Tasks Banner inside Daily Log */
+  .daily-goal-banner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--q2);
+    border-radius: 12px;
+    padding: 11px 14px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .daily-goal-hdr {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .daily-goal-items { display: flex; flex-direction: column; gap: 6px; }
+  .dg-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 6px 9px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border);
+    font-size: 0.8rem;
+  }
+
 </style>
 </head>
 <body>
@@ -767,6 +931,7 @@
       <button class="nav-tab" data-view="weekly">Weekly Planner</button>
       <button class="nav-tab" data-view="dashboard">Dashboard &amp; Matrix</button>
       <button class="nav-tab" data-view="tasks">Task Dashboard</button>
+      <button class="nav-tab" data-view="goals">Goals &amp; Chunking</button>
     </nav>
   </div>
 </header>
@@ -798,6 +963,8 @@
         <button class="btn btn-primary" id="btnSaveDay">Save Day</button>
       </div>
     </div>
+
+    <div class="daily-goal-banner" id="dailyGoalBanner" style="display:none"></div>
 
     <div class="card">
       <div class="card-hdr">
@@ -1221,7 +1388,292 @@
       <div id="taskBody"></div>
     </div>
   </section>
+  <!-- ==================== VIEW 5: GOALS & CHUNKING ==================== -->
+  <section class="view" id="view-goals">
+    <div class="sticky-bar">
+      <div class="controls">
+        <div class="pill-group" id="goalSubView">
+          <button class="pill active" data-val="tree">All Goals (Chunk Tree)</button>
+          <button class="pill" data-val="week">This Week&rsquo;s Chunks</button>
+          <button class="pill" data-val="today">Daily Goal Tasks</button>
+        </div>
+
+        <!-- Week Navigator (for Week sub-view) -->
+        <div class="controls" id="goalNavWeek" style="display:none">
+          <button class="btn" id="gPrevWeek">&lt;</button>
+          <strong id="gWeekLabel" style="font-size:0.84rem;min-width:165px;text-align:center">Week</strong>
+          <button class="btn" id="gThisWeekBtn">This Week</button>
+          <button class="btn" id="gNextWeek">&gt;</button>
+        </div>
+
+        <!-- Day Navigator (for Daily sub-view) -->
+        <div class="controls" id="goalNavDay" style="display:none">
+          <button class="btn" id="gPrevDay">&lt;</button>
+          <input type="date" id="gDayInput">
+          <button class="btn" id="gTodayBtn">Today</button>
+          <button class="btn" id="gNextDay">&gt;</button>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-primary" id="btnNewGoal">+ New Goal</button>
+      </div>
+
+      <!-- Filters Row -->
+      <div class="controls" style="width:100%;padding-top:6px;border-top:1px solid var(--border)">
+        <input type="search" id="gSearch" placeholder="Search goals, weekly or daily chunks..." style="width:220px">
+        <select id="gStatusFilter">
+          <option value="Active">Active Goals</option>
+          <option value="all">All Statuses</option>
+          <option value="Completed">Completed</option>
+          <option value="Paused">Paused</option>
+        </select>
+        <select id="gCatFilter"><option value="all">All Categories</option></select>
+        <select id="gHorizonFilter">
+          <option value="all">All Horizons</option>
+          <option value="Long-Term">Long-Term (1+ Yr)</option>
+          <option value="Yearly">Yearly</option>
+          <option value="Quarterly">Quarterly</option>
+          <option value="Monthly">Monthly</option>
+        </select>
+        <button class="btn" id="gResetFilters" style="margin-left:auto">Reset</button>
+      </div>
+    </div>
+
+    <!-- Goals Overview KPIs -->
+    <div class="goal-kpi-grid" id="goalKpiGrid"></div>
+
+    <!-- Main Goals Content Area -->
+    <div id="goalsMainBody"></div>
+  </section>
 </main>
+
+<!-- ==================== GOAL CREATE / EDIT MODAL ==================== -->
+<div class="modal-backdrop" id="goalModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h2 id="goalModalTitle">Create New Goal</h2>
+      <button class="btn" id="btnCloseGoalModal" style="padding:3px 9px">✕</button>
+    </div>
+    <p class="sub">Define your big goal here, then break it into Weekly Milestones and Daily 30-Min Chunks.</p>
+    <div class="modal-msg" id="goalModalMsg"></div>
+    <input type="hidden" id="inpGoalId">
+
+    <div class="field">
+      <label for="inpGoalTitle">Goal Title</label>
+      <input type="text" id="inpGoalTitle" placeholder="e.g., Master Python &amp; AI Automation, Improve VO2 Max to 42...">
+    </div>
+    <div class="field">
+      <label for="inpGoalDesc">Why / Success Criteria (Optional)</label>
+      <input type="text" id="inpGoalDesc" placeholder="e.g., Build 3 working AI automation scripts &amp; complete certification">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="inpGoalCat">Category</label>
+        <select id="inpGoalCat" style="width:100%"></select>
+      </div>
+      <div class="field">
+        <label for="inpGoalHorizon">Time Horizon</label>
+        <select id="inpGoalHorizon" style="width:100%">
+          <option value="Monthly">Monthly</option>
+          <option value="Quarterly" selected>Quarterly</option>
+          <option value="Yearly">Yearly</option>
+          <option value="Long-Term">Long-Term (1+ Yr)</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="inpGoalPrio">Priority</label>
+        <select id="inpGoalPrio" style="width:100%">
+          <option value="High">High Priority</option>
+          <option value="Medium" selected>Medium Priority</option>
+          <option value="Low">Low Priority</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="inpGoalStatus">Status</label>
+        <select id="inpGoalStatus" style="width:100%">
+          <option value="Active">Active</option>
+          <option value="Paused">Paused</option>
+          <option value="Completed">Completed</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="inpGoalStart">Start Date</label>
+        <input type="date" id="inpGoalStart">
+      </div>
+      <div class="field">
+        <label for="inpGoalTarget">Target Date</label>
+        <input type="date" id="inpGoalTarget">
+      </div>
+      <div class="field">
+        <label for="inpGoalHrs">Target Hrs</label>
+        <input type="text" id="inpGoalHrs" placeholder="e.g., 60">
+      </div>
+    </div>
+    <div class="controls" style="justify-content:flex-end;margin-top:6px">
+      <button class="btn" id="btnCancelGoalModal">Cancel</button>
+      <button class="btn btn-primary" id="btnSaveGoal">Save Goal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== AUTO-SPLIT GOAL INTO WEEKS MODAL ==================== -->
+<div class="modal-backdrop" id="autoWeekModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h2>Auto-Chunk Goal into Weeks</h2>
+      <button class="btn" id="btnCloseAutoWeek" style="padding:3px 9px">✕</button>
+    </div>
+    <p class="sub" id="autoWeekSub">Generate sequential weekly milestones for this goal.</p>
+    <input type="hidden" id="awGoalId">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="awStartDate">Starting Week (Any date in week 1)</label>
+        <input type="date" id="awStartDate">
+      </div>
+      <div class="field">
+        <label for="awNumWeeks">Number of Weeks</label>
+        <select id="awNumWeeks" style="width:100%">
+          <option value="2">2 Weeks</option>
+          <option value="3">3 Weeks</option>
+          <option value="4" selected>4 Weeks</option>
+          <option value="6">6 Weeks</option>
+          <option value="8">8 Weeks</option>
+          <option value="12">12 Weeks (Quarter)</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:10px">
+      <div class="field">
+        <label for="awPrefix">Weekly Milestone Prefix</label>
+        <input type="text" id="awPrefix" placeholder="e.g., Week Milestone">
+      </div>
+      <div class="field">
+        <label for="awTargetHrs">Target Hrs / Week</label>
+        <input type="text" id="awTargetHrs" value="5">
+      </div>
+    </div>
+    <div class="controls" style="justify-content:flex-end">
+      <button class="btn" id="btnCancelAutoWeek">Cancel</button>
+      <button class="btn btn-primary" id="btnRunAutoWeek">Generate Weekly Chunks</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== AUTO-SPLIT WEEKLY TASK INTO DAILY TASKS MODAL ==================== -->
+<div class="modal-backdrop" id="autoDailyModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h2>Chunk Weekly Task into Daily Tasks</h2>
+      <button class="btn" id="btnCloseAutoDaily" style="padding:3px 9px">✕</button>
+    </div>
+    <p class="sub" id="autoDailySub">Split this weekly milestone into bite-sized daily tasks across chosen days.</p>
+    <input type="hidden" id="adGoalId">
+    <input type="hidden" id="adWeekId">
+
+    <div class="field">
+      <label for="adTaskTitle">Daily Task Label</label>
+      <input type="text" id="adTaskTitle" placeholder="e.g., Practice Python Pandas (Day 1, Day 2...)">
+    </div>
+    <div class="field">
+      <label>Select Days of Week</label>
+      <div class="controls" style="margin-bottom:6px">
+        <button type="button" class="btn-xs" id="adPresetWkdays">Mon–Fri</button>
+        <button type="button" class="btn-xs" id="adPresetMonSat">Mon–Sat</button>
+        <button type="button" class="btn-xs" id="adPresetAll7">All 7 Days</button>
+      </div>
+      <div class="dow-picker" id="adDowPicker">
+        <button type="button" class="dow-btn on" data-dow="0">Mon</button>
+        <button type="button" class="dow-btn on" data-dow="1">Tue</button>
+        <button type="button" class="dow-btn on" data-dow="2">Wed</button>
+        <button type="button" class="dow-btn on" data-dow="3">Thu</button>
+        <button type="button" class="dow-btn on" data-dow="4">Fri</button>
+        <button type="button" class="dow-btn" data-dow="5">Sat</button>
+        <button type="button" class="dow-btn" data-dow="6">Sun</button>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="adEstHrs">Duration / Day</label>
+        <select id="adEstHrs" style="width:100%">
+          <option value="0.5">0.5 hr (1 slot)</option>
+          <option value="1" selected>1.0 hr (2 slots)</option>
+          <option value="1.5">1.5 hrs (3 slots)</option>
+          <option value="2">2.0 hrs (4 slots)</option>
+          <option value="3">3.0 hrs (6 slots)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="adPrefSlot">Preferred 30-Min Slot (Optional)</label>
+        <select id="adPrefSlot" style="width:100%"></select>
+      </div>
+    </div>
+    <div class="controls" style="justify-content:flex-end">
+      <button class="btn" id="btnCancelAutoDaily">Cancel</button>
+      <button class="btn btn-primary" id="btnRunAutoDaily">Create Daily Chunks</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCHEDULE DAILY CHUNK TO DAILY LOG MODAL ==================== -->
+<div class="modal-backdrop" id="schedChunkModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h2>Schedule into Daily Log &amp; Planner</h2>
+      <button class="btn" id="btnCloseSchedModal" style="padding:3px 9px">✕</button>
+    </div>
+    <p class="sub" id="schedChunkSub">Drops this daily goal chunk directly into your 30-minute schedule with its Category &amp; Matrix tag.</p>
+    <input type="hidden" id="scGoalId">
+    <input type="hidden" id="scWeekId">
+    <input type="hidden" id="scDailyId">
+
+    <div class="field">
+      <label for="scTaskName">Task Title in Daily Log</label>
+      <input type="text" id="scTaskName">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="scDate">Date</label>
+        <input type="date" id="scDate">
+      </div>
+      <div class="field">
+        <label for="scStartSlot">Start Time Slot</label>
+        <select id="scStartSlot" style="width:100%"></select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="scDurHrs">Duration</label>
+        <select id="scDurHrs" style="width:100%">
+          <option value="0.5">0.5 hr (1 slot)</option>
+          <option value="1">1.0 hr (2 slots)</option>
+          <option value="1.5">1.5 hrs (3 slots)</option>
+          <option value="2">2.0 hrs (4 slots)</option>
+          <option value="2.5">2.5 hrs (5 slots)</option>
+          <option value="3">3.0 hrs (6 slots)</option>
+          <option value="4">4.0 hrs (8 slots)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="scQuad">Eisenhower Priority</label>
+        <select id="scQuad" style="width:100%">
+          <option value="NY" selected>Q2: Schedule (Not Urg &amp; Imp)</option>
+          <option value="YY">Q1: Do First (Urg &amp; Imp)</option>
+          <option value="YN">Q3: Delegate (Urg &amp; Not Imp)</option>
+          <option value="">None / Unclassified</option>
+        </select>
+      </div>
+    </div>
+    <div class="controls" style="justify-content:flex-end;margin-top:6px">
+      <button class="btn" id="btnCancelSchedModal">Cancel</button>
+      <button class="btn btn-primary" id="btnConfirmSched">Schedule &amp; Sync</button>
+    </div>
+  </div>
+</div>
 
 <!-- ==================== CATEGORY MANAGER MODAL ==================== -->
 <div class="modal-backdrop" id="catModal">
@@ -1364,6 +1816,19 @@
     const ys = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
     const wk = Math.ceil((((dt - ys) / 86400000) + 1) / 7);
     return dt.getUTCFullYear() + "-W" + String(wk).padStart(2, "0");
+  }
+  function mondayFromIsoWeek(weekKey) {
+    const m = String(weekKey || "").match(/^(\d{4})-W(\d{2})$/);
+    if (!m) return mondayOf(todayStr());
+    const yr = Number(m[1]), wk = Number(m[2]);
+    const jan4 = new Date(Date.UTC(yr, 0, 4));
+    const dow = (jan4.getUTCDay() + 6) % 7;
+    const wk1Mon = new Date(Date.UTC(yr, 0, 4 - dow));
+    wk1Mon.setUTCDate(wk1Mon.getUTCDate() + (wk - 1) * 7);
+    return wk1Mon.getUTCFullYear() + "-" + String(wk1Mon.getUTCMonth() + 1).padStart(2, "0") + "-" + String(wk1Mon.getUTCDate()).padStart(2, "0");
+  }
+  function makeId(prefix) {
+    return (prefix || "id") + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
   }
   function esc(s) {
     return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -1514,6 +1979,56 @@
     }
   }
 
+  // Fetch & commit Goals & Chunking tree (data/goals.json)
+  async function fetchRemoteGoals() {
+    const r = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/goals.json?ref=${encodeURIComponent(ghCfg.branch)}`);
+    if (r.status === 404) return { exists: false, sha: null, goals: null };
+    if (!r.ok) throw new Error((r.data && r.data.message) || `Goals HTTP ${r.status}`);
+    let raw = "";
+    if (r.data.content) raw = base64ToUtf8(r.data.content);
+    else if (r.data.sha) {
+      const b = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/git/blobs/${r.data.sha}`);
+      if (!b.ok) throw new Error((b.data && b.data.message) || `Goals Blob HTTP ${b.status}`);
+      raw = base64ToUtf8(b.data.content);
+    }
+    const parsed = raw ? JSON.parse(raw) : {};
+    return {
+      exists: true,
+      sha: r.data.sha,
+      goals: Array.isArray(parsed.goals) ? parsed.goals : []
+    };
+  }
+
+  async function saveGoalsToGitHub(commitMsg, retryLeft) {
+    const tries = retryLeft === undefined ? 1 : retryLeft;
+    persistLocal();
+    if (!ghCfg || !ghConnected) return;
+    try {
+      const remote = await fetchRemoteGoals();
+      const outObj = {
+        schemaVersion: 1,
+        updatedAt: new Date().toISOString(),
+        goals: store.goals
+      };
+      const body = {
+        message: commitMsg || "Update goals & chunks",
+        content: utf8ToBase64(JSON.stringify(outObj, null, 2) + "\n"),
+        branch: ghCfg.branch
+      };
+      if (remote.sha) body.sha = remote.sha;
+      const res = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/goals.json`, {
+        method: "PUT",
+        body: JSON.stringify(body)
+      });
+      if (res.status === 409 && tries > 0) {
+        return saveGoalsToGitHub(commitMsg, tries - 1);
+      }
+      if (!res.ok) throw new Error((res.data && res.data.message) || `Goals HTTP ${res.status}`);
+    } catch (err) {
+      toast("Goals sync warning: " + err.message);
+    }
+  }
+
   function getCategoryColor(name) {
     if (!name) return "#94a3b8";
     const found = (store.categories || []).find(c => c.name.toLowerCase() === String(name).toLowerCase());
@@ -1561,6 +2076,19 @@
         + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("")
         + `<option value="__none__">Uncategorized</option>`;
       tdCat.value = (prev === "all" || prev === "__none__" || names.includes(prev)) ? prev : "all";
+    }
+    // Goals page Category filter & Goal modal Category select
+    const gCat = document.getElementById("gCatFilter");
+    if (gCat) {
+      const prev = goalState.category;
+      gCat.innerHTML = `<option value="all">All Categories</option>` + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+      gCat.value = (prev === "all" || names.includes(prev)) ? prev : "all";
+    }
+    const inpGCat = document.getElementById("inpGoalCat");
+    if (inpGCat) {
+      const prev = inpGCat.value;
+      inpGCat.innerHTML = `<option value="">-- Select Category --</option>` + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+      if (names.includes(prev)) inpGCat.value = prev;
     }
   }
 
@@ -1694,6 +2222,14 @@
         }
       } catch (e) {}
 
+      // Load synced goals from data/goals.json if present
+      try {
+        const remoteGoals = await fetchRemoteGoals();
+        if (remoteGoals.exists && Array.isArray(remoteGoals.goals)) {
+          store.goals = remoteGoals.goals;
+        }
+      } catch (e) {}
+
       if (yearFiles.length === 0) {
         // Brand-new empty private repo — keep any local entries ready to save/push
         loadFromLocal();
@@ -1754,6 +2290,7 @@
       }, `${commitLabel || "Sync local data"} (${yr})`);
     }
     await saveCategoriesToGitHub("Sync task categories");
+    if (store.goals && store.goals.length) await saveGoalsToGitHub("Sync goals & chunks");
     persistLocal();
     populateYearFilter();
     refreshCategoryDropdowns();
@@ -1781,7 +2318,8 @@
     logsMap: {},
     reflections: {},
     weeklyGoals: {},
-    categories: DEFAULT_CATEGORIES.map(c => Object.assign({}, c))
+    categories: DEFAULT_CATEGORIES.map(c => Object.assign({}, c)),
+    goals: []
   };
 
   function loadFromLocal() {
@@ -1797,6 +2335,9 @@
       store.weeklyGoals = saved.weeklyGoals || {};
       if (Array.isArray(saved.categories) && saved.categories.length) {
         store.categories = saved.categories;
+      }
+      if (Array.isArray(saved.goals)) {
+        store.goals = saved.goals;
       }
     } else {
       const td = todayStr();
@@ -1819,7 +2360,8 @@
         logs: Object.values(store.logsMap),
         reflections: store.reflections,
         weeklyGoals: store.weeklyGoals,
-        categories: store.categories
+        categories: store.categories,
+        goals: store.goals
       }));
     } catch (e) {}
   }
@@ -1881,6 +2423,18 @@
     catMetric: "avg",           // "avg" | "total" | "prod"
     viewMode: "bycat",          // "bycat" | "grouped" | "timeline"
     mergeSlots: true
+  };
+
+  // Goals & Chunking State
+  const goalState = {
+    subView: "tree",            // "tree" | "week" | "today"
+    weekMonday: mondayOf(todayStr()),
+    dayDate: todayStr(),
+    search: "",
+    status: "Active",
+    category: "all",
+    horizon: "all",
+    collapsedGoals: {}          // goalId -> true if collapsed
   };
 
   // Modal Events
@@ -2014,6 +2568,7 @@
       : Array.from({ length: 48 }, (_, i) => i);
 
     refreshCategoryDropdowns();
+    renderDailyGoalBanner();
     const catNames = getCategoryNames();
 
     let loggedCount = 0;
@@ -4373,6 +4928,7 @@
     const data = {
       exportedAt: new Date().toISOString(),
       categories: store.categories,
+      goals: store.goals,
       logs: Object.values(store.logsMap),
       reflections: store.reflections,
       weeklyGoals: store.weeklyGoals
@@ -4396,6 +4952,9 @@
 
       if (Array.isArray(parsed.categories) && parsed.categories.length) {
         store.categories = parsed.categories;
+      }
+      if (Array.isArray(parsed.goals)) {
+        store.goals = parsed.goals;
       }
       if (Array.isArray(parsed.logs)) {
         parsed.logs.forEach(item => {
@@ -4444,7 +5003,897 @@
     else if (ui.view === "weekly") renderWeekly();
     else if (ui.view === "dashboard") renderDashboard();
     else if (ui.view === "tasks") renderTasksView();
+    else if (ui.view === "goals") renderGoalsView();
   }
+
+  // ==================== GOALS & CHUNKING ENGINE ====================
+  // Populate slot selects in Auto-Daily and Schedule modals
+  const adPrefSlot = document.getElementById("adPrefSlot");
+  const scStartSlot = document.getElementById("scStartSlot");
+  if (adPrefSlot && scStartSlot) {
+    adPrefSlot.innerHTML = `<option value="">No fixed slot</option>` + SLOTS.map((sl, i) => `<option value="${i}">${sl}</option>`).join("");
+    scStartSlot.innerHTML = SLOTS.map((sl, i) => `<option value="${i}">${sl}</option>`).join("");
+    scStartSlot.value = "10"; // 09:00 AM default
+  }
+
+  function findGoal(gid) { return (store.goals || []).find(g => g.id === gid) || null; }
+  function findWeekChunk(g, wid) { return g && g.weeklyChunks ? g.weeklyChunks.find(w => w.id === wid) || null : null; }
+  function findDailyChunk(w, did) { return w && w.dailyChunks ? w.dailyChunks.find(d => d.id === did) || null : null; }
+
+  // Progress & logged hours calculator for a Goal (Goal -> Weekly Chunks -> Daily Tasks)
+  function computeGoalStats(g) {
+    const weeks = g.weeklyChunks || [];
+    let totalWeeks = weeks.length, doneWeeks = 0;
+    let totalDaily = 0, doneDaily = 0, plannedHrs = 0;
+    const chunkTitles = new Set();
+
+    let weekProgressSum = 0;
+    weeks.forEach(w => {
+      const dList = w.dailyChunks || [];
+      totalDaily += dList.length;
+      let wDoneD = 0;
+      dList.forEach(d => {
+        if (d.done) { doneDaily++; wDoneD++; }
+        plannedHrs += Number(d.estHours) || 0.5;
+        if (d.title) chunkTitles.add(d.title.trim().toLowerCase());
+      });
+      if (w.title) chunkTitles.add(w.title.trim().toLowerCase());
+
+      let wFrac = 0;
+      if (dList.length > 0) wFrac = wDoneD / dList.length;
+      else wFrac = w.done ? 1 : 0;
+      if (wFrac >= 1) doneWeeks++;
+      weekProgressSum += wFrac;
+    });
+
+    const pct = totalWeeks > 0 ? Math.round((weekProgressSum / totalWeeks) * 100) : (g.status === "Completed" ? 100 : 0);
+
+    // Auto-calculate actual hours logged in Daily Log linked to this goal (via goalId or matching task name)
+    let loggedHrs = 0;
+    Object.values(store.logsMap).forEach(r => {
+      if (!r) return;
+      if (r.goalId && r.goalId === g.id) {
+        loggedHrs += (r.hours || 0.5);
+        return;
+      }
+      const tn = (r.actual || r.planned || "").trim().toLowerCase();
+      if (tn && chunkTitles.has(tn)) {
+        loggedHrs += (r.hours || 0.5);
+      }
+    });
+
+    return { totalWeeks, doneWeeks, totalDaily, doneDaily, plannedHrs, loggedHrs, pct };
+  }
+
+  function daysLeftLabel(targetDate) {
+    if (!targetDate) return "";
+    const td = todayStr();
+    const t1 = Date.parse(td + "T00:00:00Z");
+    const t2 = Date.parse(targetDate + "T00:00:00Z");
+    if (isNaN(t1) || isNaN(t2)) return "";
+    const diff = Math.round((t2 - t1) / 86400000);
+    if (diff === 0) return `<span style="color:var(--q3);font-weight:800">Due Today</span>`;
+    if (diff > 0) return `<span>${diff}d left (${targetDate})</span>`;
+    return `<span style="color:var(--q1);font-weight:800">${Math.abs(diff)}d overdue (${targetDate})</span>`;
+  }
+
+  // Toggle Daily Chunk Done & auto-update parent Weekly Chunk done flag
+  async function toggleDailyChunkDone(gid, wid, did, checked) {
+    const g = findGoal(gid), w = findWeekChunk(g, wid), d = findDailyChunk(w, did);
+    if (!d) return;
+    d.done = Boolean(checked);
+    if (w.dailyChunks && w.dailyChunks.length > 0) {
+      w.done = w.dailyChunks.every(x => x.done);
+    }
+    await saveGoalsToGitHub(`${d.done ? "Complete" : "Reopen"} daily chunk: ${d.title}`);
+    renderCurrentView();
+  }
+
+  async function toggleWeekChunkDone(gid, wid, checked) {
+    const g = findGoal(gid), w = findWeekChunk(g, wid);
+    if (!w) return;
+    w.done = Boolean(checked);
+    if (w.dailyChunks && w.dailyChunks.length > 0) {
+      w.dailyChunks.forEach(d => { d.done = w.done; });
+    }
+    await saveGoalsToGitHub(`${w.done ? "Complete" : "Reopen"} weekly chunk: ${w.title}`);
+    renderGoalsView();
+  }
+
+  // ==================== DAILY LOG GOAL BANNER ====================
+  function renderDailyGoalBanner() {
+    const banner = document.getElementById("dailyGoalBanner");
+    if (!banner) return;
+    const dt = ui.dailyDate;
+    const dueItems = [];
+    (store.goals || []).forEach(g => {
+      if (g.status === "Paused") return;
+      (g.weeklyChunks || []).forEach(w => {
+        (w.dailyChunks || []).forEach(d => {
+          if (d.date === dt) dueItems.push({ g, w, d });
+        });
+      });
+    });
+
+    if (!dueItems.length) {
+      banner.style.display = "none";
+      banner.innerHTML = "";
+      return;
+    }
+
+    const doneCnt = dueItems.filter(x => x.d.done).length;
+    banner.style.display = "block";
+    banner.innerHTML = `
+      <div class="daily-goal-hdr">
+        <span style="font-weight:800;font-size:0.86rem">Goal Tasks Due on ${dt} <span style="color:var(--muted);font-weight:700">(${doneCnt}/${dueItems.length} done)</span></span>
+        <button class="btn-xs primary" id="btnJumpGoals">Open Goals &amp; Chunking →</button>
+      </div>
+      <div class="daily-goal-items">
+        ${dueItems.map(({ g, w, d }) => {
+          const col = getCategoryColor(g.category);
+          return `<div class="dg-item">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <input type="checkbox" class="dy-check dg-chk" data-g="${g.id}" data-w="${w.id}" data-d="${d.id}" ${d.done ? "checked" : ""}>
+              <span class="cat-dot" style="background:${col}"></span>
+              <strong class="dy-title ${d.done ? "struck" : ""}">${esc(d.title)}</strong>
+              <span style="font-size:0.72rem;color:var(--muted)">(${esc(g.title)} · ${Number(d.estHours || 0.5).toFixed(1)}h)</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px">
+              ${d.scheduledSlot ? `<span class="dy-sched-pill">✓ ${esc(d.scheduledSlot)}</span>` : ""}
+              <button class="btn-xs primary dg-sched" data-g="${g.id}" data-w="${w.id}" data-d="${d.id}">${d.scheduledSlot ? "Reschedule" : "→ Schedule Slot"}</button>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>`;
+
+    document.getElementById("btnJumpGoals").addEventListener("click", () => {
+      ui.view = "goals";
+      goalState.subView = "today";
+      goalState.dayDate = ui.dailyDate;
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.view === "goals"));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-goals"));
+      renderGoalsView();
+    });
+    banner.querySelectorAll(".dg-chk").forEach(chk => {
+      chk.addEventListener("change", () => toggleDailyChunkDone(chk.dataset.g, chk.dataset.w, chk.dataset.d, chk.checked));
+    });
+    banner.querySelectorAll(".dg-sched").forEach(btn => {
+      btn.addEventListener("click", () => openSchedChunkModal(btn.dataset.g, btn.dataset.w, btn.dataset.d));
+    });
+  }
+
+  // ==================== GOALS VIEW RENDERER ====================
+  function syncGoalControls() {
+    refreshCategoryDropdowns();
+    document.getElementById("goalSubView").querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === goalState.subView));
+    document.getElementById("goalNavWeek").style.display = goalState.subView === "week" ? "flex" : "none";
+    document.getElementById("goalNavDay").style.display = goalState.subView === "today" ? "flex" : "none";
+
+    const sun = addDays(goalState.weekMonday, 6);
+    document.getElementById("gWeekLabel").textContent = `${isoWeekKey(goalState.weekMonday)} · ${goalState.weekMonday.slice(5)} to ${sun.slice(5)}`;
+    document.getElementById("gDayInput").value = goalState.dayDate;
+    if (document.activeElement !== document.getElementById("gSearch")) {
+      document.getElementById("gSearch").value = goalState.search;
+    }
+    document.getElementById("gStatusFilter").value = goalState.status;
+    document.getElementById("gCatFilter").value = goalState.category;
+    document.getElementById("gHorizonFilter").value = goalState.horizon;
+  }
+
+  function getFilteredGoals() {
+    const q = goalState.search.toLowerCase();
+    return (store.goals || []).filter(g => {
+      if (goalState.status !== "all" && g.status !== goalState.status) return false;
+      if (goalState.category !== "all" && (g.category || "").toLowerCase() !== goalState.category.toLowerCase()) return false;
+      if (goalState.horizon !== "all" && g.horizon !== goalState.horizon) return false;
+      if (q) {
+        const hitGoal = (g.title || "").toLowerCase().includes(q) || (g.description || "").toLowerCase().includes(q) || (g.category || "").toLowerCase().includes(q);
+        const hitChild = (g.weeklyChunks || []).some(w =>
+          (w.title || "").toLowerCase().includes(q) ||
+          (w.dailyChunks || []).some(d => (d.title || "").toLowerCase().includes(q))
+        );
+        if (!hitGoal && !hitChild) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderGoalsView() {
+    syncGoalControls();
+    const allGoals = store.goals || [];
+    const activeGoals = allGoals.filter(g => g.status === "Active");
+    const completedGoals = allGoals.filter(g => g.status === "Completed");
+
+    // Global Goal KPIs
+    const thisWkKey = isoWeekKey(todayStr());
+    const td = todayStr();
+    let avgProgSum = 0, totalGoalLoggedHrs = 0;
+    let wkDailyTot = 0, wkDailyDone = 0, wkChunkTot = 0, wkChunkDone = 0;
+    let tdDailyTot = 0, tdDailyDone = 0, tdPlannedHrs = 0;
+
+    allGoals.forEach(g => {
+      const st = computeGoalStats(g);
+      if (g.status === "Active") avgProgSum += st.pct;
+      totalGoalLoggedHrs += st.loggedHrs;
+      if (g.status !== "Active") return;
+      (g.weeklyChunks || []).forEach(w => {
+        if (w.weekKey === thisWkKey) {
+          wkChunkTot++;
+          if (w.done) wkChunkDone++;
+          (w.dailyChunks || []).forEach(d => {
+            wkDailyTot++;
+            if (d.done) wkDailyDone++;
+          });
+        }
+        (w.dailyChunks || []).forEach(d => {
+          if (d.date === td) {
+            tdDailyTot++;
+            if (d.done) tdDailyDone++;
+            tdPlannedHrs += Number(d.estHours) || 0.5;
+          }
+        });
+      });
+    });
+
+    const avgPct = activeGoals.length ? Math.round(avgProgSum / activeGoals.length) : 0;
+    const wkPct = wkDailyTot ? Math.round(wkDailyDone / wkDailyTot * 100) : (wkChunkTot ? Math.round(wkChunkDone / wkChunkTot * 100) : 0);
+    const tdPct = tdDailyTot ? Math.round(tdDailyDone / tdDailyTot * 100) : 0;
+
+    const kpis = [
+      { lbl: "Active Goals", val: String(activeGoals.length), sub: `${completedGoals.length} completed · ${allGoals.length} total`, acc: "var(--primary)" },
+      { lbl: "Avg Goal Progress", val: `${avgPct}%`, sub: activeGoals.length ? `Across ${activeGoals.length} active goal(s)` : "Create your first goal", acc: "var(--q2)", bar: avgPct },
+      { lbl: `This Week (${thisWkKey.slice(5)})`, val: wkDailyTot ? `${wkDailyDone}/${wkDailyTot}` : `${wkChunkDone}/${wkChunkTot}`, sub: wkDailyTot ? `Daily chunks done (${wkPct}%)` : `${wkChunkTot} weekly milestone(s)`, acc: "var(--ehigh)", bar: wkPct },
+      { lbl: "Today's Goal Tasks", val: `${tdDailyDone}/${tdDailyTot}`, sub: tdDailyTot ? `${tdPlannedHrs.toFixed(1)}h planned today (${tdPct}%)` : "No chunks due today", acc: "var(--q3)", bar: tdPct },
+      { lbl: "Goal Hours Logged", val: `${totalGoalLoggedHrs.toFixed(1)} hrs`, sub: "Auto-synced from Daily Log", acc: "var(--emed)" }
+    ];
+    document.getElementById("goalKpiGrid").innerHTML = kpis.map(k => `
+      <div class="kpi" style="--kpi-accent:${k.acc}">
+        <div class="kpi-lbl">${k.lbl}</div>
+        <div class="kpi-val">${k.val}</div>
+        <div class="kpi-sub">${k.sub}</div>
+        ${k.bar !== undefined ? `<div class="kpi-bar"><span style="width:${Math.min(100, k.bar)}%;background:${k.acc}"></span></div>` : ""}
+      </div>`).join("");
+
+    if (goalState.subView === "tree") renderGoalsTreeView();
+    else if (goalState.subView === "week") renderGoalsWeekBoard();
+    else renderGoalsDailyChecklist();
+  }
+
+  function renderGoalsTreeView() {
+    const body = document.getElementById("goalsMainBody");
+    const goals = getFilteredGoals();
+
+    if (!goals.length) {
+      body.innerHTML = `<div class="card"><div class="empty-state">
+        <p style="font-size:0.95rem;font-weight:700;color:var(--text);margin-bottom:6px">No goals yet for these filters</p>
+        <p style="margin-bottom:14px">Click <strong>+ New Goal</strong> to add a big goal, split it into <strong>Weekly Milestones</strong>, and chunk each week into <strong>Daily 30-Min Tasks</strong>.</p>
+        <button class="btn btn-primary" id="btnEmptyNewGoal">+ Create Your First Goal</button>
+      </div></div>`;
+      const b = document.getElementById("btnEmptyNewGoal");
+      if (b) b.addEventListener("click", () => openGoalModal(null));
+      return;
+    }
+
+    const prioCls = p => p === "High" ? "prio-hi" : (p === "Low" ? "prio-lo" : "prio-md");
+    const td = todayStr();
+
+    body.innerHTML = goals.map(g => {
+      const st = computeGoalStats(g);
+      const col = getCategoryColor(g.category);
+      const isCollapsed = Boolean(goalState.collapsedGoals[g.id]);
+      const sortedWeeks = [...(g.weeklyChunks || [])].sort((a, b) => (a.weekKey || "").localeCompare(b.weekKey || ""));
+      const targetHrsTxt = Number(g.targetHours) > 0
+        ? `Logged: <strong>${st.loggedHrs.toFixed(1)}h</strong> / ${Number(g.targetHours).toFixed(0)}h target`
+        : `Logged: <strong>${st.loggedHrs.toFixed(1)}h</strong> · Planned: ${st.plannedHrs.toFixed(1)}h`;
+
+      return `<div class="goal-card" data-gid="${g.id}" style="border-left:5px solid ${col}">
+        <div class="goal-card-hdr">
+          <div style="flex:1;min-width:240px">
+            <div class="goal-card-title-row">
+              <button class="btn-xs g-toggle" data-gid="${g.id}" title="Expand / Collapse">${isCollapsed ? "▸" : "▾"}</button>
+              <span class="goal-title-txt">${esc(g.title)}</span>
+              ${g.category ? renderCatBadge(g.category) : ""}
+              <span class="badge hz-badge">${esc(g.horizon || "Quarterly")}</span>
+              <span class="badge ${prioCls(g.priority)}">${esc(g.priority || "Medium")}</span>
+              ${g.status !== "Active" ? `<span class="badge b-q0">${esc(g.status)}</span>` : ""}
+            </div>
+            ${g.description ? `<div class="goal-desc-txt">${esc(g.description)}</div>` : ""}
+            <div class="goal-meta-row">
+              <span>${st.doneWeeks}/${st.totalWeeks} weekly chunks</span>
+              <span>·</span>
+              <span>${st.doneDaily}/${st.totalDaily} daily tasks</span>
+              <span>·</span>
+              <span>${targetHrsTxt}</span>
+              ${g.targetDate ? `<span>·</span>${daysLeftLabel(g.targetDate)}` : ""}
+            </div>
+          </div>
+          <div class="controls">
+            <button class="btn-xs primary g-autowk" data-gid="${g.id}" title="Auto-generate multiple weekly milestones">⚡ Auto-Split Weeks</button>
+            <button class="btn-xs g-edit" data-gid="${g.id}">Edit</button>
+            <button class="btn-xs danger g-del" data-gid="${g.id}">Delete</button>
+          </div>
+        </div>
+
+        <div class="goal-prog-wrap">
+          <span style="font-size:0.78rem;font-weight:800;min-width:44px;color:${col}">${st.pct}%</span>
+          <div class="goal-prog-bar"><span style="width:${st.pct}%;background:${col}"></span></div>
+          <span style="font-size:0.72rem;color:var(--muted);font-weight:600">${st.totalWeeks ? `${st.doneWeeks}/${st.totalWeeks} wks complete` : "Add weekly chunks below"}</span>
+        </div>
+
+        ${isCollapsed ? "" : `<div class="goal-weeks-body">
+          ${sortedWeeks.length ? sortedWeeks.map(w => {
+            const wMon = mondayFromIsoWeek(w.weekKey);
+            const wSun = addDays(wMon, 6);
+            const dList = [...(w.dailyChunks || [])].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+            const dDone = dList.filter(x => x.done).length;
+            const wPct = dList.length ? Math.round(dDone / dList.length * 100) : (w.done ? 100 : 0);
+            const wEst = dList.reduce((s, x) => s + (Number(x.estHours) || 0.5), 0);
+
+            return `<div class="wk-chunk ${w.done ? "done-wk" : ""}">
+              <div class="wk-chunk-hdr">
+                <div class="wk-chunk-left">
+                  <input type="checkbox" class="dy-check wk-chk" data-g="${g.id}" data-w="${w.id}" ${w.done ? "checked" : ""}>
+                  <span class="wk-key-pill" title="${wMon} to ${wSun}">${esc(w.weekKey)} (${wMon.slice(5)}–${wSun.slice(5)})</span>
+                  <span class="wk-chunk-title ${w.done ? "struck" : ""}">${esc(w.title)}</span>
+                  <span style="font-size:0.71rem;color:var(--muted);font-weight:600">${dList.length ? `${dDone}/${dList.length} tasks · ${wEst.toFixed(1)}h` : (w.targetHours ? `Target ${w.targetHours}h` : "")}</span>
+                  <span class="wk-mini-bar"><span style="width:${wPct}%"></span></span>
+                </div>
+                <div class="controls" style="gap:5px">
+                  <button class="btn-xs primary wk-autody" data-g="${g.id}" data-w="${w.id}" title="Break this weekly task into daily chunks">⚡ Split → Daily</button>
+                  <button class="btn-xs danger wk-del" data-g="${g.id}" data-w="${w.id}">✕</button>
+                </div>
+              </div>
+
+              <div class="dy-list">
+                ${dList.map(d => {
+                  const dtCls = d.date === td ? "today" : (!d.done && d.date < td ? "overdue" : "");
+                  const di = d.date ? parseDateInfo(d.date) : null;
+                  const dtLbl = d.date ? `${DOW_NAMES[di.dow]} ${d.date.slice(5)}` : "No date";
+                  return `<div class="dy-row">
+                    <input type="checkbox" class="dy-check dy-chk" data-g="${g.id}" data-w="${w.id}" data-d="${d.id}" ${d.done ? "checked" : ""}>
+                    <span class="dy-date-badge ${dtCls}">${dtLbl}</span>
+                    <span class="dy-title ${d.done ? "struck" : ""}">${esc(d.title)}</span>
+                    <span class="dy-hrs-pill">${Number(d.estHours || 0.5).toFixed(1)}h</span>
+                    ${d.scheduledSlot ? `<span class="dy-sched-pill" title="Scheduled in Daily Log">✓ ${esc(d.scheduledSlot)}</span>` : `<span></span>`}
+                    <div style="display:flex;gap:4px">
+                      <button class="btn-xs primary dy-sched" data-g="${g.id}" data-w="${w.id}" data-d="${d.id}" title="Push into Daily Log &amp; Weekly Planner">→ Log</button>
+                      <button class="btn-xs danger dy-del" data-g="${g.id}" data-w="${w.id}" data-d="${d.id}">✕</button>
+                    </div>
+                  </div>`;
+                }).join("")}
+              </div>
+
+              <!-- Quick Inline Add Daily Chunk -->
+              <div class="inline-add-bar">
+                <input type="date" class="add-dy-date" value="${wMon <= td && td <= wSun ? td : wMon}" style="width:132px">
+                <input type="text" class="add-dy-title" placeholder="+ Add daily task chunk for ${esc(w.weekKey)}..." style="flex:1;min-width:170px">
+                <select class="add-dy-hrs" style="width:82px">
+                  <option value="0.5">0.5h</option>
+                  <option value="1" selected>1.0h</option>
+                  <option value="1.5">1.5h</option>
+                  <option value="2">2.0h</option>
+                  <option value="3">3.0h</option>
+                </select>
+                <button class="btn-xs primary btn-add-dy" data-g="${g.id}" data-w="${w.id}">+ Daily Task</button>
+              </div>
+            </div>`;
+          }).join("") : `<div style="font-size:0.78rem;color:var(--muted);padding:4px 2px">No weekly chunks yet. Add one below or click <strong>⚡ Auto-Split Weeks</strong>.</div>`}
+
+          <!-- Quick Inline Add Weekly Chunk -->
+          <div class="inline-add-bar" style="border-radius:9px;border:1px dashed var(--border)">
+            <input type="date" class="add-wk-date" value="${td}" title="Pick any date inside the target week" style="width:132px">
+            <input type="text" class="add-wk-title" placeholder="+ Add weekly milestone / task chunk..." style="flex:1;min-width:180px">
+            <input type="text" class="add-wk-hrs" placeholder="Hrs" value="5" style="width:62px" title="Target weekly hours">
+            <button class="btn-xs primary btn-add-wk" data-g="${g.id}">+ Weekly Chunk</button>
+          </div>
+        </div>`}
+      </div>`;
+    }).join("");
+
+    // Bind Tree Events
+    body.querySelectorAll(".g-toggle").forEach(b => b.addEventListener("click", () => {
+      goalState.collapsedGoals[b.dataset.gid] = !goalState.collapsedGoals[b.dataset.gid];
+      renderGoalsTreeView();
+    }));
+    body.querySelectorAll(".g-edit").forEach(b => b.addEventListener("click", () => openGoalModal(b.dataset.gid)));
+    body.querySelectorAll(".g-del").forEach(b => b.addEventListener("click", async () => {
+      const g = findGoal(b.dataset.gid);
+      if (!g || !confirm(`Delete goal "${g.title}" and all its weekly/daily chunks?`)) return;
+      store.goals = store.goals.filter(x => x.id !== g.id);
+      await saveGoalsToGitHub(`Delete goal: ${g.title}`);
+      renderGoalsView();
+      toast("Goal deleted.");
+    }));
+    body.querySelectorAll(".g-autowk").forEach(b => b.addEventListener("click", () => openAutoWeekModal(b.dataset.gid)));
+    body.querySelectorAll(".wk-autody").forEach(b => b.addEventListener("click", () => openAutoDailyModal(b.dataset.g, b.dataset.w)));
+
+    body.querySelectorAll(".wk-chk").forEach(c => c.addEventListener("change", () => toggleWeekChunkDone(c.dataset.g, c.dataset.w, c.checked)));
+    body.querySelectorAll(".dy-chk").forEach(c => c.addEventListener("change", () => toggleDailyChunkDone(c.dataset.g, c.dataset.w, c.dataset.d, c.checked)));
+    body.querySelectorAll(".dy-sched").forEach(b => b.addEventListener("click", () => openSchedChunkModal(b.dataset.g, b.dataset.w, b.dataset.d)));
+
+    body.querySelectorAll(".wk-del").forEach(b => b.addEventListener("click", async () => {
+      const g = findGoal(b.dataset.g);
+      if (!g) return;
+      g.weeklyChunks = (g.weeklyChunks || []).filter(w => w.id !== b.dataset.w);
+      await saveGoalsToGitHub(`Remove weekly chunk from ${g.title}`);
+      renderGoalsView();
+    }));
+    body.querySelectorAll(".dy-del").forEach(b => b.addEventListener("click", async () => {
+      const g = findGoal(b.dataset.g), w = findWeekChunk(g, b.dataset.w);
+      if (!w) return;
+      w.dailyChunks = (w.dailyChunks || []).filter(d => d.id !== b.dataset.d);
+      if (w.dailyChunks.length > 0) w.done = w.dailyChunks.every(x => x.done);
+      await saveGoalsToGitHub(`Remove daily chunk from ${g.title}`);
+      renderGoalsView();
+    }));
+
+    body.querySelectorAll(".btn-add-wk").forEach(b => {
+      const bar = b.closest(".inline-add-bar");
+      const addWk = async () => {
+        const g = findGoal(b.dataset.g);
+        if (!g) return;
+        const title = bar.querySelector(".add-wk-title").value.trim();
+        const dtVal = bar.querySelector(".add-wk-date").value || todayStr();
+        const hrs = parseFloat(bar.querySelector(".add-wk-hrs").value) || 0;
+        if (!title) { toast("Enter a weekly milestone title first."); return; }
+        if (!g.weeklyChunks) g.weeklyChunks = [];
+        g.weeklyChunks.push({ id: makeId("w"), weekKey: isoWeekKey(dtVal), title, targetHours: hrs, done: false, dailyChunks: [] });
+        await saveGoalsToGitHub(`Add weekly chunk to ${g.title}`);
+        renderGoalsView();
+        toast("Weekly chunk added!");
+      };
+      b.addEventListener("click", addWk);
+      bar.querySelector(".add-wk-title").addEventListener("keydown", e => { if (e.key === "Enter") addWk(); });
+    });
+
+    body.querySelectorAll(".btn-add-dy").forEach(b => {
+      const bar = b.closest(".inline-add-bar");
+      const addDy = async () => {
+        const g = findGoal(b.dataset.g), w = findWeekChunk(g, b.dataset.w);
+        if (!w) return;
+        const title = bar.querySelector(".add-dy-title").value.trim();
+        const dtVal = bar.querySelector(".add-dy-date").value || mondayFromIsoWeek(w.weekKey);
+        const estHours = parseFloat(bar.querySelector(".add-dy-hrs").value) || 1;
+        if (!title) { toast("Enter a daily task title first."); return; }
+        if (!w.dailyChunks) w.dailyChunks = [];
+        w.dailyChunks.push({ id: makeId("d"), date: dtVal, title, estHours, startSlotIdx: "", done: false, scheduledSlot: "" });
+        w.done = false;
+        await saveGoalsToGitHub(`Add daily chunk to ${g.title}`);
+        renderGoalsView();
+        toast("Daily task chunk added!");
+      };
+      b.addEventListener("click", addDy);
+      bar.querySelector(".add-dy-title").addEventListener("keydown", e => { if (e.key === "Enter") addDy(); });
+    });
+  }
+
+  // Sub-View 2: This Week's Chunks Execution Board
+  function renderGoalsWeekBoard() {
+    const body = document.getElementById("goalsMainBody");
+    const wkKey = isoWeekKey(goalState.weekMonday);
+    const wSun = addDays(goalState.weekMonday, 6);
+    const goals = getFilteredGoals();
+    const matches = [];
+    goals.forEach(g => {
+      (g.weeklyChunks || []).forEach(w => {
+        if (w.weekKey === wkKey) matches.push({ g, w });
+      });
+    });
+
+    if (!matches.length) {
+      body.innerHTML = `<div class="card"><div class="empty-state">
+        <p style="font-weight:700;color:var(--text);margin-bottom:6px">No weekly chunks planned for ${wkKey} (${goalState.weekMonday} to ${wSun})</p>
+        <p>Switch to <strong>All Goals (Chunk Tree)</strong> to add weekly milestones for this week.</p>
+      </div></div>`;
+      return;
+    }
+
+    const td = todayStr();
+    body.innerHTML = `
+      <div class="card">
+        <div class="card-hdr">
+          <div>
+            <div class="card-title">Weekly Execution Plan — ${wkKey} (${goalState.weekMonday} to ${wSun})</div>
+            <div class="card-sub">${matches.length} weekly milestone(s) across your active goals</div>
+          </div>
+          <button class="btn btn-primary" id="btnPushWkChunks">Sync Pre-Slotted Chunks → Planner</button>
+        </div>
+        ${matches.map(({ g, w }) => {
+          const col = getCategoryColor(g.category);
+          const dList = [...(w.dailyChunks || [])].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+          const doneCnt = dList.filter(x => x.done).length;
+          return `<div class="wk-chunk" style="margin-bottom:12px;border-left:4px solid ${col}">
+            <div class="wk-chunk-hdr">
+              <div class="wk-chunk-left">
+                <input type="checkbox" class="dy-check wk-chk" data-g="${g.id}" data-w="${w.id}" ${w.done ? "checked" : ""}>
+                ${g.category ? renderCatBadge(g.category) : ""}
+                <span style="font-size:0.74rem;color:var(--muted);font-weight:700">${esc(g.title)} ›</span>
+                <span class="wk-chunk-title ${w.done ? "struck" : ""}">${esc(w.title)}</span>
+                <span style="font-size:0.72rem;color:var(--muted)">(${doneCnt}/${dList.length} daily)</span>
+              </div>
+              <button class="btn-xs primary wk-autody" data-g="${g.id}" data-w="${w.id}">⚡ Split → Daily</button>
+            </div>
+            <div class="dy-list">
+              ${dList.length ? dList.map(d => {
+                const di = d.date ? parseDateInfo(d.date) : null;
+                const dtCls = d.date === td ? "today" : (!d.done && d.date < td ? "overdue" : "");
+                return `<div class="dy-row">
+                  <input type="checkbox" class="dy-check dy-chk" data-g="${g.id}" data-w="${w.id}" data-d="${d.id}" ${d.done ? "checked" : ""}>
+                  <span class="dy-date-badge ${dtCls}">${d.date ? DOW_NAMES[di.dow] + " " + d.date.slice(5) : "—"}</span>
+                  <span class="dy-title ${d.done ? "struck" : ""}">${esc(d.title)}</span>
+                  <span class="dy-hrs-pill">${Number(d.estHours || 0.5).toFixed(1)}h</span>
+                  ${d.scheduledSlot ? `<span class="dy-sched-pill">✓ ${esc(d.scheduledSlot)}</span>` : `<span></span>`}
+                  <button class="btn-xs primary dy-sched" data-g="${g.id}" data-w="${w.id}" data-d="${d.id}">→ Log</button>
+                </div>`;
+              }).join("") : `<div style="font-size:0.76rem;color:var(--muted);padding:4px 2px">No daily chunks yet — click <strong>⚡ Split → Daily</strong>.</div>`}
+            </div>
+          </div>`;
+        }).join("")}
+      </div>`;
+
+    body.querySelectorAll(".wk-chk").forEach(c => c.addEventListener("change", () => toggleWeekChunkDone(c.dataset.g, c.dataset.w, c.checked)));
+    body.querySelectorAll(".dy-chk").forEach(c => c.addEventListener("change", () => toggleDailyChunkDone(c.dataset.g, c.dataset.w, c.dataset.d, c.checked)));
+    body.querySelectorAll(".wk-autody").forEach(b => b.addEventListener("click", () => openAutoDailyModal(b.dataset.g, b.dataset.w)));
+    body.querySelectorAll(".dy-sched").forEach(b => b.addEventListener("click", () => openSchedChunkModal(b.dataset.g, b.dataset.w, b.dataset.d)));
+
+    document.getElementById("btnPushWkChunks").addEventListener("click", async () => {
+      let pushed = 0;
+      const touchedYears = new Set();
+      matches.forEach(({ g, w }) => {
+        (w.dailyChunks || []).forEach(d => {
+          if (d.startSlotIdx === "" || d.startSlotIdx === undefined || d.startSlotIdx === null || d.scheduledSlot) return;
+          const si = Number(d.startSlotIdx);
+          const nSlots = Math.max(1, Math.round((Number(d.estHours) || 0.5) / 0.5));
+          for (let i = 0; i < nSlots && (si + i) < 48; i++) {
+            const sl = SLOTS[si + i];
+            const entry = getOrInitEntry(d.date, sl);
+            entry.planned = d.title;
+            if (!entry.category && g.category) entry.category = g.category;
+            if (!entry.urgent) entry.urgent = "N";
+            if (!entry.important) entry.important = "Y";
+            entry.goalId = g.id;
+            entry.goalChunkId = d.id;
+          }
+          d.scheduledSlot = SLOTS[si].split(" - ")[0];
+          touchedYears.add(d.date.slice(0, 4));
+          pushed++;
+        });
+      });
+      if (!pushed) { toast("No unscheduled chunks with a fixed time slot in this week. Use → Log to pick a time."); return; }
+      persistLocal();
+      await saveGoalsToGitHub(`Schedule ${pushed} goal chunks for ${wkKey}`);
+      if (ghCfg && ghConnected) {
+        for (const yr of [...touchedYears]) {
+          await commitYearPatch(yr, merged => {
+            Object.entries(store.logsMap).forEach(([k, v]) => {
+              if (v && v.date && v.date.startsWith(yr + "-") && v.goalId) merged.logs[k] = v;
+            });
+          }, `Push goal chunks for ${wkKey}`);
+        }
+      }
+      renderGoalsView();
+      toast(`Scheduled ${pushed} daily chunk(s) into Weekly Planner & Daily Log!`);
+    });
+  }
+
+  // Sub-View 3: Daily Goal Tasks Checklist
+  function renderGoalsDailyChecklist() {
+    const body = document.getElementById("goalsMainBody");
+    const dt = goalState.dayDate;
+    const goals = getFilteredGoals();
+    const items = [];
+    goals.forEach(g => {
+      (g.weeklyChunks || []).forEach(w => {
+        (w.dailyChunks || []).forEach(d => {
+          if (d.date === dt) items.push({ g, w, d });
+        });
+      });
+    });
+
+    if (!items.length) {
+      body.innerHTML = `<div class="card"><div class="empty-state">
+        <p style="font-weight:700;color:var(--text);margin-bottom:6px">No daily goal tasks scheduled for ${dt}</p>
+        <p>Switch to <strong>All Goals (Chunk Tree)</strong> or <strong>This Week&rsquo;s Chunks</strong> to add daily tasks for this date.</p>
+      </div></div>`;
+      return;
+    }
+
+    const doneCnt = items.filter(x => x.d.done).length;
+    const totEst = items.reduce((s, x) => s + (Number(x.d.estHours) || 0.5), 0);
+    body.innerHTML = `
+      <div class="card">
+        <div class="card-hdr">
+          <div>
+            <div class="card-title">Daily Goal Tasks — ${dt}</div>
+            <div class="card-sub">${doneCnt}/${items.length} completed · ${totEst.toFixed(1)} hrs planned across ${new Set(items.map(x => x.g.id)).size} goal(s)</div>
+          </div>
+          <button class="btn" id="btnOpenDayInLog">Open ${dt} in Daily Log →</button>
+        </div>
+        <div class="dy-list" style="padding:0">
+          ${items.map(({ g, w, d }) => {
+            const col = getCategoryColor(g.category);
+            return `<div class="dy-row" style="border-left:4px solid ${col}">
+              <input type="checkbox" class="dy-check dy-chk" data-g="${g.id}" data-w="${w.id}" data-d="${d.id}" ${d.done ? "checked" : ""}>
+              <div>${g.category ? renderCatBadge(g.category) : `<span class="badge b-q0">Goal</span>`}</div>
+              <div>
+                <div class="dy-title ${d.done ? "struck" : ""}">${esc(d.title)}</div>
+                <div style="font-size:0.71rem;color:var(--muted)">${esc(g.title)} › ${esc(w.title)}</div>
+              </div>
+              <span class="dy-hrs-pill">${Number(d.estHours || 0.5).toFixed(1)}h</span>
+              ${d.scheduledSlot ? `<span class="dy-sched-pill">✓ ${esc(d.scheduledSlot)}</span>` : `<span></span>`}
+              <button class="btn-xs primary dy-sched" data-g="${g.id}" data-w="${w.id}" data-d="${d.id}">${d.scheduledSlot ? "Reschedule" : "→ Schedule"}</button>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>`;
+
+    document.getElementById("btnOpenDayInLog").addEventListener("click", () => {
+      ui.dailyDate = dt;
+      ui.view = "daily";
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.view === "daily"));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-daily"));
+      renderDaily();
+    });
+    body.querySelectorAll(".dy-chk").forEach(c => c.addEventListener("change", () => toggleDailyChunkDone(c.dataset.g, c.dataset.w, c.dataset.d, c.checked)));
+    body.querySelectorAll(".dy-sched").forEach(b => b.addEventListener("click", () => openSchedChunkModal(b.dataset.g, b.dataset.w, b.dataset.d)));
+  }
+
+  // ==================== GOAL MODALS & CHUNKING WIZARDS ====================
+  const goalModal = document.getElementById("goalModal");
+  const autoWeekModal = document.getElementById("autoWeekModal");
+  const autoDailyModal = document.getElementById("autoDailyModal");
+  const schedChunkModal = document.getElementById("schedChunkModal");
+
+  function openGoalModal(gid) {
+    refreshCategoryDropdowns();
+    const g = gid ? findGoal(gid) : null;
+    document.getElementById("goalModalTitle").textContent = g ? "Edit Goal" : "Create New Goal";
+    document.getElementById("goalModalMsg").className = "modal-msg";
+    document.getElementById("inpGoalId").value = g ? g.id : "";
+    document.getElementById("inpGoalTitle").value = g ? g.title : "";
+    document.getElementById("inpGoalDesc").value = g ? (g.description || "") : "";
+    document.getElementById("inpGoalCat").value = g ? (g.category || "") : "";
+    document.getElementById("inpGoalHorizon").value = g ? (g.horizon || "Quarterly") : "Quarterly";
+    document.getElementById("inpGoalPrio").value = g ? (g.priority || "Medium") : "High";
+    document.getElementById("inpGoalStatus").value = g ? (g.status || "Active") : "Active";
+    document.getElementById("inpGoalStart").value = g ? (g.startDate || todayStr()) : todayStr();
+    document.getElementById("inpGoalTarget").value = g ? (g.targetDate || addDays(todayStr(), 90)) : addDays(todayStr(), 90);
+    document.getElementById("inpGoalHrs").value = g && g.targetHours ? String(g.targetHours) : "";
+    goalModal.classList.add("open");
+  }
+
+  document.getElementById("btnNewGoal").addEventListener("click", () => openGoalModal(null));
+  document.getElementById("btnCloseGoalModal").addEventListener("click", () => goalModal.classList.remove("open"));
+  document.getElementById("btnCancelGoalModal").addEventListener("click", () => goalModal.classList.remove("open"));
+  goalModal.addEventListener("click", e => { if (e.target === goalModal) goalModal.classList.remove("open"); });
+
+  document.getElementById("btnSaveGoal").addEventListener("click", async () => {
+    const title = document.getElementById("inpGoalTitle").value.trim();
+    if (!title) {
+      const msg = document.getElementById("goalModalMsg");
+      msg.className = "modal-msg err"; msg.textContent = "Please enter a Goal Title.";
+      return;
+    }
+    const gid = document.getElementById("inpGoalId").value;
+    const payload = {
+      title,
+      description: document.getElementById("inpGoalDesc").value.trim(),
+      category: document.getElementById("inpGoalCat").value,
+      horizon: document.getElementById("inpGoalHorizon").value,
+      priority: document.getElementById("inpGoalPrio").value,
+      status: document.getElementById("inpGoalStatus").value,
+      startDate: document.getElementById("inpGoalStart").value,
+      targetDate: document.getElementById("inpGoalTarget").value,
+      targetHours: parseFloat(document.getElementById("inpGoalHrs").value) || 0
+    };
+    if (gid) {
+      const g = findGoal(gid);
+      if (g) Object.assign(g, payload);
+    } else {
+      store.goals.unshift(Object.assign({ id: makeId("g"), createdAt: new Date().toISOString(), weeklyChunks: [] }, payload));
+    }
+    goalModal.classList.remove("open");
+    await saveGoalsToGitHub(`${gid ? "Update" : "Create"} goal: ${title}`);
+    renderGoalsView();
+    toast(gid ? "Goal updated!" : "Goal created! Now chunk it into weekly & daily tasks.");
+  });
+
+  // Auto-Split Goal into Weekly Chunks Modal
+  function openAutoWeekModal(gid) {
+    const g = findGoal(gid);
+    if (!g) return;
+    document.getElementById("awGoalId").value = g.id;
+    document.getElementById("autoWeekSub").textContent = `Goal: "${g.title}" — creates weekly milestone blocks you can refine and split into daily tasks.`;
+    document.getElementById("awStartDate").value = g.startDate || todayStr();
+    document.getElementById("awPrefix").value = g.title.slice(0, 26) + " — Week";
+    autoWeekModal.classList.add("open");
+  }
+  document.getElementById("btnCloseAutoWeek").addEventListener("click", () => autoWeekModal.classList.remove("open"));
+  document.getElementById("btnCancelAutoWeek").addEventListener("click", () => autoWeekModal.classList.remove("open"));
+  autoWeekModal.addEventListener("click", e => { if (e.target === autoWeekModal) autoWeekModal.classList.remove("open"); });
+
+  document.getElementById("btnRunAutoWeek").addEventListener("click", async () => {
+    const g = findGoal(document.getElementById("awGoalId").value);
+    if (!g) return;
+    const startDt = document.getElementById("awStartDate").value || todayStr();
+    const nWeeks = Number(document.getElementById("awNumWeeks").value) || 4;
+    const prefix = document.getElementById("awPrefix").value.trim() || "Week Milestone";
+    const tHrs = parseFloat(document.getElementById("awTargetHrs").value) || 0;
+    const baseMon = mondayOf(startDt);
+    if (!g.weeklyChunks) g.weeklyChunks = [];
+
+    for (let i = 0; i < nWeeks; i++) {
+      const mon = addDays(baseMon, i * 7);
+      const wkKey = isoWeekKey(mon);
+      g.weeklyChunks.push({
+        id: makeId("w"),
+        weekKey,
+        title: `${prefix} ${i + 1}`,
+        targetHours: tHrs,
+        done: false,
+        dailyChunks: []
+      });
+    }
+    autoWeekModal.classList.remove("open");
+    await saveGoalsToGitHub(`Auto-split ${g.title} into ${nWeeks} weekly chunks`);
+    renderGoalsView();
+    toast(`Generated ${nWeeks} weekly milestones!`);
+  });
+
+  // Auto-Split Weekly Task into Daily Tasks Modal
+  function openAutoDailyModal(gid, wid) {
+    const g = findGoal(gid), w = findWeekChunk(g, wid);
+    if (!w) return;
+    document.getElementById("adGoalId").value = g.id;
+    document.getElementById("adWeekId").value = w.id;
+    document.getElementById("autoDailySub").textContent = `${w.weekKey} (${mondayFromIsoWeek(w.weekKey)}) · Weekly Milestone: "${w.title}"`;
+    document.getElementById("adTaskTitle").value = w.title;
+    autoDailyModal.classList.add("open");
+  }
+  document.getElementById("btnCloseAutoDaily").addEventListener("click", () => autoDailyModal.classList.remove("open"));
+  document.getElementById("btnCancelAutoDaily").addEventListener("click", () => autoDailyModal.classList.remove("open"));
+  autoDailyModal.addEventListener("click", e => { if (e.target === autoDailyModal) autoDailyModal.classList.remove("open"); });
+
+  document.getElementById("adDowPicker").querySelectorAll(".dow-btn").forEach(b => {
+    b.addEventListener("click", () => b.classList.toggle("on"));
+  });
+  function setDowPreset(indices) {
+    document.getElementById("adDowPicker").querySelectorAll(".dow-btn").forEach(b => {
+      b.classList.toggle("on", indices.includes(Number(b.dataset.dow)));
+    });
+  }
+  document.getElementById("adPresetWkdays").addEventListener("click", () => setDowPreset([0,1,2,3,4]));
+  document.getElementById("adPresetMonSat").addEventListener("click", () => setDowPreset([0,1,2,3,4,5]));
+  document.getElementById("adPresetAll7").addEventListener("click", () => setDowPreset([0,1,2,3,4,5,6]));
+
+  document.getElementById("btnRunAutoDaily").addEventListener("click", async () => {
+    const g = findGoal(document.getElementById("adGoalId").value);
+    const w = findWeekChunk(g, document.getElementById("adWeekId").value);
+    if (!w) return;
+    const baseTitle = document.getElementById("adTaskTitle").value.trim() || w.title;
+    const dows = [...document.getElementById("adDowPicker").querySelectorAll(".dow-btn.on")].map(b => Number(b.dataset.dow));
+    if (!dows.length) { toast("Select at least one day of the week."); return; }
+    const estHours = parseFloat(document.getElementById("adEstHrs").value) || 1;
+    const prefSlot = document.getElementById("adPrefSlot").value;
+    const wMon = mondayFromIsoWeek(w.weekKey);
+    if (!w.dailyChunks) w.dailyChunks = [];
+
+    dows.forEach((dow, idx) => {
+      const ds = addDays(wMon, dow);
+      w.dailyChunks.push({
+        id: makeId("d"),
+        date: ds,
+        title: dows.length > 1 ? `${baseTitle} (${idx + 1}/${dows.length})` : baseTitle,
+        estHours,
+        startSlotIdx: prefSlot === "" ? "" : Number(prefSlot),
+        done: false,
+        scheduledSlot: ""
+      });
+    });
+    w.done = false;
+    autoDailyModal.classList.remove("open");
+    await saveGoalsToGitHub(`Chunk ${w.weekKey} into ${dows.length} daily tasks`);
+    renderGoalsView();
+    toast(`Created ${dows.length} daily task chunks for ${w.weekKey}!`);
+  });
+
+  // Schedule Daily Chunk -> Daily Log & Weekly Planner Modal
+  function openSchedChunkModal(gid, wid, did) {
+    const g = findGoal(gid), w = findWeekChunk(g, wid), d = findDailyChunk(w, did);
+    if (!d) return;
+    document.getElementById("scGoalId").value = g.id;
+    document.getElementById("scWeekId").value = w.id;
+    document.getElementById("scDailyId").value = d.id;
+    document.getElementById("schedChunkSub").textContent = `Goal: "${g.title}" (${g.category || "No category"}) → writes straight into your 30-minute Daily Log & Weekly Planner.`;
+    document.getElementById("scTaskName").value = d.title;
+    document.getElementById("scDate").value = d.date || todayStr();
+    if (d.startSlotIdx !== "" && d.startSlotIdx !== undefined && d.startSlotIdx !== null) {
+      document.getElementById("scStartSlot").value = String(d.startSlotIdx);
+    }
+    document.getElementById("scDurHrs").value = String(d.estHours || 1);
+    schedChunkModal.classList.add("open");
+  }
+  document.getElementById("btnCloseSchedModal").addEventListener("click", () => schedChunkModal.classList.remove("open"));
+  document.getElementById("btnCancelSchedModal").addEventListener("click", () => schedChunkModal.classList.remove("open"));
+  schedChunkModal.addEventListener("click", e => { if (e.target === schedChunkModal) schedChunkModal.classList.remove("open"); });
+
+  document.getElementById("btnConfirmSched").addEventListener("click", async () => {
+    const g = findGoal(document.getElementById("scGoalId").value);
+    const w = findWeekChunk(g, document.getElementById("scWeekId").value);
+    const d = findDailyChunk(w, document.getElementById("scDailyId").value);
+    if (!d) return;
+
+    const taskName = document.getElementById("scTaskName").value.trim() || d.title;
+    const ds = document.getElementById("scDate").value || d.date || todayStr();
+    const startIdx = Number(document.getElementById("scStartSlot").value);
+    const durHrs = parseFloat(document.getElementById("scDurHrs").value) || 0.5;
+    const quadCode = document.getElementById("scQuad").value;
+    const uVal = quadCode ? quadCode[0] : "";
+    const iVal = quadCode ? quadCode[1] : "";
+    const nSlots = Math.max(1, Math.round(durHrs / 0.5));
+
+    const scheduledKeys = [];
+    for (let i = 0; i < nSlots && (startIdx + i) < 48; i++) {
+      const sl = SLOTS[startIdx + i];
+      const entry = getOrInitEntry(ds, sl);
+      entry.planned = taskName;
+      if (g.category) entry.category = g.category;
+      if (uVal) entry.urgent = uVal;
+      if (iVal) entry.important = iVal;
+      entry.goalId = g.id;
+      entry.goalChunkId = d.id;
+      scheduledKeys.push(ds + "|" + sl);
+    }
+
+    d.date = ds;
+    d.estHours = durHrs;
+    d.startSlotIdx = startIdx;
+    d.scheduledSlot = SLOTS[startIdx].split(" - ")[0];
+    schedChunkModal.classList.remove("open");
+
+    persistLocal();
+    populateYearFilter();
+    await saveGoalsToGitHub(`Schedule goal task: ${taskName} (${ds})`);
+
+    if (ghCfg && ghConnected) {
+      const yr = ds.slice(0, 4);
+      try {
+        await commitYearPatch(yr, merged => {
+          scheduledKeys.forEach(k => {
+            if (store.logsMap[k]) merged.logs[k] = Object.assign({}, store.logsMap[k]);
+          });
+        }, `Schedule goal chunk "${taskName}" on ${ds}`);
+        persistLocal();
+        updateCloudUI();
+      } catch (err) {
+        toast("Scheduled locally; GitHub log sync warning: " + err.message);
+      }
+    }
+
+    renderCurrentView();
+    toast(`Scheduled "${taskName}" on ${ds} at ${d.scheduledSlot} (${durHrs.toFixed(1)}h)!`);
+  });
+
+  // Goal Page Navigation & Filter Bindings
+  document.getElementById("goalSubView").querySelectorAll(".pill").forEach(b => {
+    b.addEventListener("click", () => { goalState.subView = b.dataset.val; renderGoalsView(); });
+  });
+  document.getElementById("gPrevWeek").addEventListener("click", () => { goalState.weekMonday = addDays(goalState.weekMonday, -7); renderGoalsView(); });
+  document.getElementById("gNextWeek").addEventListener("click", () => { goalState.weekMonday = addDays(goalState.weekMonday, 7); renderGoalsView(); });
+  document.getElementById("gThisWeekBtn").addEventListener("click", () => { goalState.weekMonday = mondayOf(todayStr()); renderGoalsView(); });
+  document.getElementById("gPrevDay").addEventListener("click", () => { goalState.dayDate = addDays(goalState.dayDate, -1); renderGoalsView(); });
+  document.getElementById("gNextDay").addEventListener("click", () => { goalState.dayDate = addDays(goalState.dayDate, 1); renderGoalsView(); });
+  document.getElementById("gTodayBtn").addEventListener("click", () => { goalState.dayDate = todayStr(); renderGoalsView(); });
+  document.getElementById("gDayInput").addEventListener("change", e => { if (e.target.value) { goalState.dayDate = e.target.value; renderGoalsView(); } });
+
+  document.getElementById("gSearch").addEventListener("input", e => { goalState.search = e.target.value.trim(); renderGoalsView(); });
+  document.getElementById("gStatusFilter").addEventListener("change", e => { goalState.status = e.target.value; renderGoalsView(); });
+  document.getElementById("gCatFilter").addEventListener("change", e => { goalState.category = e.target.value; renderGoalsView(); });
+  document.getElementById("gHorizonFilter").addEventListener("change", e => { goalState.horizon = e.target.value; renderGoalsView(); });
+  document.getElementById("gResetFilters").addEventListener("click", () => {
+    Object.assign(goalState, { search: "", status: "Active", category: "all", horizon: "all" });
+    renderGoalsView();
+  });
 
   // ==================== ONE-CLICK CALENDAR SYNC (.ICS) ====================
   const ICS_LEAD_KEY = "tm_ics_alert_mins_v1";
