@@ -1100,6 +1100,60 @@
     white-space: nowrap;
   }
 
+
+  /* Account / Card Transaction History Modal & Past Lending Styles */
+  .b-bill { background: rgba(99,102,241,0.15); color: #4f46e5; }
+  .b-past { background: rgba(100,116,139,0.16); color: #475569; }
+  [data-theme="dark"] .b-bill { color: #818cf8; }
+  [data-theme="dark"] .b-past { color: #cbd5e1; }
+  .tx-row.type-card_payment { border-left: 4px solid #6366f1; }
+  .tx-amt.card_payment { color: #4f46e5; }
+  [data-theme="dark"] .tx-amt.card_payment { color: #818cf8; }
+
+  .lent-mode-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 9px 12px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 12px;
+  }
+  .lent-mode-hint { font-size: 0.75rem; font-weight: 700; }
+  .lent-mode-hint.past { color: var(--prod); }
+  .lent-mode-hint.now { color: #d97706; }
+  [data-theme="dark"] .lent-mode-hint.now { color: #fbbf24; }
+
+  .modal.modal-lg { max-width: 760px; }
+  .hist-summary-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px;
+  }
+  @media (max-width: 640px) { .hist-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .hist-stat {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px;
+  }
+  .hist-stat-lbl { font-size: 0.64rem; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+  .hist-stat-val { font-size: 0.96rem; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .hist-list { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow-y: auto; }
+  .hist-row {
+    display: grid; grid-template-columns: 88px 94px 1fr auto; gap: 8px; align-items: center;
+    padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2);
+    font-size: 0.8rem;
+  }
+  @media (max-width: 600px) { .hist-row { grid-template-columns: 1fr auto; } }
+
+
+  /* Inline Money Lent Panel inside Expense Form */
+  .txn-lent-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 11px;
+    background: var(--q3-bg);
+    border: 1.5px solid var(--q3-border);
+  }
+  .txn-lent-hdr {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 10px;
+  }
+  .txn-lent-title { font-size: 0.82rem; font-weight: 800; color: var(--text); }
+  .txn-lent-sub { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+
 </style>
 </head>
 <body>
@@ -1684,36 +1738,67 @@
             <select id="mnCat"></select>
           </div>
           <div class="field">
-            <label for="mnAcctRef">Bank Account / Credit Card</label>
-            <select id="mnAcctRef"><option value="">None / Manual</option></select>
+            <label for="mnPayMethod">Payment Method (Bank / Card / Cash)</label>
+            <select id="mnPayMethod"></select>
           </div>
-          <div class="field">
-            <label for="mnMode">Payment Mode</label>
-            <select id="mnMode">
-              <option value="UPI">UPI</option>
-              <option value="Bank Transfer">Bank Transfer</option>
-              <option value="Credit Card">Credit Card</option>
-              <option value="Debit Card">Debit Card</option>
-              <option value="Cash">Cash</option>
-              <option value="Auto-Debit / SIP">Auto-Debit / SIP</option>
-              <option value="Net Banking">Net Banking</option>
-            </select>
-          </div>
-          <div class="field">
+          <div class="field" style="grid-column: span 2">
             <label for="mnTitle">Description / Merchant / Platform</label>
-            <input type="text" id="mnTitle" placeholder="e.g., Salary, Blinkit, Nifty 50 SIP...">
+            <input type="text" id="mnTitle" placeholder="e.g., Salary, Blinkit Groceries, Nifty 50 SIP, Petrol...">
           </div>
           <div class="field">
             <label for="mnNotes">Notes (Optional)</label>
             <input type="text" id="mnNotes" placeholder="Extra details...">
           </div>
           <div class="controls" style="justify-content:space-between;align-items:center">
-            <label style="font-size:0.72rem;color:var(--muted);font-weight:600;display:inline-flex;align-items:center;gap:4px;cursor:pointer" title="Automatically adjust selected bank balance or credit card utilized limit on save">
-              <input type="checkbox" id="chkMnAutoBal" checked> Auto-update balance
+            <label style="font-size:0.72rem;color:var(--muted);font-weight:600;display:inline-flex;align-items:center;gap:4px;cursor:pointer" title="Automatically deduct/credit the selected Bank Account or Credit Card balance on save (uncheck for past entries)">
+              <input type="checkbox" id="chkMnAutoBal" checked> Auto-deduct / update
             </label>
-            <div style="display:flex;gap:6px">
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
               <button type="button" class="btn" id="btnMnCancelEdit" style="display:none">Cancel</button>
+              <button type="button" class="btn" id="btnMnSaveTxnCal" style="display:none" title="Save expense, record in Money Lent, and download Calendar call reminder (.ics)">Save &amp; Calendar (.ics)</button>
               <button type="button" class="btn btn-primary" id="btnMnSaveTxn">Save Entry</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inline Money Lent Details (auto-appears when Category = Money Lent under Expense) -->
+        <div class="txn-lent-box" id="mnTxnLentWrap" style="display:none">
+          <div class="txn-lent-hdr">
+            <div>
+              <div class="txn-lent-title">Money Lent Details (Auto-saved to Money Given / To Receive)</div>
+              <div class="txn-lent-sub">Saving this expense automatically tracks the lent amount &amp; lets you set an Expected Return Date and Calendar reminder.</div>
+            </div>
+          </div>
+          <div class="mn-form-grid">
+            <div class="field">
+              <label for="mnLentPerson">Person Name (Friend / Family)</label>
+              <input type="text" id="mnLentPerson" placeholder="e.g., Rahul Verma, Brother...">
+            </div>
+            <div class="field">
+              <label for="mnLentRelation">Relation</label>
+              <select id="mnLentRelation">
+                <option value="Friend">Friend</option>
+                <option value="Family">Family</option>
+                <option value="Colleague">Colleague</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="mnLentPhone">Phone (For Call Reminder)</label>
+              <input type="text" id="mnLentPhone" placeholder="e.g., +91 9876543210">
+            </div>
+            <div class="field">
+              <label for="mnLentExpected">Expected Return Date (Optional now)</label>
+              <input type="date" id="mnLentExpected">
+            </div>
+            <div class="field">
+              <label for="mnLentRemTime">Call Reminder Time</label>
+              <input type="text" id="mnLentRemTime" value="10:00" placeholder="HH:MM (24h)">
+            </div>
+            <div class="field" style="grid-column: span 3">
+              <div style="font-size:0.72rem;color:var(--muted);padding-top:18px">
+                Tip: Leave <strong>Expected Return Date</strong> blank if you want to enter it in the popup right after saving, or fill it here now. Uncheck <strong>Auto-deduct / update</strong> above if this was lent in the past.
+              </div>
             </div>
           </div>
         </div>
@@ -1722,10 +1807,32 @@
       <!-- Money Given / Lent Form (Receivables) -->
       <div id="mnLentFormWrap" style="display:none">
         <input type="hidden" id="mnEditRecId">
+
+        <!-- Past Lending vs Giving Now Toggle -->
+        <div class="lent-mode-bar">
+          <div class="controls">
+            <span style="font-size:0.72rem;font-weight:800;text-transform:uppercase;color:var(--muted)">When was this given?</span>
+            <div class="pill-group" id="mnRecTimingPills">
+              <button type="button" class="pill active" data-val="new">Giving Now (Deduct from Bank / Card)</button>
+              <button type="button" class="pill" data-val="past">Given in Past (Keep Bank Balance Unchanged)</button>
+            </div>
+          </div>
+          <span class="lent-mode-hint now" id="mnRecTimingHint">Will deduct from selected Bank Account or Credit Card &amp; log in history.</span>
+        </div>
+
         <div class="mn-form-grid">
           <div class="field">
-            <label for="mnRecPerson">Person Name</label>
-            <input type="text" id="mnRecPerson" placeholder="e.g., Rahul Verma">
+            <label for="mnRecPerson">Friend / Family Name</label>
+            <input type="text" id="mnRecPerson" placeholder="e.g., Rahul Verma, Brother...">
+          </div>
+          <div class="field">
+            <label for="mnRecRelation">Relation</label>
+            <select id="mnRecRelation">
+              <option value="Friend">Friend</option>
+              <option value="Family">Family</option>
+              <option value="Colleague">Colleague</option>
+              <option value="Other">Other</option>
+            </select>
           </div>
           <div class="field">
             <label for="mnRecPhone">Phone Number (For Call Reminder)</label>
@@ -1736,13 +1843,8 @@
             <input type="text" inputmode="decimal" id="mnRecAmount" placeholder="e.g., 15000">
           </div>
           <div class="field">
-            <label for="mnRecMode">Payment Mode</label>
-            <select id="mnRecMode">
-              <option value="UPI">UPI</option>
-              <option value="Bank Transfer">Bank Transfer</option>
-              <option value="Cash">Cash</option>
-              <option value="Cheque">Cheque</option>
-            </select>
+            <label for="mnRecPayMethod" id="lblRecPayMethod">Payment Method (Deduct From)</label>
+            <select id="mnRecPayMethod"></select>
           </div>
           <div class="field">
             <label for="mnRecDateGiven">Date Given</label>
@@ -1756,17 +1858,11 @@
             <label for="mnRecRemTime">Reminder Time</label>
             <input type="text" id="mnRecRemTime" value="10:00" placeholder="HH:MM (24h)">
           </div>
-          <div class="field">
+          <div class="field" style="grid-column: span 2">
             <label for="mnRecNotes">Reason / Notes</label>
-            <input type="text" id="mnRecNotes" placeholder="e.g., Travel split, short-term loan...">
+            <input type="text" id="mnRecNotes" placeholder="e.g., Travel split, past family help, short-term loan...">
           </div>
-        </div>
-        <div class="controls" style="justify-content:space-between;margin-top:12px">
-          <div class="controls">
-            <label for="mnRecBankRef" style="font-size:0.74rem;font-weight:700;color:var(--muted)">Deduct from Bank:</label>
-            <select id="mnRecBankRef" style="padding:5px 8px;font-size:0.78rem"><option value="">Don&rsquo;t auto-deduct</option></select>
-          </div>
-          <div class="controls">
+          <div class="controls" style="grid-column: span 2;justify-content:flex-end">
             <button type="button" class="btn" id="btnMnRecCancelEdit" style="display:none">Cancel</button>
             <button type="button" class="btn" id="btnMnSaveRecCal" title="Save record and immediately download a Calendar reminder (.ics)">Save &amp; Add to Calendar (.ics)</button>
             <button type="button" class="btn btn-primary" id="btnMnSaveRec">Save Money Given</button>
@@ -1792,8 +1888,10 @@
             <option value="expense">Expenses</option>
             <option value="income">Salary &amp; Income</option>
             <option value="investment">Investments</option>
+            <option value="card_payment">Card Bill Payments</option>
           </select>
           <select id="mnFCat"><option value="all">All Categories</option></select>
+          <select id="mnFPayMethod"><option value="all">All Payment Methods</option></select>
           <select id="mnFMonth"><option value="all">All Months</option></select>
           <select id="mnFYear"><option value="all">All Years</option></select>
           <button class="btn" id="mnResetFilters">Reset</button>
@@ -1854,14 +1952,7 @@
 
       <div class="controls">
         <select id="mdModeFilter">
-          <option value="all">All Payment Modes</option>
-          <option value="UPI">UPI</option>
-          <option value="Bank Transfer">Bank Transfer</option>
-          <option value="Credit Card">Credit Card</option>
-          <option value="Debit Card">Debit Card</option>
-          <option value="Cash">Cash</option>
-          <option value="Auto-Debit / SIP">Auto-Debit / SIP</option>
-          <option value="Net Banking">Net Banking</option>
+          <option value="all">All Payment Methods</option>
         </select>
         <button class="btn" id="btnMdManageCats">+ Money Categories</button>
         <button class="btn btn-primary" id="btnMdQuickAdd">+ Add Money Entry</button>
@@ -1965,8 +2056,8 @@
       <div class="card" style="margin-bottom:0">
         <div class="card-hdr">
           <div>
-            <div class="card-title">Spending by Payment Mode</div>
-            <div class="card-sub">Where your expenses are paid from in the selected period</div>
+            <div class="card-title">Spending by Bank Account &amp; Credit Card</div>
+            <div class="card-sub">Where your expenses are paid from · Click any bank or card to view its transaction history</div>
           </div>
         </div>
         <div id="mdPaymentModesBox"></div>
@@ -2115,6 +2206,31 @@
   </div>
 </div>
 
+<!-- ==================== ACCOUNT / CARD TRANSACTION HISTORY MODAL ==================== -->
+<div class="modal-backdrop" id="acctHistoryModal">
+  <div class="modal modal-lg">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:10px">
+      <div>
+        <h2 id="ahModalTitle">Transaction History</h2>
+        <p class="sub" id="ahModalSub" style="margin-bottom:0">Complete debit &amp; credit history for this account</p>
+      </div>
+      <button class="btn" id="btnCloseAcctHist" style="padding:3px 9px">✕</button>
+    </div>
+
+    <div class="hist-summary-grid" id="ahSummaryGrid" style="margin-top:12px"></div>
+
+    <div class="controls" style="margin-bottom:10px;justify-content:space-between">
+      <div class="controls">
+        <input type="search" id="ahSearch" placeholder="Search transactions..." style="width:200px">
+        <select id="ahMonthFilter"><option value="all">All Months</option></select>
+      </div>
+      <button class="btn" id="btnAhExportCsv">Export Account CSV</button>
+    </div>
+
+    <div class="hist-list" id="ahListBody"></div>
+  </div>
+</div>
+
 <!-- ==================== MONEY CATEGORY MANAGER MODAL ==================== -->
 <div class="modal-backdrop" id="moneyCatModal">
   <div class="modal">
@@ -2174,26 +2290,62 @@
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div class="field">
-        <label for="retMode">Payment Mode</label>
-        <select id="retMode" style="width:100%">
-          <option value="UPI">UPI</option>
-          <option value="Bank Transfer">Bank Transfer</option>
-          <option value="Cash">Cash</option>
-          <option value="Cheque">Cheque</option>
-        </select>
+        <label for="retPayMethod">Received Into (Bank / Card / Cash)</label>
+        <select id="retPayMethod" style="width:100%"></select>
       </div>
       <div class="field">
         <label for="retNote">Note (Optional)</label>
         <input type="text" id="retNote" placeholder="e.g., Full settlement">
       </div>
     </div>
-    <label style="font-size:0.75rem;color:var(--muted);font-weight:600;display:flex;align-items:flex-start;gap:6px;margin:8px 0 12px;cursor:pointer">
+    <label style="font-size:0.76rem;color:var(--text);font-weight:700;display:flex;align-items:center;gap:6px;margin:8px 0 6px;cursor:pointer">
+      <input type="checkbox" id="retAddToBank" checked>
+      <span>Add returned amount to selected Bank Account balance (and log in its History)</span>
+    </label>
+    <label style="font-size:0.73rem;color:var(--muted);font-weight:600;display:flex;align-items:flex-start;gap:6px;margin:0 0 12px;cursor:pointer">
       <input type="checkbox" id="retAlsoIncome" style="margin-top:2px">
-      <span>Also log as an Income entry (leave unchecked for standard loan repayments so your Salary/Income total isn&rsquo;t inflated; Pending Receivables &amp; Net Cash update automatically)</span>
+      <span>Also log as Income (leave unchecked for normal loan repayments so Salary/Income totals aren&rsquo;t inflated)</span>
     </label>
     <div class="controls" style="justify-content:flex-end">
       <button class="btn" id="btnCancelRecRet">Cancel</button>
       <button class="btn btn-primary" id="btnConfirmRecRet">Save Return</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SET EXPECTED RETURN DATE MODAL ==================== -->
+<div class="modal-backdrop" id="setReturnDateModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h2>Set Expected Return Date</h2>
+      <button class="btn" id="btnCloseSetRetModal" style="padding:3px 9px">✕</button>
+    </div>
+    <p class="sub" id="setRetDateSub">Your Money Lent expense has been saved! Set when you expect this money back and optionally add a Calendar call reminder.</p>
+    <input type="hidden" id="srdRecId">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="srdPerson">Person Name</label>
+        <input type="text" id="srdPerson" placeholder="Friend / Family name">
+      </div>
+      <div class="field">
+        <label for="srdPhone">Phone Number (Optional)</label>
+        <input type="text" id="srdPhone" placeholder="e.g., +91 9876543210">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="srdExpectedDate">Expected Return Date</label>
+        <input type="date" id="srdExpectedDate">
+      </div>
+      <div class="field">
+        <label for="srdRemTime">Call Reminder Time</label>
+        <input type="text" id="srdRemTime" value="10:00" placeholder="HH:MM (24h)">
+      </div>
+    </div>
+    <div class="controls" style="justify-content:flex-end;margin-top:10px">
+      <button class="btn" id="btnCancelSetRetModal">Skip for Now</button>
+      <button class="btn" id="btnSaveSetRetCal">Save &amp; Add to Calendar (.ics)</button>
+      <button class="btn btn-primary" id="btnSaveSetRetOnly">Save Return Date</button>
     </div>
   </div>
 </div>
@@ -2537,6 +2689,7 @@
     { name: "Travel & Outings", type: "expense", color: "#f97316" },
     { name: "Subscriptions & Tech", type: "expense", color: "#64748b" },
     { name: "EMI & Loan Payment", type: "expense", color: "#ef4444" },
+    { name: "Money Lent", type: "expense", color: "#f59e0b" },
     { name: "Other Expense", type: "expense", color: "#94a3b8" },
     { name: "Salary", type: "income", color: "#10b981" },
     { name: "Freelance / Bonus", type: "income", color: "#0ea5e9" },
@@ -2552,6 +2705,19 @@
     { name: "Real Estate", type: "investment", color: "#f97316" },
     { name: "Other Investment", type: "investment", color: "#64748b" }
   ];
+  function isMoneyLentCategory(catName) {
+    return /^money\s*lent/i.test(String(catName || "").trim());
+  }
+  function ensureMoneyLentCategory() {
+    if (!Array.isArray(store.moneyCategories)) store.moneyCategories = DEFAULT_MONEY_CATEGORIES.map(c => Object.assign({}, c));
+    const hasLent = store.moneyCategories.some(c => c && c.type === "expense" && isMoneyLentCategory(c.name));
+    if (!hasLent) {
+      const otherIdx = store.moneyCategories.findIndex(c => c && c.type === "expense" && c.name === "Other Expense");
+      const item = { name: "Money Lent", type: "expense", color: "#f59e0b" };
+      if (otherIdx >= 0) store.moneyCategories.splice(otherIdx, 0, item);
+      else store.moneyCategories.push(item);
+    }
+  }
   const DEFAULT_MONEY_ACCOUNTS = {
     banks: [
       { id: "bank_sbi_saving", name: "SBI Saving Bank Account", balance: 0, last4: "", notes: "Savings Account", color: "#1d4ed8", updatedAt: "" },
@@ -3226,6 +3392,7 @@
         } else if (!store.moneyCategories || !store.moneyCategories.length) {
           store.moneyCategories = DEFAULT_MONEY_CATEGORIES.map(c => Object.assign({}, c));
         }
+        ensureMoneyLentCategory();
       } catch (e) {}
 
       // Load synced goals from data/goals.json if present
@@ -3388,6 +3555,7 @@
       if (Array.isArray(saved.moneyCategories) && saved.moneyCategories.length) {
         store.moneyCategories = saved.moneyCategories;
       }
+      ensureMoneyLentCategory();
       if (saved.moneyTxns && typeof saved.moneyTxns === "object") {
         store.moneyTxns = Array.isArray(saved.moneyTxns)
           ? saved.moneyTxns.reduce((acc, t) => { if (t && t.id) acc[t.id] = t; return acc; }, {})
@@ -3509,9 +3677,11 @@
     search: "",
     fType: "all",
     fCat: "all",
+    fPayMethod: "all",
     fMonth: "all",
     fYear: "all",
     recStatus: "open",
+    recTiming: "new",           // "new" (deduct from bank/card) | "past" (do NOT deduct)
     mcTab: "expense"
   };
 
@@ -6052,6 +6222,7 @@
       if (Array.isArray(parsed.moneyCategories) && parsed.moneyCategories.length) {
         store.moneyCategories = parsed.moneyCategories;
       }
+      ensureMoneyLentCategory();
       if (parsed.moneyTxns) {
         const list = Array.isArray(parsed.moneyTxns) ? parsed.moneyTxns : Object.values(parsed.moneyTxns);
         list.forEach(t => { if (t && t.id) store.moneyTxns[t.id] = t; });
@@ -7055,30 +7226,58 @@
       mnFCat.value = (prev === "all" || cats.some(c => c.name === prev)) ? prev : "all";
     }
 
-    // 3. Bank Account & Credit Card selectors in Entry Forms
+    // 3. Unified Payment Method dropdowns (Bank Accounts + Credit Cards + Cash/Other)
     const acctSummary = computeAccountsSummary();
     const banks = acctSummary.banks;
     const cards = acctSummary.cards;
-    const acctSel = document.getElementById("mnAcctRef");
-    if (acctSel) {
-      const prev = acctSel.value;
-      const bankOpts = banks.map(b => `<option value="bank:${esc(b.id)}">🏦 ${esc(b.name)} (${fmtMoney(b.balance)})</option>`).join("");
+    const OTHER_PAY_METHODS = ["Cash", "UPI (Other)", "Bank Transfer (Other)", "Cheque / Other"];
+
+    function buildPayMethodOptions(includeAllOpt, showBalances) {
+      const bankOpts = banks.map(b =>
+        `<option value="bank:${esc(b.id)}">🏦 ${esc(b.name)}${showBalances ? " (" + fmtMoney(b.balance) + ")" : ""}</option>`
+      ).join("");
       const cardOpts = cards.map(c => {
         const st = acctSummary.cardStats[c.id];
         const av = st ? st.available : Math.max(0, (Number(c.limit) || 0) - (Number(c.utilized) || 0));
         const tag = c.limitGroup ? "Shared Avail" : "Avail";
-        return `<option value="card:${esc(c.id)}">💳 ${esc(c.name)} (${tag} ${fmtMoney(av)})</option>`;
+        return `<option value="card:${esc(c.id)}">💳 ${esc(c.name)}${showBalances ? " (" + tag + " " + fmtMoney(av) + ")" : ""}</option>`;
       }).join("");
-      acctSel.innerHTML = `<option value="">None / Manual</option>`
+      const otherOpts = OTHER_PAY_METHODS.map(m =>
+        `<option value="other:${esc(m)}">${m === "Cash" ? "💵 " : ""}${esc(m)}</option>`
+      ).join("");
+      return (includeAllOpt ? `<option value="all">All Payment Methods</option>` : "")
         + (bankOpts ? `<optgroup label="Bank Accounts">${bankOpts}</optgroup>` : "")
-        + (cardOpts ? `<optgroup label="Credit Cards">${cardOpts}</optgroup>` : "");
-      if (prev && [...acctSel.options].some(o => o.value === prev)) acctSel.value = prev;
+        + (cardOpts ? `<optgroup label="Credit Cards">${cardOpts}</optgroup>` : "")
+        + `<optgroup label="Cash &amp; Other">${otherOpts}</optgroup>`;
     }
-    const recBankSel = document.getElementById("mnRecBankRef");
-    if (recBankSel) {
-      const prev = recBankSel.value;
-      recBankSel.innerHTML = `<option value="">Don't auto-deduct</option>` + banks.map(b => `<option value="${esc(b.id)}">🏦 ${esc(b.name)} (${fmtMoney(b.balance)})</option>`).join("");
-      if (prev && [...recBankSel.options].some(o => o.value === prev)) recBankSel.value = prev;
+
+    const paySel = document.getElementById("mnPayMethod");
+    if (paySel) {
+      const prev = paySel.value;
+      paySel.innerHTML = buildPayMethodOptions(false, true);
+      if (prev && [...paySel.options].some(o => o.value === prev)) paySel.value = prev;
+    }
+    const recPaySel = document.getElementById("mnRecPayMethod");
+    if (recPaySel) {
+      const prev = recPaySel.value;
+      recPaySel.innerHTML = buildPayMethodOptions(false, true);
+      if (prev && [...recPaySel.options].some(o => o.value === prev)) recPaySel.value = prev;
+    }
+    const retPaySel = document.getElementById("retPayMethod");
+    if (retPaySel) {
+      const prev = retPaySel.value;
+      retPaySel.innerHTML = buildPayMethodOptions(false, true);
+      if (prev && [...retPaySel.options].some(o => o.value === prev)) retPaySel.value = prev;
+    }
+    const fPaySel = document.getElementById("mnFPayMethod");
+    if (fPaySel) {
+      fPaySel.innerHTML = buildPayMethodOptions(true, false);
+      fPaySel.value = [...fPaySel.options].some(o => o.value === moneyState.fPayMethod) ? moneyState.fPayMethod : "all";
+    }
+    const mdModeSel = document.getElementById("mdModeFilter");
+    if (mdModeSel) {
+      mdModeSel.innerHTML = buildPayMethodOptions(true, false);
+      mdModeSel.value = [...mdModeSel.options].some(o => o.value === mdState.payMode) ? mdState.payMode : "all";
     }
   }
 
@@ -7139,6 +7338,7 @@
     const isEditing = Boolean(document.getElementById("mnEditTxnId").value || document.getElementById("mnEditRecId").value);
     if (!isEditing) document.getElementById("mnFormTitle").textContent = titles[t] || "Add Money Entry";
     refreshMoneyCategoryDropdowns();
+    syncTxnLentUI();
   }
 
   document.getElementById("mnTypePills").querySelectorAll(".mn-type-btn").forEach(b => {
@@ -7149,16 +7349,39 @@
     });
   });
 
+  function syncTxnLentUI() {
+    const cat = (document.getElementById("mnCat") && document.getElementById("mnCat").value) || "";
+    const show = (moneyState.entryType === "expense" && isMoneyLentCategory(cat));
+    const box = document.getElementById("mnTxnLentWrap");
+    const calBtn = document.getElementById("btnMnSaveTxnCal");
+    if (box) box.style.display = show ? "block" : "none";
+    if (calBtn) calBtn.style.display = show ? "inline-block" : "none";
+  }
+
   document.getElementById("mnCat").addEventListener("change", e => {
     if (e.target.value === "__manage_mc__") {
       openMoneyCatModal(moneyState.entryType === "lent" ? "expense" : moneyState.entryType);
       refreshMoneyCategoryDropdowns();
     }
+    syncTxnLentUI();
   });
-  document.getElementById("mnAcctRef").addEventListener("change", e => {
-    const v = e.target.value || "";
-    if (v.startsWith("card:")) document.getElementById("mnMode").value = "Credit Card";
-    else if (v.startsWith("bank:") && document.getElementById("mnMode").value === "Credit Card") document.getElementById("mnMode").value = "UPI";
+  function syncRecTimingUI() {
+    const isPast = (moneyState.recTiming === "past");
+    document.getElementById("mnRecTimingPills").querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === moneyState.recTiming));
+    const hint = document.getElementById("mnRecTimingHint");
+    const lbl = document.getElementById("lblRecPayMethod");
+    if (isPast) {
+      hint.className = "lent-mode-hint past";
+      hint.textContent = "✓ Past Entry: Will NOT deduct from your bank account or credit card balance.";
+      if (lbl) lbl.textContent = "Payment Method (Record Only — No Deduction)";
+    } else {
+      hint.className = "lent-mode-hint now";
+      hint.textContent = "Will deduct from selected Bank Account or Credit Card & log in its history.";
+      if (lbl) lbl.textContent = "Payment Method (Deduct From)";
+    }
+  }
+  document.getElementById("mnRecTimingPills").querySelectorAll(".pill").forEach(b => {
+    b.addEventListener("click", () => { moneyState.recTiming = b.dataset.val; syncRecTimingUI(); });
   });
 
   function clearTxnEdit() {
@@ -7167,14 +7390,24 @@
     document.getElementById("mnTitle").value = "";
     document.getElementById("mnNotes").value = "";
     document.getElementById("mnDate").value = todayStr();
+    document.getElementById("mnLentPerson").value = "";
+    document.getElementById("mnLentRelation").value = "Friend";
+    document.getElementById("mnLentPhone").value = "";
+    document.getElementById("mnLentExpected").value = "";
+    document.getElementById("mnLentRemTime").value = "10:00";
+    document.getElementById("chkMnAutoBal").checked = true;
     document.getElementById("btnMnCancelEdit").style.display = "none";
     document.getElementById("btnMnSaveTxn").textContent = "Save Entry";
+    syncTxnLentUI();
   }
 
   function clearRecEdit() {
     document.getElementById("mnEditRecId").value = "";
     document.getElementById("mnRecPerson").value = "";
+    document.getElementById("mnRecRelation").value = "Friend";
     document.getElementById("mnRecPhone").value = "";
+    moneyState.recTiming = "new";
+    syncRecTimingUI();
     document.getElementById("mnRecAmount").value = "";
     document.getElementById("mnRecNotes").value = "";
     document.getElementById("mnRecDateGiven").value = todayStr();
@@ -7187,27 +7420,134 @@
   document.getElementById("btnMnCancelEdit").addEventListener("click", () => { clearTxnEdit(); setMoneyEntryType(moneyState.entryType); });
   document.getElementById("btnMnRecCancelEdit").addEventListener("click", () => { clearRecEdit(); setMoneyEntryType("lent"); });
 
-  // Save Expense / Income / Investment Transaction
-  async function saveMoneyTransaction() {
+  function parsePayMethodSelection(val) {
+    const v = String(val || "");
+    if (v.startsWith("bank:")) {
+      const nm = getAccountDisplayName(v) || "Bank Account";
+      return { accountRef: v, accountName: nm, paymentMode: nm };
+    }
+    if (v.startsWith("card:")) {
+      const nm = getAccountDisplayName(v) || "Credit Card";
+      return { accountRef: v, accountName: nm, paymentMode: nm };
+    }
+    if (v.startsWith("other:")) {
+      const nm = v.slice(6) || "Cash";
+      return { accountRef: "", accountName: nm, paymentMode: nm };
+    }
+    return { accountRef: "", accountName: v || "Cash", paymentMode: v || "Cash" };
+  }
+
+  // Save Expense / Income / Investment Transaction (auto-updates chosen Bank or Credit Card + auto-saves Money Lent to Receivables!)
+  async function saveMoneyTransaction(withCalendar) {
     const editId = document.getElementById("mnEditTxnId").value;
     const dateVal = document.getElementById("mnDate").value || todayStr();
     const rawAmt = String(document.getElementById("mnAmount").value || "").replace(/,/g, "").trim();
     const amount = parseFloat(rawAmt);
     const cat = document.getElementById("mnCat").value;
-    const acctRef = document.getElementById("mnAcctRef").value || "";
+    const payVal = document.getElementById("mnPayMethod").value || "other:Cash";
+    const pm = parsePayMethodSelection(payVal);
     const autoBal = document.getElementById("chkMnAutoBal").checked;
-    const mode = document.getElementById("mnMode").value;
-    const title = document.getElementById("mnTitle").value.trim() || cat;
+    const rawTitle = document.getElementById("mnTitle").value.trim();
     const notes = document.getElementById("mnNotes").value.trim();
 
     if (isNaN(amount) || amount <= 0) { toast("Enter a valid positive amount (₹)."); return; }
     if (!cat || cat === "__manage_mc__") { toast("Select a category."); return; }
 
+    const isLentExp = (moneyState.entryType === "expense" && isMoneyLentCategory(cat));
+    const lentPerson = isLentExp ? (document.getElementById("mnLentPerson").value.trim() || rawTitle) : "";
+    if (isLentExp && !lentPerson) {
+      toast("Enter the Person Name (or Description) you lent money to.");
+      document.getElementById("mnLentPerson").focus();
+      return;
+    }
+
+    const title = rawTitle || (isLentExp ? `Lent to ${lentPerson}` : cat);
     const prevTxn = editId ? store.moneyTxns[editId] : null;
     const prevYr = prevTxn && prevTxn.date ? prevTxn.date.slice(0, 4) : null;
     const id = editId || makeId("tx");
     const roundedAmt = Math.round(amount * 100) / 100;
-    const acctLabel = getAccountDisplayName(acctRef);
+
+    let acctTouched = false;
+    // If editing an existing transaction that previously affected a Bank/Card balance, reverse old effect first
+    if (prevTxn && prevTxn.balanceApplied && prevTxn.accountRef) {
+      if (reverseTxnFromAccountBalance(prevTxn.accountRef, prevTxn.type, Number(prevTxn.amount) || 0)) {
+        acctTouched = true;
+      }
+    }
+    let appliedNow = false;
+    if (autoBal && pm.accountRef) {
+      if (applyTxnToAccountBalance(pm.accountRef, moneyState.entryType, roundedAmt)) {
+        appliedNow = true;
+        acctTouched = true;
+      }
+    }
+
+    // Create / update / clean up linked Receivable record when Expense Category is "Money Lent"
+    let linkedRec = null;
+    let recTouched = false;
+    const prevRecId = prevTxn ? (prevTxn.linkedReceivableId || "") : "";
+    const lentExpectedDate = isLentExp ? (document.getElementById("mnLentExpected").value || "") : "";
+    const lentRelation = isLentExp ? (document.getElementById("mnLentRelation").value || "Friend") : "Friend";
+    const lentPhone = isLentExp ? (document.getElementById("mnLentPhone").value.trim()) : "";
+    const lentRemTimeRaw = isLentExp ? (document.getElementById("mnLentRemTime").value || "10:00").trim() : "10:00";
+    const lentRemTime = /^\d{1,2}:\d{2}$/.test(lentRemTimeRaw) ? lentRemTimeRaw : "10:00";
+
+    if (isLentExp) {
+      linkedRec = prevRecId ? (store.moneyReceivables || []).find(r => r.id === prevRecId) : null;
+      if (linkedRec) {
+        linkedRec.person = lentPerson;
+        linkedRec.relation = lentRelation;
+        linkedRec.phone = lentPhone;
+        linkedRec.amount = roundedAmt;
+        linkedRec.dateGiven = dateVal;
+        linkedRec.expectedReturnDate = lentExpectedDate;
+        linkedRec.reminderTime = lentRemTime;
+        linkedRec.paymentMode = pm.paymentMode;
+        linkedRec.accountRef = pm.accountRef;
+        linkedRec.accountName = pm.accountName;
+        linkedRec.isPastEntry = !appliedNow;
+        linkedRec.deductedFromRef = ""; // Deduction & history handled by the linked Expense transaction
+        linkedRec.linkedTxnId = id;
+        linkedRec.notes = notes || (rawTitle && rawTitle !== lentPerson ? rawTitle : linkedRec.notes || "");
+        const ret = Number(linkedRec.returnedAmount) || 0;
+        linkedRec.status = ret >= linkedRec.amount ? "Returned" : (ret > 0 ? "Partial" : "Pending");
+      } else {
+        linkedRec = {
+          id: makeId("rec"),
+          person: lentPerson,
+          relation: lentRelation,
+          phone: lentPhone,
+          amount: roundedAmt,
+          returnedAmount: 0,
+          dateGiven: dateVal,
+          expectedReturnDate: lentExpectedDate,
+          reminderTime: lentRemTime,
+          paymentMode: pm.paymentMode,
+          accountRef: pm.accountRef,
+          accountName: pm.accountName,
+          isPastEntry: !appliedNow,
+          deductedFromRef: "", // Deduction & history handled by the linked Expense transaction
+          linkedTxnId: id,
+          notes: notes || (rawTitle && rawTitle !== lentPerson ? rawTitle : ""),
+          status: "Pending",
+          returns: []
+        };
+        store.moneyReceivables.unshift(linkedRec);
+      }
+      recTouched = true;
+    } else if (prevRecId) {
+      // User changed category away from Money Lent while editing
+      const oldRec = (store.moneyReceivables || []).find(r => r.id === prevRecId);
+      if (oldRec) {
+        if ((Number(oldRec.returnedAmount) || 0) === 0) {
+          store.moneyReceivables = store.moneyReceivables.filter(r => r.id !== prevRecId);
+        } else {
+          oldRec.linkedTxnId = "";
+        }
+        recTouched = true;
+      }
+    }
+
     const txn = {
       id,
       date: dateVal,
@@ -7215,23 +7555,22 @@
       category: cat,
       title,
       amount: roundedAmt,
-      paymentMode: mode,
-      accountRef: acctRef,
-      accountName: acctLabel,
+      paymentMode: pm.paymentMode,
+      accountRef: pm.accountRef,
+      accountName: pm.accountName,
+      balanceApplied: appliedNow,
+      linkedReceivableId: linkedRec ? linkedRec.id : "",
       notes,
       updatedAt: new Date().toISOString()
     };
     store.moneyTxns[id] = txn;
-
-    // Auto-update Bank Account balance or Credit Card utilized limit on new entry
-    let acctTouched = false;
-    if (!editId && autoBal && acctRef) {
-      acctTouched = applyTxnToAccountBalance(acctRef, txn.type, roundedAmt);
-    }
     persistLocal();
-    if (acctTouched) await saveMoneyAccountsToGitHub(`Auto-adjust balance for ${title}`);
+
+    if (acctTouched) await saveMoneyAccountsToGitHub(`Adjust balance for ${title} (${pm.accountName})`);
+    if (recTouched) await saveReceivablesToGitHub(`${editId ? "Update" : "Add"} money lent via Expense: ${lentPerson || title}`);
 
     const yr = dateVal.slice(0, 4);
+    const shouldPromptReturnDate = Boolean(isLentExp && linkedRec && !lentExpectedDate && !editId);
     clearTxnEdit();
     setMoneyEntryType(moneyState.entryType);
     renderCurrentView();
@@ -7243,24 +7582,36 @@
         }
         await commitMoneyYearPatch(yr, merged => { merged[id] = txn; }, `${editId ? "Update" : "Add"} ${txn.type}: ${title} (${fmtMoney(amount)})`);
         persistLocal();
-        toast(`Saved ${fmtMoney(amount)} to GitHub (data/money_${yr}.json)!`);
       } catch (err) {
         toast("Saved locally; GitHub sync warning: " + err.message);
       }
+    }
+
+    if (withCalendar && linkedRec && linkedRec.expectedReturnDate) {
+      exportReceivablesToIcs([linkedRec], `Call_${linkedRec.person.replace(/[^a-z0-9]+/gi, "_")}_${linkedRec.expectedReturnDate}.ics`);
+    } else if (shouldPromptReturnDate) {
+      toast(`Saved ${fmtMoney(roundedAmt)} lent to ${linkedRec.person}! Now set the Expected Return Date.`);
+      openSetReturnDateModal(linkedRec.id);
+    } else if (isLentExp && linkedRec) {
+      toast(`Saved ${fmtMoney(roundedAmt)} lent to ${linkedRec.person} in Expenses & Money Lent (Return: ${linkedRec.expectedReturnDate})!`);
     } else {
-      toast(`Saved ${fmtMoney(amount)} locally!`);
+      toast(ghCfg && ghConnected ? `Saved ${fmtMoney(roundedAmt)} to GitHub (data/money_${yr}.json)!` : `Saved ${fmtMoney(roundedAmt)} locally!`);
     }
   }
-  document.getElementById("btnMnSaveTxn").addEventListener("click", saveMoneyTransaction);
+  document.getElementById("btnMnSaveTxn").addEventListener("click", () => saveMoneyTransaction(false));
+  document.getElementById("btnMnSaveTxnCal").addEventListener("click", () => saveMoneyTransaction(true));
 
-  // Save Money Given (Receivable) — optionally also download Calendar (.ics) reminder immediately
+  // Save Money Given (Receivable) — supports Past Lending (no bank deduction) vs Giving Now (deducts from chosen Bank/Card)
   async function saveMoneyReceivable(withCalendar) {
     const editId = document.getElementById("mnEditRecId").value;
     const person = document.getElementById("mnRecPerson").value.trim();
+    const relation = document.getElementById("mnRecRelation").value || "Friend";
     const phone = document.getElementById("mnRecPhone").value.trim();
     const rawAmt = String(document.getElementById("mnRecAmount").value || "").replace(/,/g, "").trim();
     const amount = parseFloat(rawAmt);
-    const mode = document.getElementById("mnRecMode").value;
+    const payVal = document.getElementById("mnRecPayMethod").value || "other:Cash";
+    const pm = parsePayMethodSelection(payVal);
+    const isPastEntry = (moneyState.recTiming === "past");
     const dateGiven = document.getElementById("mnRecDateGiven").value || todayStr();
     const expectedReturnDate = document.getElementById("mnRecExpected").value;
     const reminderTime = (document.getElementById("mnRecRemTime").value || "10:00").trim();
@@ -7269,32 +7620,64 @@
     if (!person) { toast("Enter the person's name."); return; }
     if (isNaN(amount) || amount <= 0) { toast("Enter a valid positive amount (₹)."); return; }
 
+    const roundedAmt = Math.round(amount * 100) / 100;
     let savedRec = null;
+    let acctTouched = false;
+
     if (editId) {
       savedRec = store.moneyReceivables.find(r => r.id === editId);
       if (savedRec) {
+        // Reverse previous balance deduction if any
+        if (savedRec.deductedFromRef && !savedRec.isPastEntry) {
+          if (reverseTxnFromAccountBalance(savedRec.deductedFromRef, "expense", Number(savedRec.amount) || 0)) {
+            acctTouched = true;
+          }
+        }
         savedRec.person = person;
+        savedRec.relation = relation;
         savedRec.phone = phone;
-        savedRec.amount = Math.round(amount * 100) / 100;
-        savedRec.paymentMode = mode;
+        savedRec.amount = roundedAmt;
+        savedRec.paymentMode = pm.paymentMode;
+        savedRec.accountRef = pm.accountRef;
+        savedRec.accountName = pm.accountName;
+        savedRec.isPastEntry = isPastEntry;
+        savedRec.deductedFromRef = "";
         savedRec.dateGiven = dateGiven;
         savedRec.expectedReturnDate = expectedReturnDate;
         savedRec.reminderTime = /^\d{1,2}:\d{2}$/.test(reminderTime) ? reminderTime : "10:00";
         savedRec.notes = notes;
+        if (!isPastEntry && pm.accountRef) {
+          if (applyTxnToAccountBalance(pm.accountRef, "expense", roundedAmt)) {
+            savedRec.deductedFromRef = pm.accountRef;
+            acctTouched = true;
+          }
+        }
         const ret = Number(savedRec.returnedAmount) || 0;
         savedRec.status = ret >= savedRec.amount ? "Returned" : (ret > 0 ? "Partial" : "Pending");
       }
     } else {
+      let deductedFromRef = "";
+      if (!isPastEntry && pm.accountRef) {
+        if (applyTxnToAccountBalance(pm.accountRef, "expense", roundedAmt)) {
+          deductedFromRef = pm.accountRef;
+          acctTouched = true;
+        }
+      }
       savedRec = {
         id: makeId("rec"),
         person,
+        relation,
         phone,
-        amount: Math.round(amount * 100) / 100,
+        amount: roundedAmt,
         returnedAmount: 0,
         dateGiven,
         expectedReturnDate,
         reminderTime: /^\d{1,2}:\d{2}$/.test(reminderTime) ? reminderTime : "10:00",
-        paymentMode: mode,
+        paymentMode: pm.paymentMode,
+        accountRef: pm.accountRef,
+        accountName: pm.accountName,
+        isPastEntry,
+        deductedFromRef,
         notes,
         status: "Pending",
         returns: []
@@ -7302,24 +7685,20 @@
       store.moneyReceivables.unshift(savedRec);
     }
 
-    const deductBankId = !editId ? (document.getElementById("mnRecBankRef").value || "") : "";
-    if (deductBankId) {
-      const bk = (store.moneyAccounts.banks || []).find(b => b.id === deductBankId);
-      if (bk) {
-        bk.balance = Math.round(((Number(bk.balance) || 0) - amount) * 100) / 100;
-        bk.updatedAt = todayStr();
-        await saveMoneyAccountsToGitHub(`Deduct lent amount (${fmtMoney(amount)}) from ${bk.name}`);
-      }
+    if (acctTouched) {
+      await saveMoneyAccountsToGitHub(`Adjust balance for money lent to ${person}`);
     }
     clearRecEdit();
     moneyState.subView = "receivables";
     setMoneyEntryType("lent");
-    await saveReceivablesToGitHub(`${editId ? "Update" : "Add"} money lent to ${person} (${fmtMoney(amount)})`);
+    await saveReceivablesToGitHub(`${editId ? "Update" : "Add"} ${isPastEntry ? "past " : ""}money lent to ${person} (${fmtMoney(roundedAmt)})`);
     renderCurrentView();
     if (withCalendar && savedRec) {
       exportReceivablesToIcs([savedRec], `Reminder_${person.replace(/[^a-z0-9]+/gi, "_")}.ics`);
     } else {
-      toast(`Saved ${fmtMoney(amount)} lent to ${person}!`);
+      toast(isPastEntry
+        ? `Saved past lending of ${fmtMoney(roundedAmt)} to ${person} (bank balance untouched)!`
+        : `Saved ${fmtMoney(roundedAmt)} lent to ${person}${savedRec.deductedFromRef ? " & deducted from " + pm.accountName : ""}!`);
     }
   }
   document.getElementById("btnMnSaveRec").addEventListener("click", () => saveMoneyReceivable(false));
@@ -7403,17 +7782,32 @@
   }
 
   // ==================== RENDER VIEW 6: MONEY TRACKER ====================
+  function txnMatchesPayFilter(t, filterVal) {
+    if (!filterVal || filterVal === "all") return true;
+    if (filterVal.startsWith("bank:") || filterVal.startsWith("card:")) {
+      if (t.accountRef === filterVal || t.fromAccountRef === filterVal || t.toAccountRef === filterVal) return true;
+      const nm = getAccountDisplayName(filterVal).toLowerCase();
+      return Boolean(nm && ((t.accountName || "").toLowerCase() === nm || (t.paymentMode || "").toLowerCase() === nm));
+    }
+    if (filterVal.startsWith("other:")) {
+      const m = filterVal.slice(6).toLowerCase();
+      return !t.accountRef && ((t.paymentMode || "").toLowerCase() === m || (m.startsWith("upi") && (t.paymentMode || "").toLowerCase() === "upi"));
+    }
+    return (t.paymentMode || "") === filterVal;
+  }
+
   function getFilteredMoneyTxns() {
     const q = moneyState.search.toLowerCase();
     return Object.values(store.moneyTxns || {}).filter(t => {
       if (!t || !t.date) return false;
       if (moneyState.fType !== "all" && t.type !== moneyState.fType) return false;
       if (moneyState.fCat !== "all" && (t.category || "").toLowerCase() !== moneyState.fCat.toLowerCase()) return false;
+      if (!txnMatchesPayFilter(t, moneyState.fPayMethod)) return false;
       const di = parseDateInfo(t.date);
       if (moneyState.fYear !== "all" && di.year !== Number(moneyState.fYear)) return false;
       if (moneyState.fMonth !== "all" && di.month !== Number(moneyState.fMonth)) return false;
       if (q) {
-        const hay = `${t.title || ""} ${t.category || ""} ${t.notes || ""} ${t.paymentMode || ""}`.toLowerCase();
+        const hay = `${t.title || ""} ${t.category || ""} ${t.notes || ""} ${t.paymentMode || ""} ${t.accountName || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -7431,6 +7825,7 @@
     document.getElementById("mnRecFilters").style.display = moneyState.subView === "receivables" ? "flex" : "none";
     document.getElementById("mnFType").value = moneyState.fType;
     document.getElementById("mnFCat").value = moneyState.fCat;
+    document.getElementById("mnFPayMethod").value = moneyState.fPayMethod;
     document.getElementById("mnFMonth").value = moneyState.fMonth;
     document.getElementById("mnFYear").value = moneyState.fYear;
     document.getElementById("mnRecStatusF").value = moneyState.recStatus;
@@ -7494,30 +7889,41 @@
     }
 
     const typeBadge = t => t === "income" ? `<span class="badge b-inc">Income</span>`
-      : (t === "investment" ? `<span class="badge b-inv">Invested</span>` : `<span class="badge b-exp">Expense</span>`);
+      : (t === "investment" ? `<span class="badge b-inv">Invested</span>`
+        : (t === "card_payment" ? `<span class="badge b-bill">Card Bill</span>` : `<span class="badge b-exp">Expense</span>`));
 
     body.innerHTML = `<div class="tx-list">${txns.map(t => {
       const prefix = t.type === "income" ? "+" : (t.type === "expense" ? "-" : "");
+      const acctTxt = t.type === "card_payment"
+        ? `${t.fromAccountName || "Bank"} → ${t.toAccountName || "Card"}`
+        : (t.accountName || t.paymentMode || "—");
+      const linkedRec = t.linkedReceivableId ? (store.moneyReceivables || []).find(r => r.id === t.linkedReceivableId) : null;
+      const recLine = linkedRec
+        ? `<div style="font-size:0.71rem;color:var(--muted);margin-top:2px">Lent to <strong>${esc(linkedRec.person)}</strong> · Return: ${linkedRec.expectedReturnDate ? daysLeftLabel(linkedRec.expectedReturnDate) : `<span style="color:#d97706;font-weight:700">Not set</span>`}${linkedRec.status === "Returned" ? ` · <span style="color:var(--prod);font-weight:700">Returned ✓</span>` : ""}</div>`
+        : "";
       return `<div class="tx-row type-${t.type}">
         <span class="slot-time">${t.date}</span>
         <div>${typeBadge(t.type)}</div>
         <div>
           <strong style="color:var(--text)">${esc(t.title)}</strong>
+          ${recLine}
           ${t.notes ? `<div style="font-size:0.71rem;color:var(--muted)">${esc(t.notes)}</div>` : ""}
         </div>
-        <div>${renderMoneyCatBadge(t.category, t.type)}</div>
-        <span style="font-size:0.72rem;color:var(--muted);font-weight:600">${esc(t.accountName || t.paymentMode || "—")}</span>
+        <div>${t.type === "card_payment" ? `<span class="cat-badge"><span class="cat-dot" style="background:#6366f1"></span>Card Bill</span>` : renderMoneyCatBadge(t.category, t.type)}</div>
+        <span style="font-size:0.72rem;color:var(--muted);font-weight:600">${esc(acctTxt)}</span>
         <div class="tx-amt ${t.type}">${prefix}${fmtMoney(t.amount)}</div>
-        <div style="display:flex;gap:4px">
-          <button class="btn-xs tx-edit" data-id="${t.id}">Edit</button>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">
+          ${linkedRec && linkedRec.status !== "Returned" ? `<button class="btn-xs primary tx-ret-date" data-rid="${linkedRec.id}" title="Set or update Expected Return Date &amp; Calendar reminder">📅 Return Date</button>` : ""}
+          ${t.type !== "card_payment" ? `<button class="btn-xs tx-edit" data-id="${t.id}">Edit</button>` : ""}
           <button class="btn-xs danger tx-del" data-id="${t.id}">✕</button>
         </div>
       </div>`;
     }).join("")}</div>`;
 
+    body.querySelectorAll(".tx-ret-date").forEach(b => b.addEventListener("click", () => openSetReturnDateModal(b.dataset.rid)));
     body.querySelectorAll(".tx-edit").forEach(b => b.addEventListener("click", () => {
       const t = store.moneyTxns[b.dataset.id];
-      if (!t) return;
+      if (!t || t.type === "card_payment") return;
       clearRecEdit();
       setMoneyEntryType(t.type);
       document.getElementById("mnEditTxnId").value = t.id;
@@ -7526,9 +7932,21 @@
       document.getElementById("mnAmount").value = String(t.amount);
       refreshMoneyCategoryDropdowns();
       document.getElementById("mnCat").value = t.category;
-      document.getElementById("mnMode").value = t.paymentMode || "UPI";
+      const paySel = document.getElementById("mnPayMethod");
+      const targetPay = t.accountRef || ("other:" + (t.paymentMode || "Cash"));
+      if ([...paySel.options].some(o => o.value === targetPay)) paySel.value = targetPay;
+      document.getElementById("chkMnAutoBal").checked = t.balanceApplied !== false;
       document.getElementById("mnTitle").value = t.title || "";
       document.getElementById("mnNotes").value = t.notes || "";
+      const linkedRec = t.linkedReceivableId ? (store.moneyReceivables || []).find(r => r.id === t.linkedReceivableId) : null;
+      if (linkedRec) {
+        document.getElementById("mnLentPerson").value = linkedRec.person || "";
+        document.getElementById("mnLentRelation").value = linkedRec.relation || "Friend";
+        document.getElementById("mnLentPhone").value = linkedRec.phone || "";
+        document.getElementById("mnLentExpected").value = linkedRec.expectedReturnDate || "";
+        document.getElementById("mnLentRemTime").value = linkedRec.reminderTime || "10:00";
+      }
+      syncTxnLentUI();
       document.getElementById("btnMnCancelEdit").style.display = "inline-block";
       document.getElementById("btnMnSaveTxn").textContent = "Update Entry";
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -7538,8 +7956,24 @@
       const t = store.moneyTxns[b.dataset.id];
       if (!t || !confirm(`Delete "${t.title}" (${fmtMoney(t.amount)})?`)) return;
       const yr = t.date.slice(0, 4);
+      let acctTouched = false;
+      if (t.type === "card_payment" && t.balanceApplied) {
+        // Reverse card bill payment: add back to bank & add back to card utilized
+        if (t.fromAccountRef && reverseTxnFromAccountBalance(t.fromAccountRef, "expense", Number(t.amount) || 0)) acctTouched = true;
+        if (t.toAccountRef && reverseTxnFromAccountBalance(t.toAccountRef, "income", Number(t.amount) || 0)) acctTouched = true;
+      } else if (t.balanceApplied && t.accountRef) {
+        if (reverseTxnFromAccountBalance(t.accountRef, t.type, Number(t.amount) || 0)) acctTouched = true;
+      }
+      let recRemoved = false;
+      if (t.linkedReceivableId) {
+        const beforeLen = (store.moneyReceivables || []).length;
+        store.moneyReceivables = (store.moneyReceivables || []).filter(r => r.id !== t.linkedReceivableId);
+        if (store.moneyReceivables.length !== beforeLen) recRemoved = true;
+      }
       delete store.moneyTxns[t.id];
       persistLocal();
+      if (acctTouched) await saveMoneyAccountsToGitHub(`Restore balance after deleting ${t.title}`);
+      if (recRemoved) await saveReceivablesToGitHub(`Remove linked receivable for deleted expense: ${t.title}`);
       renderMoneyView();
       if (ghCfg && ghConnected) {
         try {
@@ -7547,7 +7981,7 @@
           persistLocal();
         } catch (err) { toast("GitHub delete warning: " + err.message); }
       }
-      toast("Entry deleted.");
+      toast(acctTouched ? "Entry deleted & account balance restored." : "Entry deleted.");
     }));
   }
 
@@ -7595,7 +8029,9 @@
           <div>
             <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
               <span class="rec-person">${esc(r.person)}</span>
+              ${r.relation ? `<span class="badge b-q0">${esc(r.relation)}</span>` : ""}
               ${stBadge}
+              ${r.isPastEntry ? `<span class="badge b-past" title="Past lending — bank balance was not reduced">Past Entry</span>` : ""}
             </div>
             ${r.phone ? `<div style="font-size:0.74rem;color:var(--muted);margin-top:2px"><a href="tel:${esc(r.phone)}" style="color:var(--primary);text-decoration:none;font-weight:700">📞 ${esc(r.phone)}</a></div>` : ""}
           </div>
@@ -7616,7 +8052,7 @@
         ${r.notes ? `<div style="font-size:0.75rem;color:var(--muted)">${esc(r.notes)}</div>` : ""}
 
         <div class="rec-actions">
-          ${!isDone ? `<button class="btn-xs primary rec-cal" data-id="${r.id}" title="Download .ics reminder to call ${esc(r.person)}">📅 Add to Calendar (.ics)</button>` : ""}
+          ${!isDone && !r.expectedReturnDate ? `<button class="btn-xs primary rec-set-dt" data-id="${r.id}">📅 Set Return Date</button>` : ""}${!isDone && r.expectedReturnDate ? `<button class="btn-xs primary rec-cal" data-id="${r.id}" title="Download .ics reminder to call ${esc(r.person)}">📅 Add to Calendar (.ics)</button>` : ""}
           ${!isDone ? `<button class="btn-xs rec-ret" data-id="${r.id}">✓ Record Return</button>` : ""}
           <button class="btn-xs rec-edit" data-id="${r.id}">Edit</button>
           <button class="btn-xs danger rec-del" data-id="${r.id}">Delete</button>
@@ -7624,6 +8060,7 @@
       </div>`;
     }).join("")}</div>`;
 
+    body.querySelectorAll(".rec-set-dt").forEach(b => b.addEventListener("click", () => openSetReturnDateModal(b.dataset.id)));
     body.querySelectorAll(".rec-cal").forEach(b => b.addEventListener("click", () => {
       const r = store.moneyReceivables.find(x => x.id === b.dataset.id);
       if (r) exportReceivablesToIcs([r], `Call_${r.person.replace(/[^a-z0-9]+/gi, "_")}_${r.expectedReturnDate || todayStr()}.ics`);
@@ -7637,9 +8074,15 @@
       document.getElementById("mnEditRecId").value = r.id;
       document.getElementById("mnFormTitle").textContent = `Edit Money Given to ${r.person}`;
       document.getElementById("mnRecPerson").value = r.person || "";
+      document.getElementById("mnRecRelation").value = r.relation || "Friend";
       document.getElementById("mnRecPhone").value = r.phone || "";
       document.getElementById("mnRecAmount").value = String(r.amount || "");
-      document.getElementById("mnRecMode").value = r.paymentMode || "UPI";
+      moneyState.recTiming = r.isPastEntry ? "past" : "new";
+      syncRecTimingUI();
+      refreshMoneyCategoryDropdowns();
+      const rp = document.getElementById("mnRecPayMethod");
+      const targetP = r.accountRef || ("other:" + (r.paymentMode || "Cash"));
+      if ([...rp.options].some(o => o.value === targetP)) rp.value = targetP;
       document.getElementById("mnRecDateGiven").value = r.dateGiven || todayStr();
       document.getElementById("mnRecExpected").value = r.expectedReturnDate || "";
       document.getElementById("mnRecRemTime").value = r.reminderTime || "10:00";
@@ -7651,7 +8094,15 @@
     body.querySelectorAll(".rec-del").forEach(b => b.addEventListener("click", async () => {
       const r = store.moneyReceivables.find(x => x.id === b.dataset.id);
       if (!r || !confirm(`Delete receivable record for "${r.person}" (${fmtMoney(r.amount)})?`)) return;
+      let acctTouched = false;
+      if (r.deductedFromRef && !r.isPastEntry) {
+        const unreturned = Math.max(0, (Number(r.amount) || 0) - (Number(r.returnedAmount) || 0));
+        if (unreturned > 0 && reverseTxnFromAccountBalance(r.deductedFromRef, "expense", unreturned)) {
+          acctTouched = true;
+        }
+      }
       store.moneyReceivables = store.moneyReceivables.filter(x => x.id !== r.id);
+      if (acctTouched) await saveMoneyAccountsToGitHub(`Restore balance after deleting loan to ${r.person}`);
       await saveReceivablesToGitHub(`Delete receivable: ${r.person}`);
       renderCurrentView();
       toast("Receivable deleted.");
@@ -7666,10 +8117,13 @@
     const bal = Math.max(0, (Number(r.amount) || 0) - (Number(r.returnedAmount) || 0));
     document.getElementById("retRecId").value = r.id;
     document.getElementById("recRetSub").textContent = `${r.person} — Pending balance: ${fmtMoney(bal)} (Total given: ${fmtMoney(r.amount)})`;
+    refreshMoneyCategoryDropdowns();
     document.getElementById("retAmount").value = String(bal);
     document.getElementById("retDate").value = todayStr();
-    document.getElementById("retMode").value = r.paymentMode || "UPI";
+    const rp = document.getElementById("retPayMethod");
+    if (r.accountRef && [...rp.options].some(o => o.value === r.accountRef)) rp.value = r.accountRef;
     document.getElementById("retNote").value = "";
+    document.getElementById("retAddToBank").checked = true;
     document.getElementById("retAlsoIncome").checked = false;
     recReturnModal.classList.add("open");
   }
@@ -7684,13 +8138,29 @@
     const amt = parseFloat(String(document.getElementById("retAmount").value || "").replace(/,/g, ""));
     if (isNaN(amt) || amt <= 0) { toast("Enter a valid returned amount."); return; }
     const dt = document.getElementById("retDate").value || todayStr();
-    const mode = document.getElementById("retMode").value;
+    const pm = parsePayMethodSelection(document.getElementById("retPayMethod").value);
     const note = document.getElementById("retNote").value.trim();
+    const addToBank = document.getElementById("retAddToBank").checked;
     const alsoIncome = document.getElementById("retAlsoIncome").checked;
+    const roundedAmt = Math.round(amt * 100) / 100;
+
+    let balApplied = false;
+    if (addToBank && pm.accountRef) {
+      if (applyTxnToAccountBalance(pm.accountRef, "income", roundedAmt)) balApplied = true;
+    }
 
     if (!Array.isArray(r.returns)) r.returns = [];
-    r.returns.push({ id: makeId("ret"), date: dt, amount: Math.round(amt * 100) / 100, paymentMode: mode, note });
-    r.returnedAmount = Math.round(((Number(r.returnedAmount) || 0) + amt) * 100) / 100;
+    r.returns.push({
+      id: makeId("ret"),
+      date: dt,
+      amount: roundedAmt,
+      paymentMode: pm.paymentMode,
+      accountRef: pm.accountRef,
+      accountName: pm.accountName,
+      balanceApplied: balApplied,
+      note
+    });
+    r.returnedAmount = Math.round(((Number(r.returnedAmount) || 0) + roundedAmt) * 100) / 100;
     r.status = r.returnedAmount >= (Number(r.amount) || 0) ? "Returned" : "Partial";
     recReturnModal.classList.remove("open");
 
@@ -7698,8 +8168,9 @@
       const txId = makeId("tx");
       const tx = {
         id: txId, date: dt, type: "income", category: "Money Received / Gift",
-        title: `Returned by ${r.person}`, amount: Math.round(amt * 100) / 100,
-        paymentMode: mode, notes: note || `Loan repayment from ${r.person}`, linkedReceivableId: r.id,
+        title: `Returned by ${r.person}`, amount: roundedAmt,
+        paymentMode: pm.paymentMode, accountRef: pm.accountRef, accountName: pm.accountName,
+        balanceApplied: false, notes: note || `Loan repayment from ${r.person}`, linkedReceivableId: r.id,
         updatedAt: new Date().toISOString()
       };
       store.moneyTxns[txId] = tx;
@@ -7708,10 +8179,59 @@
       }
     }
 
-    await saveReceivablesToGitHub(`Recorded ${fmtMoney(amt)} return from ${r.person}`);
+    if (balApplied) await saveMoneyAccountsToGitHub(`Add ${fmtMoney(roundedAmt)} returned by ${r.person} to ${pm.accountName}`);
+    await saveReceivablesToGitHub(`Recorded ${fmtMoney(roundedAmt)} return from ${r.person}`);
     renderCurrentView();
-    toast(`Recorded ${fmtMoney(amt)} returned by ${r.person}!`);
+    toast(`Recorded ${fmtMoney(roundedAmt)} returned by ${r.person}${balApplied ? " & added to " + pm.accountName : ""}!`);
   });
+
+  // ==================== SET EXPECTED RETURN DATE MODAL ====================
+  const setReturnDateModal = document.getElementById("setReturnDateModal");
+
+  function openSetReturnDateModal(recId) {
+    const r = (store.moneyReceivables || []).find(x => x.id === recId);
+    if (!r) return;
+    const bal = Math.max(0, (Number(r.amount) || 0) - (Number(r.returnedAmount) || 0));
+    document.getElementById("srdRecId").value = r.id;
+    document.getElementById("setRetDateSub").textContent =
+      `Saved ${fmtMoney(r.amount)} lent to ${r.person} (${bal > 0 ? fmtMoney(bal) + " pending" : "settled"}). Enter the expected return date below.`;
+    document.getElementById("srdPerson").value = r.person || "";
+    document.getElementById("srdPhone").value = r.phone || "";
+    document.getElementById("srdExpectedDate").value = r.expectedReturnDate || addDays(r.dateGiven || todayStr(), 14);
+    document.getElementById("srdRemTime").value = r.reminderTime || "10:00";
+    setReturnDateModal.classList.add("open");
+  }
+
+  document.getElementById("btnCloseSetRetModal").addEventListener("click", () => setReturnDateModal.classList.remove("open"));
+  document.getElementById("btnCancelSetRetModal").addEventListener("click", () => setReturnDateModal.classList.remove("open"));
+  setReturnDateModal.addEventListener("click", e => { if (e.target === setReturnDateModal) setReturnDateModal.classList.remove("open"); });
+
+  async function saveSetReturnDate(withCalendar) {
+    const recId = document.getElementById("srdRecId").value;
+    const r = (store.moneyReceivables || []).find(x => x.id === recId);
+    if (!r) return;
+    const person = document.getElementById("srdPerson").value.trim() || r.person;
+    const phone = document.getElementById("srdPhone").value.trim();
+    const expDate = document.getElementById("srdExpectedDate").value;
+    const remTime = (document.getElementById("srdRemTime").value || "10:00").trim();
+    if (!expDate) { toast("Pick an Expected Return Date first."); return; }
+
+    r.person = person;
+    r.phone = phone;
+    r.expectedReturnDate = expDate;
+    r.reminderTime = /^\d{1,2}:\d{2}$/.test(remTime) ? remTime : "10:00";
+    setReturnDateModal.classList.remove("open");
+
+    await saveReceivablesToGitHub(`Set expected return date (${expDate}) for ${r.person}`);
+    renderCurrentView();
+    if (withCalendar) {
+      exportReceivablesToIcs([r], `Call_${r.person.replace(/[^a-z0-9]+/gi, "_")}_${expDate}.ics`);
+    } else {
+      toast(`Expected return date set to ${expDate} for ${r.person}!`);
+    }
+  }
+  document.getElementById("btnSaveSetRetOnly").addEventListener("click", () => saveSetReturnDate(false));
+  document.getElementById("btnSaveSetRetCal").addEventListener("click", () => saveSetReturnDate(true));
 
   // ==================== MONEY CATEGORY MANAGER MODAL ====================
   const moneyCatModal = document.getElementById("moneyCatModal");
@@ -7883,8 +8403,9 @@
   function mdFilterTxns(opts = {}) {
     return Object.values(store.moneyTxns || {}).filter(t => {
       if (!t || !t.date) return false;
+      if (t.type === "card_payment") return false; // Exclude internal bank->card bill transfers from spend/income totals
       if (!opts.ignorePeriod && !mdMatchesPeriod(t.date)) return false;
-      if (mdState.payMode !== "all" && t.paymentMode !== mdState.payMode) return false;
+      if (!txnMatchesPayFilter(t, mdState.payMode)) return false;
       return true;
     });
   }
@@ -7901,7 +8422,7 @@
     // Net lent out during period (lent in period minus returns received in period)
     let lentInPeriod = 0, retInPeriod = 0;
     (store.moneyReceivables || []).forEach(r => {
-      if (r.dateGiven && (!periodMatchFn || periodMatchFn(r.dateGiven))) {
+      if (!r.isPastEntry && !r.linkedTxnId && r.dateGiven && (!periodMatchFn || periodMatchFn(r.dateGiven))) {
         lentInPeriod += Number(r.amount) || 0;
       }
       (r.returns || []).forEach(rt => {
@@ -7927,6 +8448,7 @@
 
   function renderMoneyDashboard() {
     populateMoneyPeriodSelects();
+    refreshMoneyCategoryDropdowns();
 
     // Sync controls
     document.getElementById("mdPeriodMode").querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === mdState.periodMode));
@@ -7951,7 +8473,7 @@
     const prevFn = mdPrevPeriodMatcher();
     let prev = null;
     if (prevFn) {
-      const prevTxns = Object.values(store.moneyTxns || {}).filter(t => t && t.date && prevFn(t.date) && (mdState.payMode === "all" || t.paymentMode === mdState.payMode));
+      const prevTxns = Object.values(store.moneyTxns || {}).filter(t => t && t.date && t.type !== "card_payment" && prevFn(t.date) && txnMatchesPayFilter(t, mdState.payMode));
       if (prevTxns.length) prev = calcMoneyTotals(prevTxns, prevFn);
     }
 
@@ -8237,12 +8759,13 @@
           </div>
         </div>
         <div style="display:flex;gap:5px;flex-wrap:wrap">
-          <button class="btn-xs primary md-rec-cal" data-id="${r.id}">📅 Add to Calendar</button>
+          ${r.expectedReturnDate ? `<button class="btn-xs primary md-rec-cal" data-id="${r.id}">📅 Add to Calendar</button>` : `<button class="btn-xs primary md-rec-set-dt" data-id="${r.id}">📅 Set Return Date</button>`}
           <button class="btn-xs md-rec-ret" data-id="${r.id}">✓ Return</button>
         </div>
       </div>`;
     }).join("")}</div>`;
 
+    box.querySelectorAll(".md-rec-set-dt").forEach(b => b.addEventListener("click", () => openSetReturnDateModal(b.dataset.id)));
     box.querySelectorAll(".md-rec-cal").forEach(b => b.addEventListener("click", () => {
       const r = store.moneyReceivables.find(x => x.id === b.dataset.id);
       if (r) exportReceivablesToIcs([r], `Call_${r.person.replace(/[^a-z0-9]+/gi, "_")}_${r.expectedReturnDate || todayStr()}.ics`);
@@ -8256,10 +8779,13 @@
     const map = new Map();
     let tot = 0;
     expTxns.forEach(t => {
-      const m = t.paymentMode || "Other", a = Number(t.amount) || 0;
+      const ref = t.accountRef || "";
+      const lbl = t.accountName || t.paymentMode || "Other";
+      const k = ref || ("other:" + lbl);
+      const a = Number(t.amount) || 0;
       tot += a;
-      if (!map.has(m)) map.set(m, { mode: m, amt: 0, cnt: 0 });
-      const st = map.get(m); st.amt += a; st.cnt++;
+      if (!map.has(k)) map.set(k, { key: k, ref, mode: lbl, amt: 0, cnt: 0 });
+      const st = map.get(k); st.amt += a; st.cnt++;
     });
     const rows = [...map.values()].sort((a, b) => b.amt - a.amt);
     if (!rows.length) {
@@ -8268,13 +8794,18 @@
     }
     const maxA = Math.max(1, rows[0].amt);
     box.innerHTML = `<div class="bar-list">${rows.map((r, i) => {
-      const col = COLOR_SWATCHES[i % COLOR_SWATCHES.length];
-      return `<div class="bar-row" style="cursor:default">
-        <span style="font-weight:700;font-size:0.78rem">${esc(r.mode)} <span style="color:var(--muted);font-weight:600">(${r.cnt})</span></span>
+      const col = getAccountColor(r.ref) || COLOR_SWATCHES[i % COLOR_SWATCHES.length];
+      const icon = r.ref.startsWith("bank:") ? "🏦 " : (r.ref.startsWith("card:") ? "💳 " : "");
+      return `<div class="bar-row ${r.ref ? "md-pm-hist" : ""}" data-ref="${esc(r.ref)}" style="cursor:${r.ref ? "pointer" : "default"}" title="${r.ref ? "Click to open transaction history for " + esc(r.mode) : ""}">
+        <span style="font-weight:700;font-size:0.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${icon}${esc(r.mode)} <span style="color:var(--muted);font-weight:600">(${r.cnt})</span></span>
         <div class="bar-track"><span style="width:${(r.amt / maxA * 100).toFixed(1)}%;background:${col}"></span></div>
-        <span style="text-align:right;font-size:0.75rem;font-weight:700">${fmtMoneyShort(r.amt)} <span style="color:var(--muted)">(${Math.round(r.amt / tot * 100)}%)</span></span>
+        <span style="text-align:right;font-size:0.75rem;font-weight:700;white-space:nowrap">${fmtMoneyShort(r.amt)} <span style="color:var(--muted)">(${Math.round(r.amt / tot * 100)}%)</span></span>
       </div>`;
     }).join("")}</div>`;
+
+    box.querySelectorAll(".md-pm-hist").forEach(row => {
+      row.addEventListener("click", () => { if (row.dataset.ref) openAcctHistoryModal(row.dataset.ref); });
+    });
   }
 
   function renderMdComparisonTable() {
@@ -8356,10 +8887,11 @@
   document.getElementById("mnSearch").addEventListener("input", e => { moneyState.search = e.target.value.trim(); renderMoneyLedger(); });
   document.getElementById("mnFType").addEventListener("change", e => { moneyState.fType = e.target.value; moneyState.fCat = "all"; refreshMoneyCategoryDropdowns(); renderMoneyLedger(); });
   document.getElementById("mnFCat").addEventListener("change", e => { moneyState.fCat = e.target.value; renderMoneyLedger(); });
+  document.getElementById("mnFPayMethod").addEventListener("change", e => { moneyState.fPayMethod = e.target.value; renderMoneyLedger(); });
   document.getElementById("mnFMonth").addEventListener("change", e => { moneyState.fMonth = e.target.value; renderMoneyLedger(); });
   document.getElementById("mnFYear").addEventListener("change", e => { moneyState.fYear = e.target.value; renderMoneyLedger(); });
   document.getElementById("mnResetFilters").addEventListener("click", () => {
-    Object.assign(moneyState, { search: "", fType: "all", fCat: "all", fMonth: "all", fYear: "all" });
+    Object.assign(moneyState, { search: "", fType: "all", fCat: "all", fPayMethod: "all", fMonth: "all", fYear: "all" });
     document.getElementById("mnSearch").value = "";
     renderMoneyView();
   });
@@ -8372,7 +8904,7 @@
     const txns = getFilteredMoneyTxns();
     const lines = ["Date,Type,Category,Description,Amount (INR),Payment Mode,Notes"];
     const q = v => '"' + String(v || "").replace(/"/g, '""') + '"';
-    txns.forEach(t => lines.push([t.date, t.type, q(t.category), q(t.title), t.amount, q(t.paymentMode), q(t.notes)].join(",")));
+    txns.forEach(t => lines.push([t.date, t.type, q(t.category), q(t.title), t.amount, q(t.accountName || t.paymentMode), q(t.notes)].join(",")));
     const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Money_Tracker_Export.csv"; a.click(); URL.revokeObjectURL(a.href);
   });
@@ -8446,6 +8978,120 @@
       return true;
     }
     return false;
+  }
+
+  function reverseTxnFromAccountBalance(ref, txType, amt) {
+    if (!ref || !amt) return false;
+    // Reverse an expense/investment by applying it as income, and reverse income by applying it as expense
+    const oppositeType = (txType === "income") ? "expense" : "income";
+    return applyTxnToAccountBalance(ref, oppositeType, amt);
+  }
+
+  function getAccountColor(ref) {
+    if (!ref) return "";
+    if (ref.startsWith("bank:")) {
+      const b = (store.moneyAccounts.banks || []).find(x => x.id === ref.slice(5));
+      return b ? (b.color || "#1d4ed8") : "";
+    }
+    if (ref.startsWith("card:")) {
+      const c = (store.moneyAccounts.cards || []).find(x => x.id === ref.slice(5));
+      return c ? (c.color || "#1e3a8a") : "";
+    }
+    return "";
+  }
+
+  // Build unified chronological transaction history for any Bank Account ("bank:...") or Credit Card ("card:...")
+  function getAccountHistory(acctRef) {
+    const isCard = acctRef.startsWith("card:");
+    const items = [];
+
+    // 1. Standard transactions & Card Bill Payments
+    Object.values(store.moneyTxns || {}).forEach(t => {
+      if (!t || !t.date) return;
+      const amt = Number(t.amount) || 0;
+      if (t.type === "card_payment") {
+        if (t.fromAccountRef === acctRef) {
+          items.push({
+            date: t.date, kind: "card_payment", badge: "Card Bill", badgeCls: "b-bill",
+            title: t.title || `Paid ${t.toAccountName || "Card"}`,
+            sub: t.notes || "Credit card bill payment",
+            delta: -amt, displayAmt: "-" + fmtMoney(amt), amtCol: "var(--nprod)",
+            sortTs: t.updatedAt || t.date
+          });
+        } else if (t.toAccountRef === acctRef) {
+          items.push({
+            date: t.date, kind: "card_payment", badge: "Bill Paid", badgeCls: "b-inc",
+            title: t.title || `Bill Payment from ${t.fromAccountName || "Bank"}`,
+            sub: t.notes || "Reduced card utilized balance",
+            delta: amt, displayAmt: "-" + fmtMoney(amt) + " due", amtCol: "var(--prod)",
+            sortTs: t.updatedAt || t.date
+          });
+        }
+        return;
+      }
+      if (t.accountRef !== acctRef) return;
+      if (isCard) {
+        const isCredit = (t.type === "income");
+        items.push({
+          date: t.date, kind: t.type,
+          badge: isCredit ? "Refund/Cr" : (t.type === "investment" ? "Invested" : "Spend"),
+          badgeCls: isCredit ? "b-inc" : (t.type === "investment" ? "b-inv" : "b-exp"),
+          title: t.title || t.category || "Transaction",
+          sub: `${t.category || ""}${t.notes ? " · " + t.notes : ""}`,
+          delta: isCredit ? amt : -amt,
+          displayAmt: (isCredit ? "-" : "+") + fmtMoney(amt) + (isCredit ? " cr" : ""),
+          amtCol: isCredit ? "var(--prod)" : "var(--nprod)",
+          sortTs: t.updatedAt || t.date
+        });
+      } else {
+        const isIn = (t.type === "income");
+        items.push({
+          date: t.date, kind: t.type,
+          badge: isIn ? "Credit" : (t.type === "investment" ? "Invested" : "Debit"),
+          badgeCls: isIn ? "b-inc" : (t.type === "investment" ? "b-inv" : "b-exp"),
+          title: t.title || t.category || "Transaction",
+          sub: `${t.category || ""}${t.notes ? " · " + t.notes : ""}`,
+          delta: isIn ? amt : -amt,
+          displayAmt: (isIn ? "+" : "-") + fmtMoney(amt),
+          amtCol: isIn ? "var(--prod)" : "var(--nprod)",
+          sortTs: t.updatedAt || t.date
+        });
+      }
+    });
+
+    // 2. Money Given (Lent) that actually deducted from this account/card + Money Returned into it
+    (store.moneyReceivables || []).forEach(r => {
+      if (!r) return;
+      if (!r.isPastEntry && !r.linkedTxnId && r.deductedFromRef === acctRef) {
+        const amt = Number(r.amount) || 0;
+        items.push({
+          date: r.dateGiven || "", kind: "lent", badge: "Lent", badgeCls: "b-lnt",
+          title: `Lent to ${r.person}${r.relation ? " (" + r.relation + ")" : ""}`,
+          sub: r.notes || "Money given",
+          delta: -amt,
+          displayAmt: (isCard ? "+" : "-") + fmtMoney(amt),
+          amtCol: "var(--nprod)",
+          sortTs: r.dateGiven || ""
+        });
+      }
+      (r.returns || []).forEach(rt => {
+        if (rt && rt.accountRef === acctRef) {
+          const amt = Number(rt.amount) || 0;
+          items.push({
+            date: rt.date || "", kind: "return", badge: "Returned", badgeCls: "b-inc",
+            title: `Returned by ${r.person}`,
+            sub: rt.note || "Loan repayment received",
+            delta: amt,
+            displayAmt: "+" + fmtMoney(amt),
+            amtCol: "var(--prod)",
+            sortTs: rt.date || ""
+          });
+        }
+      });
+    });
+
+    items.sort((a, b) => (a.date < b.date ? 1 : (a.date > b.date ? -1 : String(b.sortTs).localeCompare(String(a.sortTs)))));
+    return items;
   }
 
   function computeAccountsSummary() {
@@ -8672,6 +9318,7 @@
                 <div style="font-size:0.72rem;color:var(--muted)">${esc(b.notes || "Bank Account")}${b.updatedAt ? ` · Updated ${b.updatedAt}` : ""}</div>
               </div>
               <div class="controls" style="gap:4px">
+                <button class="btn-xs primary acct-hist-btn" data-ref="bank:${b.id}">📜 History (${getAccountHistory("bank:" + b.id).length})</button>
                 <button class="btn-xs bk-edit" data-id="${b.id}">Edit</button>
                 <button class="btn-xs danger bk-del" data-id="${b.id}">✕</button>
               </div>
@@ -8745,8 +9392,9 @@
             </div>
 
             <div class="controls" style="justify-content:space-between;padding-top:6px;border-top:1px dashed var(--border)">
-              <div style="display:flex;gap:4px">
+              <div style="display:flex;gap:4px;flex-wrap:wrap">
                 <button class="btn-xs primary btn-save-one-cc" data-id="${c.id}">Save</button>
+                <button class="btn-xs acct-hist-btn" data-ref="card:${c.id}">📜 History (${getAccountHistory("card:" + c.id).length})</button>
                 ${util > 0 ? `<button class="btn-xs cc-pay" data-id="${c.id}">✓ Pay Bill</button>` : ""}
                 ${c.dueDay ? `<button class="btn-xs cc-due-ics" data-id="${c.id}" title="Export monthly due reminder">📅 Due</button>` : ""}
               </div>
@@ -8806,6 +9454,7 @@
       toast(`Saved ${c.name} (Utilized: ${fmtMoney(c.utilized)})!`);
     }));
 
+    body.querySelectorAll(".acct-hist-btn").forEach(b => b.addEventListener("click", () => openAcctHistoryModal(b.dataset.ref)));
     body.querySelectorAll(".bk-edit").forEach(b => b.addEventListener("click", () => openBankModal(b.dataset.id)));
     body.querySelectorAll(".bk-del").forEach(b => b.addEventListener("click", async () => {
       const bk = store.moneyAccounts.banks.find(x => x.id === b.dataset.id);
@@ -8919,7 +9568,10 @@
               <div class="bank-name">${esc(b.name)}${b.last4 ? ` <span style="font-size:0.72rem;color:var(--muted);font-weight:600">••${esc(b.last4)}</span>` : ""}</div>
               <div style="font-size:0.72rem;color:var(--muted)">${esc(b.notes || "Bank Account")}${b.updatedAt ? ` · Updated ${b.updatedAt}` : ""}</div>
             </div>
-            <button class="btn-xs primary md-upd-bk" data-id="${b.id}">Update</button>
+            <div style="display:flex;gap:4px">
+              <button class="btn-xs md-hist-btn" data-ref="bank:${b.id}">📜 History (${getAccountHistory("bank:" + b.id).length})</button>
+              <button class="btn-xs primary md-upd-bk" data-id="${b.id}">Update</button>
+            </div>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
             <div class="bank-bal">${fmtMoney(bal)}</div>
@@ -8929,6 +9581,7 @@
         </div>`;
       }).join("");
       banksEl.querySelectorAll(".md-upd-bk").forEach(btn => btn.addEventListener("click", () => openBankModal(btn.dataset.id)));
+      banksEl.querySelectorAll(".md-hist-btn").forEach(btn => btn.addEventListener("click", () => openAcctHistoryModal(btn.dataset.ref)));
     }
 
     // 3. Shared Credit Limit Pool Banner(s) + Credit Cards Visual Grid
@@ -9011,7 +9664,8 @@
 
           <div class="controls" style="justify-content:space-between;font-size:0.71rem;color:var(--muted)">
             <span>${esc(c.notes || "")}</span>
-            <div style="display:flex;gap:4px">
+            <div style="display:flex;gap:4px;flex-wrap:wrap">
+              <button class="btn-xs md-hist-btn" data-ref="card:${c.id}">📜 History (${getAccountHistory("card:" + c.id).length})</button>
               <button class="btn-xs primary md-upd-cc" data-id="${c.id}">Update</button>
               ${util > 0 ? `<button class="btn-xs md-pay-cc" data-id="${c.id}">✓ Pay</button>` : ""}
               ${c.dueDay ? `<button class="btn-xs md-due-cc" data-id="${c.id}" title="Export monthly bill due reminder">📅</button>` : ""}
@@ -9020,6 +9674,7 @@
         </div>`;
       }).join("");
       cardsEl.querySelectorAll(".md-upd-cc").forEach(btn => btn.addEventListener("click", () => openCardModal(btn.dataset.id)));
+      cardsEl.querySelectorAll(".md-hist-btn").forEach(btn => btn.addEventListener("click", () => openAcctHistoryModal(btn.dataset.ref)));
       cardsEl.querySelectorAll(".md-pay-cc").forEach(btn => btn.addEventListener("click", () => openPayCardModal(btn.dataset.id)));
       cardsEl.querySelectorAll(".md-due-cc").forEach(btn => btn.addEventListener("click", () => {
         const c = store.moneyAccounts.cards.find(x => x.id === btn.dataset.id);
@@ -9162,23 +9817,51 @@
     const bid = document.getElementById("payCardBank").value;
     const td = todayStr();
 
+    const roundedAmt = Math.round(amt * 100) / 100;
     // Allow negative utilized if overpaid (credit balance)
-    c.utilized = Math.round(((Number(c.utilized) || 0) - amt) * 100) / 100;
+    c.utilized = Math.round(((Number(c.utilized) || 0) - roundedAmt) * 100) / 100;
     c.updatedAt = td;
-    let fromName = "";
+    let fromName = "", fromBankName = "External", fromRef = "";
     if (bid) {
       const b = (store.moneyAccounts.banks || []).find(x => x.id === bid);
       if (b) {
-        b.balance = Math.round(((Number(b.balance) || 0) - amt) * 100) / 100;
+        b.balance = Math.round(((Number(b.balance) || 0) - roundedAmt) * 100) / 100;
         b.updatedAt = td;
         fromName = ` from ${b.name}`;
+        fromBankName = b.name;
+        fromRef = "bank:" + b.id;
       }
     }
+    // Log card bill payment into transaction history so both Bank & Card histories track it!
+    const bpId = makeId("tx");
+    const bpTxn = {
+      id: bpId,
+      date: td,
+      type: "card_payment",
+      category: "Credit Card Bill",
+      title: `Card Bill Payment — ${c.name}`,
+      amount: roundedAmt,
+      paymentMode: fromBankName,
+      accountRef: fromRef,
+      accountName: `${fromBankName} → ${c.name}`,
+      fromAccountRef: fromRef,
+      fromAccountName: fromBankName,
+      toAccountRef: "card:" + c.id,
+      toAccountName: c.name,
+      balanceApplied: true,
+      notes: `Paid ${c.name} bill${fromName}`,
+      updatedAt: new Date().toISOString()
+    };
+    store.moneyTxns[bpId] = bpTxn;
+
     payCardModal.classList.remove("open");
-    await saveMoneyAccountsToGitHub(`Paid ${fmtMoney(amt)} for ${c.name}${fromName}`);
+    await saveMoneyAccountsToGitHub(`Paid ${fmtMoney(roundedAmt)} for ${c.name}${fromName}`);
+    if (ghCfg && ghConnected) {
+      try { await commitMoneyYearPatch(td.slice(0, 4), merged => { merged[bpId] = bpTxn; }, `Log card bill payment: ${c.name}`); } catch (e) {}
+    }
     refreshMoneyCategoryDropdowns();
     renderCurrentView();
-    toast(`Paid ${fmtMoney(amt)} towards ${c.name}${fromName}!`);
+    toast(`Paid ${fmtMoney(roundedAmt)} towards ${c.name}${fromName} & logged in history!`);
   });
 
   // Dashboard shortcut buttons
@@ -9192,6 +9875,108 @@
   document.getElementById("btnMdOpenAccts").addEventListener("click", jumpToMoneyAccounts);
   document.getElementById("btnMdEditAccts").addEventListener("click", jumpToMoneyAccounts);
   document.getElementById("btnMdExportCardDues").addEventListener("click", () => exportCardDueRemindersToIcs(store.moneyAccounts.cards, "All_Credit_Card_Bill_Reminders.ics"));
+
+  // ==================== ACCOUNT / CARD TRANSACTION HISTORY MODAL ====================
+  const acctHistoryModal = document.getElementById("acctHistoryModal");
+  let activeHistRef = "";
+
+  function renderAcctHistoryModal() {
+    if (!activeHistRef) return;
+    const isCard = activeHistRef.startsWith("card:");
+    const acctName = getAccountDisplayName(activeHistRef) || "Account";
+    const s = computeAccountsSummary();
+    const allItems = getAccountHistory(activeHistRef);
+
+    // Populate month filter options once per open
+    const mSel = document.getElementById("ahMonthFilter");
+    const months = [...new Set(allItems.map(x => x.date ? x.date.slice(0, 7) : "").filter(Boolean))].sort().reverse();
+    const curM = mSel.value || "all";
+    mSel.innerHTML = `<option value="all">All Months (${allItems.length})</option>` + months.map(ym => {
+      const lbl = `${MONTH_NAMES[Number(ym.slice(5)) - 1]} ${ym.slice(0, 4)}`;
+      return `<option value="${ym}">${lbl}</option>`;
+    }).join("");
+    if (curM === "all" || months.includes(curM)) mSel.value = curM;
+
+    const q = (document.getElementById("ahSearch").value || "").trim().toLowerCase();
+    const mVal = mSel.value;
+    const items = allItems.filter(it => {
+      if (mVal !== "all" && !(it.date || "").startsWith(mVal)) return false;
+      if (q && !`${it.title} ${it.sub} ${it.badge}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    let totalIn = 0, totalOut = 0;
+    items.forEach(it => {
+      if (it.delta >= 0) totalIn += it.delta;
+      else totalOut += Math.abs(it.delta);
+    });
+
+    document.getElementById("ahModalTitle").textContent = `${isCard ? "💳" : "🏦"} ${acctName} — Transaction History`;
+    if (isCard) {
+      const c = (store.moneyAccounts.cards || []).find(x => x.id === activeHistRef.slice(5));
+      const st = c ? s.cardStats[c.id] : null;
+      document.getElementById("ahModalSub").textContent = st
+        ? `${st.isShared ? st.groupName + " Shared Limit: " : "Credit Limit: "}${fmtMoney(st.limit)} · Available: ${fmtMoney(st.available)}`
+        : "Credit Card transaction log";
+      document.getElementById("ahSummaryGrid").innerHTML = `
+        <div class="hist-stat"><div class="hist-stat-lbl">Current Utilized</div><div class="hist-stat-val" style="color:${st && st.utilized < 0 ? "var(--prod)" : "var(--nprod)"}">${st ? fmtMoney(st.utilized) : "—"}</div></div>
+        <div class="hist-stat"><div class="hist-stat-lbl">Total Spends / Charges</div><div class="hist-stat-val" style="color:var(--nprod)">${fmtMoney(totalOut)}</div></div>
+        <div class="hist-stat"><div class="hist-stat-lbl">Bill Payments / Refunds</div><div class="hist-stat-val" style="color:var(--prod)">${fmtMoney(totalIn)}</div></div>
+        <div class="hist-stat"><div class="hist-stat-lbl">Transactions</div><div class="hist-stat-val">${items.length}</div></div>`;
+    } else {
+      const b = (store.moneyAccounts.banks || []).find(x => x.id === activeHistRef.slice(5));
+      document.getElementById("ahModalSub").textContent = b ? `${b.notes || "Bank Account"}${b.last4 ? " ••" + b.last4 : ""}` : "Bank Account statement";
+      document.getElementById("ahSummaryGrid").innerHTML = `
+        <div class="hist-stat"><div class="hist-stat-lbl">Remaining Balance</div><div class="hist-stat-val" style="color:var(--prod)">${b ? fmtMoney(b.balance) : "—"}</div></div>
+        <div class="hist-stat"><div class="hist-stat-lbl">Total Credits / In</div><div class="hist-stat-val" style="color:var(--prod)">+${fmtMoney(totalIn)}</div></div>
+        <div class="hist-stat"><div class="hist-stat-lbl">Total Debits / Out</div><div class="hist-stat-val" style="color:var(--nprod)">-${fmtMoney(totalOut)}</div></div>
+        <div class="hist-stat"><div class="hist-stat-lbl">Transactions</div><div class="hist-stat-val">${items.length}</div></div>`;
+    }
+
+    const body = document.getElementById("ahListBody");
+    if (!items.length) {
+      body.innerHTML = `<div class="empty-state" style="padding:24px">No transactions logged for <strong>${esc(acctName)}</strong> yet. Choose it as your <strong>Payment Method</strong> when adding an Expense, Income, Investment, or Card Bill payment.</div>`;
+      return;
+    }
+
+    body.innerHTML = items.map(it => `
+      <div class="hist-row">
+        <span class="slot-time">${it.date || "—"}</span>
+        <div><span class="badge ${it.badgeCls}">${esc(it.badge)}</span></div>
+        <div>
+          <strong style="color:var(--text)">${esc(it.title)}</strong>
+          ${it.sub ? `<div style="font-size:0.71rem;color:var(--muted)">${esc(it.sub)}</div>` : ""}
+        </div>
+        <div style="font-weight:800;text-align:right;white-space:nowrap;color:${it.amtCol};font-variant-numeric:tabular-nums">${it.displayAmt}</div>
+      </div>`).join("");
+  }
+
+  function openAcctHistoryModal(acctRef) {
+    activeHistRef = acctRef;
+    document.getElementById("ahSearch").value = "";
+    document.getElementById("ahMonthFilter").value = "all";
+    renderAcctHistoryModal();
+    acctHistoryModal.classList.add("open");
+  }
+
+  document.getElementById("btnCloseAcctHist").addEventListener("click", () => acctHistoryModal.classList.remove("open"));
+  acctHistoryModal.addEventListener("click", e => { if (e.target === acctHistoryModal) acctHistoryModal.classList.remove("open"); });
+  document.getElementById("ahSearch").addEventListener("input", renderAcctHistoryModal);
+  document.getElementById("ahMonthFilter").addEventListener("change", renderAcctHistoryModal);
+  document.getElementById("btnAhExportCsv").addEventListener("click", () => {
+    if (!activeHistRef) return;
+    const acctName = getAccountDisplayName(activeHistRef) || "Account";
+    const items = getAccountHistory(activeHistRef);
+    const q = v => '"' + String(v || "").replace(/"/g, '""') + '"';
+    const lines = ["Date,Type,Description,Details,Amount Impact (INR)"];
+    items.forEach(it => lines.push([it.date, q(it.badge), q(it.title), q(it.sub), it.delta].join(",")));
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${acctName.replace(/[^a-z0-9]+/gi, "_")}_History.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
 
   // ==================== ONE-CLICK CALENDAR SYNC (.ICS) ====================
   const ICS_LEAD_KEY = "tm_ics_alert_mins_v1";
