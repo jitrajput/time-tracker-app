@@ -997,6 +997,84 @@
   @media (max-width: 1180px) { .md-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 600px) { .md-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
+
+  /* ==================== BANK ACCOUNTS & CREDIT CARDS STYLES ==================== */
+  .fin-overview-card {
+    background: linear-gradient(135deg, #163a5f 0%, #1f4e78 58%, #265c8c 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 6px 20px rgba(15,23,42,0.16);
+  }
+  [data-theme="dark"] .fin-overview-card {
+    background: linear-gradient(135deg, #0f1f3a 0%, #162c50 60%, #1b3660 100%);
+    border: 1px solid var(--border);
+  }
+  .fin-ov-hdr {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+  }
+  .fin-ov-grid {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px;
+  }
+  @media (max-width: 1180px) { .fin-ov-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .fin-ov-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .fin-ov-stat {
+    background: rgba(255,255,255,0.11);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 11px;
+    padding: 11px 13px;
+  }
+  .fin-ov-lbl { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; opacity: 0.82; }
+  .fin-ov-val { font-size: 1.24rem; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .fin-ov-sub { font-size: 0.7rem; opacity: 0.82; margin-top: 2px; }
+
+  .bank-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px;
+  }
+  @media (max-width: 720px) { .bank-grid { grid-template-columns: 1fr; } }
+  .bank-tile {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 15px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .bank-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+  .bank-name { font-size: 0.94rem; font-weight: 800; color: var(--text); }
+  .bank-bal { font-size: 1.32rem; font-weight: 800; color: var(--prod); font-variant-numeric: tabular-nums; }
+
+  .cc-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  }
+  @media (max-width: 1080px) { .cc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .cc-grid { grid-template-columns: 1fr; } }
+  .cc-tile {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 13px 15px;
+    display: flex; flex-direction: column; gap: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .cc-name { font-size: 0.92rem; font-weight: 800; color: var(--text); }
+  .cc-issuer { font-size: 0.69rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+  .cc-nums {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 8px 9px;
+  }
+  .cc-num-lbl { font-size: 0.63rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+  .cc-num-val { font-size: 0.85rem; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 1px; }
+
+  .acct-inline-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: end;
+  }
+  .acct-inline-grid label { display: block; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+  .acct-inline-grid input { width: 100%; padding: 6px 8px; font-size: 0.82rem; font-weight: 700; }
+
 </style>
 </head>
 <body>
@@ -1581,6 +1659,10 @@
             <select id="mnCat"></select>
           </div>
           <div class="field">
+            <label for="mnAcctRef">Bank Account / Credit Card</label>
+            <select id="mnAcctRef"><option value="">None / Manual</option></select>
+          </div>
+          <div class="field">
             <label for="mnMode">Payment Mode</label>
             <select id="mnMode">
               <option value="UPI">UPI</option>
@@ -1592,17 +1674,22 @@
               <option value="Net Banking">Net Banking</option>
             </select>
           </div>
-          <div class="field" style="grid-column: span 2">
+          <div class="field">
             <label for="mnTitle">Description / Merchant / Platform</label>
-            <input type="text" id="mnTitle" placeholder="e.g., Monthly Salary, Blinkit Groceries, Nifty 50 SIP...">
+            <input type="text" id="mnTitle" placeholder="e.g., Salary, Blinkit, Nifty 50 SIP...">
           </div>
           <div class="field">
             <label for="mnNotes">Notes (Optional)</label>
             <input type="text" id="mnNotes" placeholder="Extra details...">
           </div>
-          <div class="controls" style="justify-content:flex-end">
-            <button type="button" class="btn" id="btnMnCancelEdit" style="display:none">Cancel</button>
-            <button type="button" class="btn btn-primary" id="btnMnSaveTxn" style="width:100%">Save Entry</button>
+          <div class="controls" style="justify-content:space-between;align-items:center">
+            <label style="font-size:0.72rem;color:var(--muted);font-weight:600;display:inline-flex;align-items:center;gap:4px;cursor:pointer" title="Automatically adjust selected bank balance or credit card utilized limit on save">
+              <input type="checkbox" id="chkMnAutoBal" checked> Auto-update balance
+            </label>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="btn" id="btnMnCancelEdit" style="display:none">Cancel</button>
+              <button type="button" class="btn btn-primary" id="btnMnSaveTxn">Save Entry</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1649,10 +1736,16 @@
             <input type="text" id="mnRecNotes" placeholder="e.g., Travel split, short-term loan...">
           </div>
         </div>
-        <div class="controls" style="justify-content:flex-end;margin-top:12px">
-          <button type="button" class="btn" id="btnMnRecCancelEdit" style="display:none">Cancel</button>
-          <button type="button" class="btn" id="btnMnSaveRecCal" title="Save record and immediately download a Calendar reminder (.ics)">Save &amp; Add to Calendar (.ics)</button>
-          <button type="button" class="btn btn-primary" id="btnMnSaveRec">Save Money Given</button>
+        <div class="controls" style="justify-content:space-between;margin-top:12px">
+          <div class="controls">
+            <label for="mnRecBankRef" style="font-size:0.74rem;font-weight:700;color:var(--muted)">Deduct from Bank:</label>
+            <select id="mnRecBankRef" style="padding:5px 8px;font-size:0.78rem"><option value="">Don&rsquo;t auto-deduct</option></select>
+          </div>
+          <div class="controls">
+            <button type="button" class="btn" id="btnMnRecCancelEdit" style="display:none">Cancel</button>
+            <button type="button" class="btn" id="btnMnSaveRecCal" title="Save record and immediately download a Calendar reminder (.ics)">Save &amp; Add to Calendar (.ics)</button>
+            <button type="button" class="btn btn-primary" id="btnMnSaveRec">Save Money Given</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1662,7 +1755,8 @@
       <div class="card-hdr">
         <div class="controls">
           <div class="pill-group" id="mnSubView">
-            <button class="pill active" data-val="ledger">All Transactions</button>
+            <button class="pill active" data-val="accounts">Banks &amp; Credit Cards</button>
+            <button class="pill" data-val="ledger">All Transactions</button>
             <button class="pill" data-val="receivables">Money Given / To Receive</button>
           </div>
         </div>
@@ -1687,6 +1781,11 @@
             <option value="all">All Records</option>
           </select>
           <button class="btn btn-primary" id="btnExportAllRecIcs" title="Download one .ics file with call reminders for all pending receivables">Export All Pending Reminders (.ics)</button>
+        </div>
+        <div class="controls" id="mnAcctFilters" style="display:none">
+          <button class="btn" id="btnAddBank">+ Add Bank Account</button>
+          <button class="btn" id="btnAddCard">+ Add Credit Card</button>
+          <button class="btn btn-primary" id="btnSaveAllAccts">Save All Balances &amp; Limits</button>
         </div>
       </div>
       <div id="mnListMeta" style="font-size:0.76rem;color:var(--muted);font-weight:600;margin-bottom:10px"></div>
@@ -1744,7 +1843,47 @@
       </div>
     </div>
 
-    <!-- 6 Money KPI Cards -->
+    <!-- Complete Financial Overview Hero Banner (Net Worth, Bank Balances, Card Utilization, Investments, Receivables) -->
+    <div class="fin-overview-card" id="mdWealthBanner">
+      <div class="fin-ov-hdr">
+        <div>
+          <div style="font-size:1.06rem;font-weight:800;letter-spacing:-0.01em">Complete Financial Snapshot</div>
+          <div style="font-size:0.75rem;opacity:0.86;margin-top:2px">Live across your Bank Accounts, Credit Cards, Investments, and Money to Receive</div>
+        </div>
+        <div class="controls">
+          <button class="btn-hdr" id="btnMdOpenAccts">Update Balances &amp; Cards</button>
+          <button class="btn-hdr" id="btnMdExportCardDues" title="Export Credit Card bill due date reminders (.ics)">Card Due Reminders (.ics)</button>
+        </div>
+      </div>
+      <div class="fin-ov-grid" id="mdWealthGrid"></div>
+    </div>
+
+    <!-- Bank Accounts & Credit Cards Portfolio (Full Visibility on Dashboard) -->
+    <div class="card" id="mdPortfolioCard">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title">Bank Accounts &amp; Credit Cards</div>
+          <div class="card-sub" id="mdPortfolioSub">Remaining bank balances and credit card limit utilization across all cards</div>
+        </div>
+        <div class="controls">
+          <button class="btn-xs" id="btnMdAddBank">+ Bank</button>
+          <button class="btn-xs" id="btnMdAddCard">+ Card</button>
+          <button class="btn-xs primary" id="btnMdEditAccts">Edit All in Money Tracker →</button>
+        </div>
+      </div>
+
+      <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:8px">Bank Accounts</div>
+      <div class="bank-grid" id="mdBanksGrid"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <span style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)">Credit Cards</span>
+        <span id="mdOverallUtilBadge" style="font-size:0.74rem;font-weight:700;color:var(--muted)"></span>
+      </div>
+      <div class="cc-grid" id="mdCardsGrid"></div>
+    </div>
+
+    <!-- Period Cash Flow KPIs -->
+    <div style="font-size:0.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 8px 2px" id="mdPeriodHeading">Period Cash Flow Summary</div>
     <div class="md-kpi-grid" id="mdKpiGrid"></div>
 
     <!-- Row 1: Category Donut & Bars + Cash Flow Trend -->
@@ -1824,6 +1963,126 @@
     </div>
   </section>
 </main>
+
+<!-- ==================== ADD / EDIT BANK ACCOUNT MODAL ==================== -->
+<div class="modal-backdrop" id="bankModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h2 id="bankModalTitle">Add Bank Account</h2>
+      <button class="btn" id="btnCloseBankModal" style="padding:3px 9px">✕</button>
+    </div>
+    <p class="sub">Track the remaining balance in your savings or current bank account.</p>
+    <input type="hidden" id="inpBankId">
+    <div class="field">
+      <label for="inpBankName">Bank Account Name</label>
+      <input type="text" id="inpBankName" placeholder="e.g., SBI Saving Bank Account, ICICI Bank Account">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="inpBankBal">Remaining Balance (₹)</label>
+        <input type="text" inputmode="decimal" id="inpBankBal" placeholder="e.g., 85000">
+      </div>
+      <div class="field">
+        <label for="inpBankLast4">Last 4 Digits (Optional)</label>
+        <input type="text" id="inpBankLast4" maxlength="6" placeholder="e.g., 4521">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="inpBankNotes">Account Type / Notes</label>
+        <input type="text" id="inpBankNotes" placeholder="e.g., Salary / Savings">
+      </div>
+      <div class="field">
+        <label for="inpBankColor">Accent Color</label>
+        <input type="color" id="inpBankColor" value="#1d4ed8" style="width:100%;height:36px;padding:2px;cursor:pointer">
+      </div>
+    </div>
+    <div class="controls" style="justify-content:flex-end;margin-top:8px">
+      <button class="btn" id="btnCancelBankModal">Cancel</button>
+      <button class="btn btn-primary" id="btnSaveBankModal">Save Bank Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ADD / EDIT CREDIT CARD MODAL ==================== -->
+<div class="modal-backdrop" id="cardModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h2 id="cardModalTitle">Add Credit Card</h2>
+      <button class="btn" id="btnCloseCardModal" style="padding:3px 9px">✕</button>
+    </div>
+    <p class="sub">Track your total credit limit, limit utilized, available credit, and bill due date.</p>
+    <input type="hidden" id="inpCardId">
+    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:10px">
+      <div class="field">
+        <label for="inpCardName">Credit Card Name</label>
+        <input type="text" id="inpCardName" placeholder="e.g., SBI Octane, ICICI Amazon Pay">
+      </div>
+      <div class="field">
+        <label for="inpCardIssuer">Bank / Issuer</label>
+        <input type="text" id="inpCardIssuer" placeholder="e.g., SBI Card, ICICI Bank">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="inpCardLimit">Total Credit Limit (₹)</label>
+        <input type="text" inputmode="decimal" id="inpCardLimit" placeholder="e.g., 200000">
+      </div>
+      <div class="field">
+        <label for="inpCardUtil">Limit Utilized / Current Due (₹)</label>
+        <input type="text" inputmode="decimal" id="inpCardUtil" placeholder="e.g., 18500">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="inpCardBillDay">Bill Day (1–31)</label>
+        <input type="text" inputmode="numeric" id="inpCardBillDay" placeholder="e.g., 20">
+      </div>
+      <div class="field">
+        <label for="inpCardDueDay">Due Day (1–31)</label>
+        <input type="text" inputmode="numeric" id="inpCardDueDay" placeholder="e.g., 10">
+      </div>
+      <div class="field">
+        <label for="inpCardColor">Card Color</label>
+        <input type="color" id="inpCardColor" value="#1e3a8a" style="width:100%;height:36px;padding:2px;cursor:pointer">
+      </div>
+    </div>
+    <div class="field">
+      <label for="inpCardNotes">Perks / Notes (Optional)</label>
+      <input type="text" id="inpCardNotes" placeholder="e.g., Fuel rewards, 5% Amazon cashback...">
+    </div>
+    <div class="controls" style="justify-content:flex-end;margin-top:8px">
+      <button class="btn" id="btnCancelCardModal">Cancel</button>
+      <button class="btn btn-primary" id="btnSaveCardModal">Save Credit Card</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAY CREDIT CARD BILL MODAL ==================== -->
+<div class="modal-backdrop" id="payCardModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h2>Pay Credit Card Bill</h2>
+      <button class="btn" id="btnClosePayCardModal" style="padding:3px 9px">✕</button>
+    </div>
+    <p class="sub" id="payCardSub">Reduces the card&rsquo;s utilized limit and deducts from your chosen bank account.</p>
+    <input type="hidden" id="payCardId">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="payCardAmt">Payment Amount (₹)</label>
+        <input type="text" inputmode="decimal" id="payCardAmt">
+      </div>
+      <div class="field">
+        <label for="payCardBank">Pay From Bank Account</label>
+        <select id="payCardBank" style="width:100%"></select>
+      </div>
+    </div>
+    <div class="controls" style="justify-content:flex-end;margin-top:10px">
+      <button class="btn" id="btnCancelPayCard">Cancel</button>
+      <button class="btn btn-primary" id="btnConfirmPayCard">Confirm Payment</button>
+    </div>
+  </div>
+</div>
 
 <!-- ==================== MONEY CATEGORY MANAGER MODAL ==================== -->
 <div class="modal-backdrop" id="moneyCatModal">
@@ -2262,6 +2521,25 @@
     { name: "Real Estate", type: "investment", color: "#f97316" },
     { name: "Other Investment", type: "investment", color: "#64748b" }
   ];
+  const DEFAULT_MONEY_ACCOUNTS = {
+    banks: [
+      { id: "bank_sbi_saving", name: "SBI Saving Bank Account", balance: 0, last4: "", notes: "Savings Account", color: "#1d4ed8", updatedAt: "" },
+      { id: "bank_icici", name: "ICICI Bank Account", balance: 0, last4: "", notes: "Bank Account", color: "#ea580c", updatedAt: "" }
+    ],
+    cards: [
+      { id: "cc_sbi_octane", name: "SBI Octane", issuer: "SBI Card", limit: 0, utilized: 0, billDay: "", dueDay: "", notes: "Fuel & Rewards", color: "#1e3a8a", updatedAt: "" },
+      { id: "cc_icici_amazon", name: "ICICI Amazon Pay", issuer: "ICICI Bank", limit: 0, utilized: 0, billDay: "", dueDay: "", notes: "Amazon Cashback", color: "#f59e0b", updatedAt: "" },
+      { id: "cc_flipkart_axis", name: "Flipkart Axis Bank", issuer: "Axis Bank", limit: 0, utilized: 0, billDay: "", dueDay: "", notes: "Flipkart Cashback", color: "#9333ea", updatedAt: "" },
+      { id: "cc_sbi_simplyclick", name: "SBI SimplyCLICK", issuer: "SBI Card", limit: 0, utilized: 0, billDay: "", dueDay: "", notes: "Online Shopping", color: "#0284c7", updatedAt: "" },
+      { id: "cc_sbi_pulse", name: "SBI Pulse", issuer: "SBI Card", limit: 0, utilized: 0, billDay: "", dueDay: "", notes: "Health & Fitness", color: "#10b981", updatedAt: "" }
+    ]
+  };
+  function cloneDefaultAccounts() {
+    return {
+      banks: DEFAULT_MONEY_ACCOUNTS.banks.map(b => Object.assign({}, b)),
+      cards: DEFAULT_MONEY_ACCOUNTS.cards.map(c => Object.assign({}, c))
+    };
+  }
   function fmtMoney(val, showSign) {
     const n = Number(val) || 0;
     const abs = Math.abs(n);
@@ -2576,6 +2854,58 @@
     }
   }
 
+  // Fetch & commit Bank Accounts & Credit Cards (data/money_accounts.json)
+  async function fetchRemoteMoneyAccounts() {
+    const r = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/money_accounts.json?ref=${encodeURIComponent(ghCfg.branch)}`);
+    if (r.status === 404) return { exists: false, sha: null, accounts: null };
+    if (!r.ok) throw new Error((r.data && r.data.message) || `Accounts HTTP ${r.status}`);
+    let raw = "";
+    if (r.data.content) raw = base64ToUtf8(r.data.content);
+    else if (r.data.sha) {
+      const b = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/git/blobs/${r.data.sha}`);
+      if (!b.ok) throw new Error((b.data && b.data.message) || `Accounts Blob HTTP ${b.status}`);
+      raw = base64ToUtf8(b.data.content);
+    }
+    const parsed = raw ? JSON.parse(raw) : {};
+    return {
+      exists: true,
+      sha: r.data.sha,
+      accounts: {
+        banks: Array.isArray(parsed.banks) ? parsed.banks : [],
+        cards: Array.isArray(parsed.cards) ? parsed.cards : []
+      }
+    };
+  }
+
+  async function saveMoneyAccountsToGitHub(commitMsg, retryLeft) {
+    const tries = retryLeft === undefined ? 1 : retryLeft;
+    persistLocal();
+    if (!ghCfg || !ghConnected) return;
+    try {
+      const remote = await fetchRemoteMoneyAccounts();
+      const outObj = {
+        schemaVersion: 1,
+        updatedAt: new Date().toISOString(),
+        banks: store.moneyAccounts.banks,
+        cards: store.moneyAccounts.cards
+      };
+      const body = {
+        message: commitMsg || "Update bank accounts & credit cards",
+        content: utf8ToBase64(JSON.stringify(outObj, null, 2) + "\n"),
+        branch: ghCfg.branch
+      };
+      if (remote.sha) body.sha = remote.sha;
+      const res = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/money_accounts.json`, {
+        method: "PUT",
+        body: JSON.stringify(body)
+      });
+      if (res.status === 409 && tries > 0) return saveMoneyAccountsToGitHub(commitMsg, tries - 1);
+      if (!res.ok) throw new Error((res.data && res.data.message) || `Accounts HTTP ${res.status}`);
+    } catch (err) {
+      toast("Accounts sync warning: " + err.message);
+    }
+  }
+
   // Fetch & commit Goals & Chunking tree (data/goals.json)
   async function fetchRemoteGoals() {
     const r = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/goals.json?ref=${encodeURIComponent(ghCfg.branch)}`);
@@ -2843,6 +3173,12 @@
           store.moneyReceivables = remoteRecs.receivables;
         }
       } catch (e) {}
+      try {
+        const remoteAccts = await fetchRemoteMoneyAccounts();
+        if (remoteAccts.exists && remoteAccts.accounts && (remoteAccts.accounts.banks.length || remoteAccts.accounts.cards.length)) {
+          store.moneyAccounts = remoteAccts.accounts;
+        }
+      } catch (e) {}
       if (moneyYearFiles.length > 0) {
         try {
           const loadedMoney = await Promise.all(moneyYearFiles.sort().map(yr => fetchRemoteMoneyYearFile(yr)));
@@ -2926,6 +3262,7 @@
       }, `${commitLabel || "Sync money data"} (${my})`);
     }
     if (store.moneyReceivables && store.moneyReceivables.length) await saveReceivablesToGitHub("Sync money receivables");
+    await saveMoneyAccountsToGitHub("Sync bank accounts & credit cards");
     persistLocal();
     populateYearFilter();
     refreshCategoryDropdowns();
@@ -2957,7 +3294,8 @@
     goals: [],
     moneyCategories: DEFAULT_MONEY_CATEGORIES.map(c => Object.assign({}, c)),
     moneyTxns: {},
-    moneyReceivables: []
+    moneyReceivables: [],
+    moneyAccounts: cloneDefaultAccounts()
   };
 
   function loadFromLocal() {
@@ -2988,6 +3326,12 @@
       if (Array.isArray(saved.moneyReceivables)) {
         store.moneyReceivables = saved.moneyReceivables;
       }
+      if (saved.moneyAccounts && (Array.isArray(saved.moneyAccounts.banks) || Array.isArray(saved.moneyAccounts.cards))) {
+        store.moneyAccounts = {
+          banks: Array.isArray(saved.moneyAccounts.banks) ? saved.moneyAccounts.banks : [],
+          cards: Array.isArray(saved.moneyAccounts.cards) ? saved.moneyAccounts.cards : []
+        };
+      }
     } else {
       const td = todayStr();
       [
@@ -3014,7 +3358,8 @@
         goals: store.goals,
         moneyCategories: store.moneyCategories,
         moneyTxns: store.moneyTxns,
-        moneyReceivables: store.moneyReceivables
+        moneyReceivables: store.moneyReceivables,
+        moneyAccounts: store.moneyAccounts
       }));
     } catch (e) {}
   }
@@ -3093,7 +3438,7 @@
   // Money Tracker & Money Dashboard State
   const moneyState = {
     entryType: "expense",       // "expense" | "income" | "investment" | "lent"
-    subView: "ledger",          // "ledger" | "receivables"
+    subView: "accounts",        // "accounts" | "ledger" | "receivables"
     search: "",
     fType: "all",
     fCat: "all",
@@ -5609,6 +5954,7 @@
       moneyCategories: store.moneyCategories,
       moneyTxns: Object.values(store.moneyTxns),
       moneyReceivables: store.moneyReceivables,
+      moneyAccounts: store.moneyAccounts,
       logs: Object.values(store.logsMap),
       reflections: store.reflections,
       weeklyGoals: store.weeklyGoals
@@ -5645,6 +5991,12 @@
       }
       if (Array.isArray(parsed.moneyReceivables)) {
         store.moneyReceivables = parsed.moneyReceivables;
+      }
+      if (parsed.moneyAccounts && (Array.isArray(parsed.moneyAccounts.banks) || Array.isArray(parsed.moneyAccounts.cards))) {
+        store.moneyAccounts = {
+          banks: Array.isArray(parsed.moneyAccounts.banks) ? parsed.moneyAccounts.banks : [],
+          cards: Array.isArray(parsed.moneyAccounts.cards) ? parsed.moneyAccounts.cards : []
+        };
       }
       if (Array.isArray(parsed.logs)) {
         parsed.logs.forEach(item => {
@@ -6638,6 +6990,26 @@
       mnFCat.innerHTML = `<option value="all">All Categories</option>` + cats.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join("");
       mnFCat.value = (prev === "all" || cats.some(c => c.name === prev)) ? prev : "all";
     }
+
+    // 3. Bank Account & Credit Card selectors in Entry Forms
+    const banks = (store.moneyAccounts && store.moneyAccounts.banks) || [];
+    const cards = (store.moneyAccounts && store.moneyAccounts.cards) || [];
+    const acctSel = document.getElementById("mnAcctRef");
+    if (acctSel) {
+      const prev = acctSel.value;
+      const bankOpts = banks.map(b => `<option value="bank:${esc(b.id)}">🏦 ${esc(b.name)} (${fmtMoney(b.balance)})</option>`).join("");
+      const cardOpts = cards.map(c => `<option value="card:${esc(c.id)}">💳 ${esc(c.name)} (Avail ${fmtMoney(Math.max(0, (Number(c.limit)||0) - (Number(c.utilized)||0)))})</option>`).join("");
+      acctSel.innerHTML = `<option value="">None / Manual</option>`
+        + (bankOpts ? `<optgroup label="Bank Accounts">${bankOpts}</optgroup>` : "")
+        + (cardOpts && moneyState.entryType !== "income" ? `<optgroup label="Credit Cards">${cardOpts}</optgroup>` : "");
+      if (prev && [...acctSel.options].some(o => o.value === prev)) acctSel.value = prev;
+    }
+    const recBankSel = document.getElementById("mnRecBankRef");
+    if (recBankSel) {
+      const prev = recBankSel.value;
+      recBankSel.innerHTML = `<option value="">Don't auto-deduct</option>` + banks.map(b => `<option value="${esc(b.id)}">🏦 ${esc(b.name)} (${fmtMoney(b.balance)})</option>`).join("");
+      if (prev && [...recBankSel.options].some(o => o.value === prev)) recBankSel.value = prev;
+    }
   }
 
   function populateMoneyPeriodSelects() {
@@ -6713,6 +7085,11 @@
       refreshMoneyCategoryDropdowns();
     }
   });
+  document.getElementById("mnAcctRef").addEventListener("change", e => {
+    const v = e.target.value || "";
+    if (v.startsWith("card:")) document.getElementById("mnMode").value = "Credit Card";
+    else if (v.startsWith("bank:") && document.getElementById("mnMode").value === "Credit Card") document.getElementById("mnMode").value = "UPI";
+  });
 
   function clearTxnEdit() {
     document.getElementById("mnEditTxnId").value = "";
@@ -6747,6 +7124,8 @@
     const rawAmt = String(document.getElementById("mnAmount").value || "").replace(/,/g, "").trim();
     const amount = parseFloat(rawAmt);
     const cat = document.getElementById("mnCat").value;
+    const acctRef = document.getElementById("mnAcctRef").value || "";
+    const autoBal = document.getElementById("chkMnAutoBal").checked;
     const mode = document.getElementById("mnMode").value;
     const title = document.getElementById("mnTitle").value.trim() || cat;
     const notes = document.getElementById("mnNotes").value.trim();
@@ -6757,19 +7136,30 @@
     const prevTxn = editId ? store.moneyTxns[editId] : null;
     const prevYr = prevTxn && prevTxn.date ? prevTxn.date.slice(0, 4) : null;
     const id = editId || makeId("tx");
+    const roundedAmt = Math.round(amount * 100) / 100;
+    const acctLabel = getAccountDisplayName(acctRef);
     const txn = {
       id,
       date: dateVal,
       type: moneyState.entryType,
       category: cat,
       title,
-      amount: Math.round(amount * 100) / 100,
+      amount: roundedAmt,
       paymentMode: mode,
+      accountRef: acctRef,
+      accountName: acctLabel,
       notes,
       updatedAt: new Date().toISOString()
     };
     store.moneyTxns[id] = txn;
+
+    // Auto-update Bank Account balance or Credit Card utilized limit on new entry
+    let acctTouched = false;
+    if (!editId && autoBal && acctRef) {
+      acctTouched = applyTxnToAccountBalance(acctRef, txn.type, roundedAmt);
+    }
     persistLocal();
+    if (acctTouched) await saveMoneyAccountsToGitHub(`Auto-adjust balance for ${title}`);
 
     const yr = dateVal.slice(0, 4);
     clearTxnEdit();
@@ -6842,6 +7232,15 @@
       store.moneyReceivables.unshift(savedRec);
     }
 
+    const deductBankId = !editId ? (document.getElementById("mnRecBankRef").value || "") : "";
+    if (deductBankId) {
+      const bk = (store.moneyAccounts.banks || []).find(b => b.id === deductBankId);
+      if (bk) {
+        bk.balance = Math.round(((Number(bk.balance) || 0) - amount) * 100) / 100;
+        bk.updatedAt = todayStr();
+        await saveMoneyAccountsToGitHub(`Deduct lent amount (${fmtMoney(amount)}) from ${bk.name}`);
+      }
+    }
     clearRecEdit();
     moneyState.subView = "receivables";
     setMoneyEntryType("lent");
@@ -6957,6 +7356,7 @@
 
     // Sync sub-view pills & filter controls
     document.getElementById("mnSubView").querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === moneyState.subView));
+    document.getElementById("mnAcctFilters").style.display = moneyState.subView === "accounts" ? "flex" : "none";
     document.getElementById("mnLedgerFilters").style.display = moneyState.subView === "ledger" ? "flex" : "none";
     document.getElementById("mnRecFilters").style.display = moneyState.subView === "receivables" ? "flex" : "none";
     document.getElementById("mnFType").value = moneyState.fType;
@@ -6986,10 +7386,11 @@
       }
     });
 
+    const acctSum = computeAccountsSummary();
     const stripCards = [
-      { lbl: `Income (${curMoLbl})`, val: fmtMoney(moInc), sub: "Salary & money received", acc: "var(--prod)" },
-      { lbl: `Spendings (${curMoLbl})`, val: fmtMoney(moExp), sub: moInc > 0 ? `${fmtPct(moExp, moInc)} of monthly income` : "Monthly expenses", acc: "var(--nprod)" },
-      { lbl: `Invested (${curMoLbl})`, val: fmtMoney(moInv), sub: moInc > 0 ? `${fmtPct(moInv, moInc)} investment rate` : "SIP, stocks, FD & more", acc: "#2563eb" },
+      { lbl: "Total Bank Balance", val: fmtMoney(acctSum.totalBank), sub: `${acctSum.bankCount} bank account(s) remaining`, acc: "var(--prod)" },
+      { lbl: "Credit Cards Utilized", val: fmtMoney(acctSum.totalUtil), sub: acctSum.totalLimit > 0 ? `${acctSum.utilPct.toFixed(1)}% of ${fmtMoneyShort(acctSum.totalLimit)} · Avail ${fmtMoneyShort(acctSum.totalAvail)}` : `${acctSum.cardCount} credit card(s)`, acc: acctSum.utilPct > 60 ? "var(--nprod)" : (acctSum.utilPct > 30 ? "#f59e0b" : "#2563eb") },
+      { lbl: `Spendings (${curMoLbl})`, val: fmtMoney(moExp), sub: moInc > 0 ? `Income ${fmtMoneyShort(moInc)} · Inv ${fmtMoneyShort(moInv)}` : `Invested ${fmtMoneyShort(moInv)} this month`, acc: "var(--nprod)" },
       { lbl: "Pending to Receive", val: fmtMoney(pendRecTot), sub: pendRecCnt ? `${pendRecCnt} person(s)${overdueCnt ? " · " + overdueCnt + " overdue!" : ""}` : "All settled", acc: overdueCnt ? "var(--nprod)" : "#f59e0b" }
     ];
     document.getElementById("mnQuickStrip").innerHTML = stripCards.map(c => `
@@ -6999,7 +7400,8 @@
         <div class="kpi-sub">${c.sub}</div>
       </div>`).join("");
 
-    if (moneyState.subView === "ledger") renderMoneyLedger();
+    if (moneyState.subView === "accounts") renderMoneyAccountsTab();
+    else if (moneyState.subView === "ledger") renderMoneyLedger();
     else renderMoneyReceivables();
   }
 
@@ -7034,7 +7436,7 @@
           ${t.notes ? `<div style="font-size:0.71rem;color:var(--muted)">${esc(t.notes)}</div>` : ""}
         </div>
         <div>${renderMoneyCatBadge(t.category, t.type)}</div>
-        <span style="font-size:0.73rem;color:var(--muted);font-weight:600">${esc(t.paymentMode || "—")}</span>
+        <span style="font-size:0.72rem;color:var(--muted);font-weight:600">${esc(t.accountName || t.paymentMode || "—")}</span>
         <div class="tx-amt ${t.type}">${prefix}${fmtMoney(t.amount)}</div>
         <div style="display:flex;gap:4px">
           <button class="btn-xs tx-edit" data-id="${t.id}">Edit</button>
@@ -7554,6 +7956,8 @@
         ${k.bar !== undefined ? `<div class="kpi-bar"><span style="width:${Math.min(100, k.bar)}%;background:${k.acc}"></span></div>` : ""}
       </div>`).join("");
 
+    document.getElementById("mdPeriodHeading").textContent = `Period Cash Flow Summary — ${pLbl}`;
+    renderMdAccountsAndWealth();
     renderMdCategoryDonut(txns);
     renderMdTrendChart();
     renderMdReceivablesWidget();
@@ -7934,6 +8338,588 @@
     renderMoneyView();
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
+
+  // ==================== BANK ACCOUNTS & CREDIT CARDS ENGINE ====================
+  function getAccountDisplayName(ref) {
+    if (!ref) return "";
+    if (ref.startsWith("bank:")) {
+      const id = ref.slice(5);
+      const b = (store.moneyAccounts.banks || []).find(x => x.id === id);
+      return b ? b.name : "";
+    }
+    if (ref.startsWith("card:")) {
+      const id = ref.slice(5);
+      const c = (store.moneyAccounts.cards || []).find(x => x.id === id);
+      return c ? c.name : "";
+    }
+    return "";
+  }
+
+  function applyTxnToAccountBalance(ref, txType, amt) {
+    if (!ref || !amt) return false;
+    const td = todayStr();
+    if (ref.startsWith("bank:")) {
+      const b = (store.moneyAccounts.banks || []).find(x => x.id === ref.slice(5));
+      if (!b) return false;
+      const cur = Number(b.balance) || 0;
+      b.balance = Math.round((txType === "income" ? (cur + amt) : (cur - amt)) * 100) / 100;
+      b.updatedAt = td;
+      return true;
+    }
+    if (ref.startsWith("card:")) {
+      const c = (store.moneyAccounts.cards || []).find(x => x.id === ref.slice(5));
+      if (!c) return false;
+      const cur = Number(c.utilized) || 0;
+      c.utilized = Math.max(0, Math.round((txType === "income" ? (cur - amt) : (cur + amt)) * 100) / 100);
+      c.updatedAt = td;
+      return true;
+    }
+    return false;
+  }
+
+  function computeAccountsSummary() {
+    const banks = (store.moneyAccounts && store.moneyAccounts.banks) || [];
+    const cards = (store.moneyAccounts && store.moneyAccounts.cards) || [];
+    const totalBank = banks.reduce((s, b) => s + (Number(b.balance) || 0), 0);
+    const totalLimit = cards.reduce((s, c) => s + (Number(c.limit) || 0), 0);
+    const totalUtil = cards.reduce((s, c) => s + (Number(c.utilized) || 0), 0);
+    const totalAvail = Math.max(0, totalLimit - totalUtil);
+    const utilPct = totalLimit > 0 ? (totalUtil / totalLimit * 100) : 0;
+    return { banks, cards, bankCount: banks.length, cardCount: cards.length, totalBank, totalLimit, totalUtil, totalAvail, utilPct };
+  }
+
+  function utilColor(pct) {
+    if (pct >= 60) return "#ef4444";
+    if (pct >= 30) return "#f59e0b";
+    return "#10b981";
+  }
+
+  function nextDueDateFromDay(dueDay) {
+    const dNum = parseInt(dueDay, 10);
+    if (!dNum || dNum < 1 || dNum > 31) return "";
+    const now = new Date();
+    let y = now.getFullYear(), m = now.getMonth() + 1;
+    const maxThisMo = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const dayThis = Math.min(dNum, maxThisMo);
+    if (dayThis < now.getDate()) {
+      m++; if (m > 12) { m = 1; y++; }
+    }
+    const maxNext = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const finalDay = Math.min(dNum, maxNext);
+    return `${y}-${String(m).padStart(2, "0")}-${String(finalDay).padStart(2, "0")}`;
+  }
+
+  function exportCardDueRemindersToIcs(cardList, filename) {
+    const valid = (cardList || []).filter(c => parseInt(c.dueDay, 10) >= 1 && parseInt(c.dueDay, 10) <= 31);
+    if (!valid.length) {
+      toast("Set a Due Day (1–31) on your credit card(s) first via Edit to export bill reminders.");
+      return;
+    }
+    const dtStamp = icsUtcNow();
+    const lines = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Time & Money Tracker//Credit Card Due Reminders//EN",
+      "CALSCALE:GREGORIAN",
+      "METHOD:PUBLISH",
+      "X-WR-CALNAME:Credit Card Bill Reminders"
+    ];
+    valid.forEach(c => {
+      const dueDate = nextDueDateFromDay(c.dueDay);
+      if (!dueDate) return;
+      const dtStart = icsLocalStamp(dueDate, 10 * 60);
+      const dtEnd = icsLocalStamp(dueDate, 10 * 60 + 30);
+      const util = Number(c.utilized) || 0;
+      const summary = `Pay ${c.name} Bill${util > 0 ? " (" + fmtMoney(util) + ")" : ""}`;
+      const desc = [
+        `Credit Card Bill Due Reminder for ${c.name} (${c.issuer || "Card"}).`,
+        `Current Utilized: ${fmtMoney(util)} / Limit: ${fmtMoney(c.limit || 0)}`,
+        `Bill Day: ${c.billDay || "—"} | Due Day: ${c.dueDay}`
+      ];
+      lines.push("BEGIN:VEVENT");
+      lines.push(`UID:cc-due-${c.id}-${dueDate}@timetracker.local`);
+      lines.push("DTSTAMP:" + dtStamp);
+      lines.push("DTSTART:" + dtStart);
+      lines.push("DTEND:" + dtEnd);
+      lines.push("RRULE:FREQ=MONTHLY");
+      lines.push("SUMMARY:" + icsEscape(summary));
+      lines.push("DESCRIPTION:" + icsEscape(desc.join("\n")));
+      lines.push("BEGIN:VALARM");
+      lines.push("TRIGGER:-P3D");
+      lines.push("ACTION:DISPLAY");
+      lines.push("DESCRIPTION:" + icsEscape(`Due in 3 days: ${summary}`));
+      lines.push("END:VALARM");
+      lines.push("BEGIN:VALARM");
+      lines.push("TRIGGER:-P1D");
+      lines.push("ACTION:DISPLAY");
+      lines.push("DESCRIPTION:" + icsEscape(`Due tomorrow: ${summary}`));
+      lines.push("END:VALARM");
+      lines.push("END:VEVENT");
+    });
+    lines.push("END:VCALENDAR");
+    const blob = new Blob([lines.join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename || "Credit_Card_Bill_Reminders.ics";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(a.href);
+    toast(`Exported monthly bill reminders for ${valid.length} card(s) (.ics)!`);
+  }
+
+  // ==================== MONEY TRACKER -> BANKS & CREDIT CARDS TAB ====================
+  function renderMoneyAccountsTab() {
+    const s = computeAccountsSummary();
+    document.getElementById("mnListMeta").textContent =
+      `Bank Total: ${fmtMoney(s.totalBank)} (${s.bankCount} accounts) · Cards Utilized: ${fmtMoney(s.totalUtil)} of ${fmtMoney(s.totalLimit)} (${s.utilPct.toFixed(1)}% used · Available: ${fmtMoney(s.totalAvail)})`;
+
+    const body = document.getElementById("mnListBody");
+    body.innerHTML = `
+      <div style="font-size:0.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:8px">
+        Bank Accounts (Enter Remaining Balance &amp; Click Save)
+      </div>
+      <div class="bank-grid">
+        ${s.banks.map(b => `
+          <div class="bank-tile" data-bid="${b.id}" style="border-left:4px solid ${esc(b.color || "#1d4ed8")}">
+            <div class="bank-top">
+              <div>
+                <div class="bank-name">${esc(b.name)}${b.last4 ? ` <span style="font-size:0.72rem;color:var(--muted);font-weight:600">••${esc(b.last4)}</span>` : ""}</div>
+                <div style="font-size:0.72rem;color:var(--muted)">${esc(b.notes || "Bank Account")}${b.updatedAt ? ` · Updated ${b.updatedAt}` : ""}</div>
+              </div>
+              <div class="controls" style="gap:4px">
+                <button class="btn-xs bk-edit" data-id="${b.id}">Edit</button>
+                <button class="btn-xs danger bk-del" data-id="${b.id}">✕</button>
+              </div>
+            </div>
+            <div class="acct-inline-grid" style="grid-template-columns:1fr auto">
+              <div>
+                <label>Remaining Balance (₹)</label>
+                <input type="text" inputmode="decimal" class="inp-bk-bal" data-id="${b.id}" value="${Number(b.balance) || 0}">
+              </div>
+              <button class="btn btn-primary btn-save-one-bk" data-id="${b.id}" style="padding:6px 12px">Save</button>
+            </div>
+          </div>`).join("")}
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:6px 0 8px">
+        <span style="font-size:0.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)">
+          Credit Cards (Enter Limit Utilized &amp; Total Limit)
+        </span>
+        <span style="font-size:0.74rem;font-weight:700;color:${utilColor(s.utilPct)}">
+          Overall Utilization: ${s.utilPct.toFixed(1)}% (${fmtMoney(s.totalUtil)} / ${fmtMoney(s.totalLimit)})
+        </span>
+      </div>
+      <div class="cc-grid">
+        ${s.cards.map(c => {
+          const lim = Number(c.limit) || 0;
+          const util = Number(c.utilized) || 0;
+          const avail = Math.max(0, lim - util);
+          const pct = lim > 0 ? Math.min(100, (util / lim * 100)) : 0;
+          const uCol = utilColor(pct);
+          return `<div class="cc-tile" data-cid="${c.id}" style="border-top:4px solid ${esc(c.color || "#1e3a8a")}">
+            <div class="cc-top">
+              <div>
+                <div class="cc-issuer">${esc(c.issuer || "Credit Card")}${c.dueDay ? ` · Due ${c.dueDay}th` : ""}</div>
+                <div class="cc-name">${esc(c.name)}</div>
+              </div>
+              <span class="score-badge" style="background:${uCol}22;color:${uCol}">${lim > 0 ? pct.toFixed(0) + "% used" : "Set Limit"}</span>
+            </div>
+
+            <div class="acct-inline-grid">
+              <div>
+                <label>Limit Utilized (₹)</label>
+                <input type="text" inputmode="decimal" class="inp-cc-util" data-id="${c.id}" value="${util}">
+              </div>
+              <div>
+                <label>Total Limit (₹)</label>
+                <input type="text" inputmode="decimal" class="inp-cc-lim" data-id="${c.id}" value="${lim}">
+              </div>
+            </div>
+
+            <div class="bar-track" style="height:7px"><span style="width:${pct.toFixed(1)}%;background:${uCol}"></span></div>
+            <div style="display:flex;justify-content:space-between;font-size:0.73rem;color:var(--muted);font-weight:700">
+              <span>Available: <strong style="color:var(--prod)">${fmtMoney(avail)}</strong></span>
+              <span>${c.updatedAt ? "Upd " + c.updatedAt : ""}</span>
+            </div>
+
+            <div class="controls" style="justify-content:space-between;padding-top:6px;border-top:1px dashed var(--border)">
+              <div style="display:flex;gap:4px">
+                <button class="btn-xs primary btn-save-one-cc" data-id="${c.id}">Save</button>
+                ${util > 0 ? `<button class="btn-xs cc-pay" data-id="${c.id}">✓ Pay Bill</button>` : ""}
+                ${c.dueDay ? `<button class="btn-xs cc-due-ics" data-id="${c.id}" title="Export monthly due reminder">📅 Due</button>` : ""}
+              </div>
+              <div style="display:flex;gap:4px">
+                <button class="btn-xs cc-edit" data-id="${c.id}">Edit</button>
+                <button class="btn-xs danger cc-del" data-id="${c.id}">✕</button>
+              </div>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>`;
+
+    // Bind inline saves & actions
+    body.querySelectorAll(".btn-save-one-bk").forEach(btn => btn.addEventListener("click", async () => {
+      const b = store.moneyAccounts.banks.find(x => x.id === btn.dataset.id);
+      if (!b) return;
+      const inp = body.querySelector(`.inp-bk-bal[data-id="${b.id}"]`);
+      const val = parseFloat(String(inp.value || "0").replace(/,/g, ""));
+      if (isNaN(val)) { toast("Enter a valid balance amount."); return; }
+      b.balance = Math.round(val * 100) / 100;
+      b.updatedAt = todayStr();
+      await saveMoneyAccountsToGitHub(`Update ${b.name} balance (${fmtMoney(b.balance)})`);
+      refreshMoneyCategoryDropdowns();
+      renderMoneyView();
+      toast(`Saved ${b.name}: ${fmtMoney(b.balance)}!`);
+    }));
+
+    body.querySelectorAll(".btn-save-one-cc").forEach(btn => btn.addEventListener("click", async () => {
+      const c = store.moneyAccounts.cards.find(x => x.id === btn.dataset.id);
+      if (!c) return;
+      const uVal = parseFloat(String(body.querySelector(`.inp-cc-util[data-id="${c.id}"]`).value || "0").replace(/,/g, ""));
+      const lVal = parseFloat(String(body.querySelector(`.inp-cc-lim[data-id="${c.id}"]`).value || "0").replace(/,/g, ""));
+      if (isNaN(uVal) || isNaN(lVal) || uVal < 0 || lVal < 0) { toast("Enter valid positive amounts."); return; }
+      c.utilized = Math.round(uVal * 100) / 100;
+      c.limit = Math.round(lVal * 100) / 100;
+      c.updatedAt = todayStr();
+      await saveMoneyAccountsToGitHub(`Update ${c.name}: ${fmtMoney(c.utilized)} / ${fmtMoney(c.limit)}`);
+      refreshMoneyCategoryDropdowns();
+      renderMoneyView();
+      toast(`Saved ${c.name} (${fmtMoney(c.utilized)} / ${fmtMoney(c.limit)})!`);
+    }));
+
+    body.querySelectorAll(".bk-edit").forEach(b => b.addEventListener("click", () => openBankModal(b.dataset.id)));
+    body.querySelectorAll(".bk-del").forEach(b => b.addEventListener("click", async () => {
+      const bk = store.moneyAccounts.banks.find(x => x.id === b.dataset.id);
+      if (!bk || !confirm(`Remove bank account "${bk.name}"?`)) return;
+      store.moneyAccounts.banks = store.moneyAccounts.banks.filter(x => x.id !== bk.id);
+      await saveMoneyAccountsToGitHub(`Remove bank account: ${bk.name}`);
+      refreshMoneyCategoryDropdowns();
+      renderCurrentView();
+      toast("Bank account removed.");
+    }));
+
+    body.querySelectorAll(".cc-edit").forEach(b => b.addEventListener("click", () => openCardModal(b.dataset.id)));
+    body.querySelectorAll(".cc-pay").forEach(b => b.addEventListener("click", () => openPayCardModal(b.dataset.id)));
+    body.querySelectorAll(".cc-due-ics").forEach(b => b.addEventListener("click", () => {
+      const c = store.moneyAccounts.cards.find(x => x.id === b.dataset.id);
+      if (c) exportCardDueRemindersToIcs([c], `${c.name.replace(/[^a-z0-9]+/gi, "_")}_Bill_Reminder.ics`);
+    }));
+    body.querySelectorAll(".cc-del").forEach(b => b.addEventListener("click", async () => {
+      const c = store.moneyAccounts.cards.find(x => x.id === b.dataset.id);
+      if (!c || !confirm(`Remove credit card "${c.name}"?`)) return;
+      store.moneyAccounts.cards = store.moneyAccounts.cards.filter(x => x.id !== c.id);
+      await saveMoneyAccountsToGitHub(`Remove credit card: ${c.name}`);
+      refreshMoneyCategoryDropdowns();
+      renderCurrentView();
+      toast("Credit card removed.");
+    }));
+  }
+
+  // Save ALL Bank Balances & Card Limits in one click
+  document.getElementById("btnSaveAllAccts").addEventListener("click", async () => {
+    const body = document.getElementById("mnListBody");
+    const td = todayStr();
+    (store.moneyAccounts.banks || []).forEach(b => {
+      const inp = body.querySelector(`.inp-bk-bal[data-id="${b.id}"]`);
+      if (!inp) return;
+      const v = parseFloat(String(inp.value || "0").replace(/,/g, ""));
+      if (!isNaN(v)) { b.balance = Math.round(v * 100) / 100; b.updatedAt = td; }
+    });
+    (store.moneyAccounts.cards || []).forEach(c => {
+      const uInp = body.querySelector(`.inp-cc-util[data-id="${c.id}"]`);
+      const lInp = body.querySelector(`.inp-cc-lim[data-id="${c.id}"]`);
+      if (!uInp || !lInp) return;
+      const u = parseFloat(String(uInp.value || "0").replace(/,/g, ""));
+      const l = parseFloat(String(lInp.value || "0").replace(/,/g, ""));
+      if (!isNaN(u) && u >= 0) { c.utilized = Math.round(u * 100) / 100; c.updatedAt = td; }
+      if (!isNaN(l) && l >= 0) { c.limit = Math.round(l * 100) / 100; c.updatedAt = td; }
+    });
+    await saveMoneyAccountsToGitHub("Update all bank balances & credit card limits");
+    refreshMoneyCategoryDropdowns();
+    renderMoneyView();
+    toast("All bank balances & credit card limits saved & synced!");
+  });
+
+  // ==================== MONEY DASHBOARD -> WEALTH BANNER & PORTFOLIO CARDS ====================
+  function renderMdAccountsAndWealth() {
+    const s = computeAccountsSummary();
+    // Cumulative Investments across all time
+    let totalInvestedAll = 0;
+    Object.values(store.moneyTxns || {}).forEach(t => {
+      if (t && t.type === "investment") totalInvestedAll += (Number(t.amount) || 0);
+    });
+    // Pending Receivables across all time
+    let totalReceivables = 0, pendPeople = 0;
+    (store.moneyReceivables || []).forEach(r => {
+      const bal = Math.max(0, (Number(r.amount) || 0) - (Number(r.returnedAmount) || 0));
+      if (bal > 0) { totalReceivables += bal; pendPeople++; }
+    });
+
+    const netLiquid = s.totalBank - s.totalUtil;
+    const netWealth = s.totalBank + totalInvestedAll + totalReceivables - s.totalUtil;
+
+    // 1. Hero Financial Snapshot Grid
+    const heroStats = [
+      { lbl: "Total Bank Balance", val: fmtMoney(s.totalBank), sub: `${s.bankCount} account(s)` },
+      { lbl: "Credit Cards Utilized", val: fmtMoney(s.totalUtil), sub: s.totalLimit > 0 ? `${s.utilPct.toFixed(1)}% of ${fmtMoneyShort(s.totalLimit)}` : `${s.cardCount} cards` },
+      { lbl: "Available Credit Limit", val: fmtMoney(s.totalAvail), sub: `Total Limit: ${fmtMoneyShort(s.totalLimit)}` },
+      { lbl: "Net Liquid (Bank − Cards)", val: fmtMoney(netLiquid), sub: netLiquid >= 0 ? "After paying all card dues" : "Card dues exceed bank cash" },
+      { lbl: "Total Invested + To Receive", val: fmtMoney(totalInvestedAll + totalReceivables), sub: `Inv ${fmtMoneyShort(totalInvestedAll)} · Rec ${fmtMoneyShort(totalReceivables)}` },
+      { lbl: "Est. Net Worth", val: fmtMoney(netWealth), sub: "Banks + Inv + Rec − Cards" }
+    ];
+    document.getElementById("mdWealthGrid").innerHTML = heroStats.map(st => `
+      <div class="fin-ov-stat">
+        <div class="fin-ov-lbl">${st.lbl}</div>
+        <div class="fin-ov-val">${st.val}</div>
+        <div class="fin-ov-sub">${st.sub}</div>
+      </div>`).join("");
+
+    // 2. Bank Accounts Visual Grid
+    document.getElementById("mdPortfolioSub").textContent =
+      `Total Cash in Banks: ${fmtMoney(s.totalBank)} · Total Credit Utilized: ${fmtMoney(s.totalUtil)} / ${fmtMoney(s.totalLimit)} (${s.utilPct.toFixed(1)}%)`;
+
+    const banksEl = document.getElementById("mdBanksGrid");
+    if (!s.banks.length) {
+      banksEl.innerHTML = `<div class="empty-state" style="padding:14px">No bank accounts added yet.</div>`;
+    } else {
+      banksEl.innerHTML = s.banks.map(b => {
+        const bal = Number(b.balance) || 0;
+        const share = s.totalBank > 0 ? Math.max(0, Math.round(bal / s.totalBank * 100)) : 0;
+        return `<div class="bank-tile" style="border-left:4px solid ${esc(b.color || "#1d4ed8")}">
+          <div class="bank-top">
+            <div>
+              <div class="bank-name">${esc(b.name)}${b.last4 ? ` <span style="font-size:0.72rem;color:var(--muted);font-weight:600">••${esc(b.last4)}</span>` : ""}</div>
+              <div style="font-size:0.72rem;color:var(--muted)">${esc(b.notes || "Bank Account")}${b.updatedAt ? ` · Updated ${b.updatedAt}` : ""}</div>
+            </div>
+            <button class="btn-xs primary md-upd-bk" data-id="${b.id}">Update</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+            <div class="bank-bal">${fmtMoney(bal)}</div>
+            <span style="font-size:0.72rem;color:var(--muted);font-weight:700">${share}% of bank cash</span>
+          </div>
+          <div class="bar-track" style="height:6px"><span style="width:${share}%;background:${esc(b.color || "#1d4ed8")}"></span></div>
+        </div>`;
+      }).join("");
+      banksEl.querySelectorAll(".md-upd-bk").forEach(btn => btn.addEventListener("click", () => openBankModal(btn.dataset.id)));
+    }
+
+    // 3. Credit Cards Visual Grid
+    const uBadge = document.getElementById("mdOverallUtilBadge");
+    uBadge.innerHTML = s.totalLimit > 0
+      ? `Overall Utilization: <span style="color:${utilColor(s.utilPct)}">${s.utilPct.toFixed(1)}%</span> · Available: <strong style="color:var(--prod)">${fmtMoney(s.totalAvail)}</strong>`
+      : `Click Update on any card to enter its Credit Limit &amp; Utilized amount`;
+
+    const cardsEl = document.getElementById("mdCardsGrid");
+    if (!s.cards.length) {
+      cardsEl.innerHTML = `<div class="empty-state" style="padding:14px">No credit cards added yet.</div>`;
+    } else {
+      cardsEl.innerHTML = s.cards.map(c => {
+        const lim = Number(c.limit) || 0;
+        const util = Number(c.utilized) || 0;
+        const avail = Math.max(0, lim - util);
+        const pct = lim > 0 ? Math.min(100, (util / lim * 100)) : 0;
+        const uCol = utilColor(pct);
+        return `<div class="cc-tile" style="border-top:4px solid ${esc(c.color || "#1e3a8a")}">
+          <div class="cc-top">
+            <div>
+              <div class="cc-issuer">${esc(c.issuer || "Credit Card")}${c.dueDay ? ` · Due ${c.dueDay}th` : ""}</div>
+              <div class="cc-name">${esc(c.name)}</div>
+            </div>
+            <span class="score-badge" style="background:${uCol}22;color:${uCol}">${lim > 0 ? pct.toFixed(1) + "%" : "—"}</span>
+          </div>
+
+          <div class="cc-nums">
+            <div>
+              <div class="cc-num-lbl">Utilized</div>
+              <div class="cc-num-val" style="color:${util > 0 ? uCol : "var(--text)"}">${fmtMoney(util)}</div>
+            </div>
+            <div>
+              <div class="cc-num-lbl">Available</div>
+              <div class="cc-num-val" style="color:var(--prod)">${fmtMoney(avail)}</div>
+            </div>
+            <div>
+              <div class="cc-num-lbl">Total Limit</div>
+              <div class="cc-num-val">${fmtMoney(lim)}</div>
+            </div>
+          </div>
+
+          <div class="bar-track" style="height:7px"><span style="width:${pct.toFixed(1)}%;background:${uCol}"></span></div>
+
+          <div class="controls" style="justify-content:space-between;font-size:0.71rem;color:var(--muted)">
+            <span>${esc(c.notes || "")}</span>
+            <div style="display:flex;gap:4px">
+              <button class="btn-xs primary md-upd-cc" data-id="${c.id}">Update</button>
+              ${util > 0 ? `<button class="btn-xs md-pay-cc" data-id="${c.id}">✓ Pay</button>` : ""}
+              ${c.dueDay ? `<button class="btn-xs md-due-cc" data-id="${c.id}" title="Export monthly bill due reminder">📅</button>` : ""}
+            </div>
+          </div>
+        </div>`;
+      }).join("");
+      cardsEl.querySelectorAll(".md-upd-cc").forEach(btn => btn.addEventListener("click", () => openCardModal(btn.dataset.id)));
+      cardsEl.querySelectorAll(".md-pay-cc").forEach(btn => btn.addEventListener("click", () => openPayCardModal(btn.dataset.id)));
+      cardsEl.querySelectorAll(".md-due-cc").forEach(btn => btn.addEventListener("click", () => {
+        const c = store.moneyAccounts.cards.find(x => x.id === btn.dataset.id);
+        if (c) exportCardDueRemindersToIcs([c], `${c.name.replace(/[^a-z0-9]+/gi, "_")}_Bill_Reminder.ics`);
+      }));
+    }
+  }
+
+  // ==================== BANK, CARD & PAY BILL MODALS ====================
+  const bankModal = document.getElementById("bankModal");
+  const cardModal = document.getElementById("cardModal");
+  const payCardModal = document.getElementById("payCardModal");
+
+  function openBankModal(bankId) {
+    const b = bankId ? (store.moneyAccounts.banks || []).find(x => x.id === bankId) : null;
+    document.getElementById("bankModalTitle").textContent = b ? `Update ${b.name}` : "Add Bank Account";
+    document.getElementById("inpBankId").value = b ? b.id : "";
+    document.getElementById("inpBankName").value = b ? b.name : "";
+    document.getElementById("inpBankBal").value = b ? String(Number(b.balance) || 0) : "";
+    document.getElementById("inpBankLast4").value = b ? (b.last4 || "") : "";
+    document.getElementById("inpBankNotes").value = b ? (b.notes || "") : "Savings Account";
+    document.getElementById("inpBankColor").value = b ? (b.color || "#1d4ed8") : "#1d4ed8";
+    bankModal.classList.add("open");
+  }
+  document.getElementById("btnAddBank").addEventListener("click", () => openBankModal(null));
+  document.getElementById("btnMdAddBank").addEventListener("click", () => openBankModal(null));
+  document.getElementById("btnCloseBankModal").addEventListener("click", () => bankModal.classList.remove("open"));
+  document.getElementById("btnCancelBankModal").addEventListener("click", () => bankModal.classList.remove("open"));
+  bankModal.addEventListener("click", e => { if (e.target === bankModal) bankModal.classList.remove("open"); });
+
+  document.getElementById("btnSaveBankModal").addEventListener("click", async () => {
+    const id = document.getElementById("inpBankId").value;
+    const name = document.getElementById("inpBankName").value.trim();
+    const bal = parseFloat(String(document.getElementById("inpBankBal").value || "0").replace(/,/g, ""));
+    if (!name) { toast("Enter a bank account name."); return; }
+    if (isNaN(bal)) { toast("Enter a valid balance amount."); return; }
+    const payload = {
+      name,
+      balance: Math.round(bal * 100) / 100,
+      last4: document.getElementById("inpBankLast4").value.trim(),
+      notes: document.getElementById("inpBankNotes").value.trim(),
+      color: document.getElementById("inpBankColor").value || "#1d4ed8",
+      updatedAt: todayStr()
+    };
+    if (id) {
+      const b = store.moneyAccounts.banks.find(x => x.id === id);
+      if (b) Object.assign(b, payload);
+    } else {
+      store.moneyAccounts.banks.push(Object.assign({ id: makeId("bank") }, payload));
+    }
+    bankModal.classList.remove("open");
+    await saveMoneyAccountsToGitHub(`${id ? "Update" : "Add"} bank account: ${name}`);
+    refreshMoneyCategoryDropdowns();
+    renderCurrentView();
+    toast(`Saved ${name}: ${fmtMoney(payload.balance)}!`);
+  });
+
+  function openCardModal(cardId) {
+    const c = cardId ? (store.moneyAccounts.cards || []).find(x => x.id === cardId) : null;
+    document.getElementById("cardModalTitle").textContent = c ? `Update ${c.name}` : "Add Credit Card";
+    document.getElementById("inpCardId").value = c ? c.id : "";
+    document.getElementById("inpCardName").value = c ? c.name : "";
+    document.getElementById("inpCardIssuer").value = c ? (c.issuer || "") : "";
+    document.getElementById("inpCardLimit").value = c ? String(Number(c.limit) || 0) : "";
+    document.getElementById("inpCardUtil").value = c ? String(Number(c.utilized) || 0) : "0";
+    document.getElementById("inpCardBillDay").value = c ? (c.billDay || "") : "";
+    document.getElementById("inpCardDueDay").value = c ? (c.dueDay || "") : "";
+    document.getElementById("inpCardColor").value = c ? (c.color || "#1e3a8a") : "#1e3a8a";
+    document.getElementById("inpCardNotes").value = c ? (c.notes || "") : "";
+    cardModal.classList.add("open");
+  }
+  document.getElementById("btnAddCard").addEventListener("click", () => openCardModal(null));
+  document.getElementById("btnMdAddCard").addEventListener("click", () => openCardModal(null));
+  document.getElementById("btnCloseCardModal").addEventListener("click", () => cardModal.classList.remove("open"));
+  document.getElementById("btnCancelCardModal").addEventListener("click", () => cardModal.classList.remove("open"));
+  cardModal.addEventListener("click", e => { if (e.target === cardModal) cardModal.classList.remove("open"); });
+
+  document.getElementById("btnSaveCardModal").addEventListener("click", async () => {
+    const id = document.getElementById("inpCardId").value;
+    const name = document.getElementById("inpCardName").value.trim();
+    const limit = parseFloat(String(document.getElementById("inpCardLimit").value || "0").replace(/,/g, ""));
+    const utilized = parseFloat(String(document.getElementById("inpCardUtil").value || "0").replace(/,/g, ""));
+    if (!name) { toast("Enter a credit card name."); return; }
+    if (isNaN(limit) || limit < 0 || isNaN(utilized) || utilized < 0) { toast("Enter valid positive amounts."); return; }
+    const payload = {
+      name,
+      issuer: document.getElementById("inpCardIssuer").value.trim(),
+      limit: Math.round(limit * 100) / 100,
+      utilized: Math.round(utilized * 100) / 100,
+      billDay: document.getElementById("inpCardBillDay").value.trim(),
+      dueDay: document.getElementById("inpCardDueDay").value.trim(),
+      color: document.getElementById("inpCardColor").value || "#1e3a8a",
+      notes: document.getElementById("inpCardNotes").value.trim(),
+      updatedAt: todayStr()
+    };
+    if (id) {
+      const c = store.moneyAccounts.cards.find(x => x.id === id);
+      if (c) Object.assign(c, payload);
+    } else {
+      store.moneyAccounts.cards.push(Object.assign({ id: makeId("cc") }, payload));
+    }
+    cardModal.classList.remove("open");
+    await saveMoneyAccountsToGitHub(`${id ? "Update" : "Add"} credit card: ${name}`);
+    refreshMoneyCategoryDropdowns();
+    renderCurrentView();
+    toast(`Saved ${name} (${fmtMoney(payload.utilized)} / ${fmtMoney(payload.limit)})!`);
+  });
+
+  function openPayCardModal(cardId) {
+    const c = (store.moneyAccounts.cards || []).find(x => x.id === cardId);
+    if (!c) return;
+    const util = Number(c.utilized) || 0;
+    document.getElementById("payCardId").value = c.id;
+    document.getElementById("payCardSub").textContent = `${c.name} — Current Utilized: ${fmtMoney(util)} (Limit: ${fmtMoney(c.limit || 0)})`;
+    document.getElementById("payCardAmt").value = String(util);
+    const sel = document.getElementById("payCardBank");
+    const banks = store.moneyAccounts.banks || [];
+    sel.innerHTML = banks.map(b => `<option value="${esc(b.id)}">🏦 ${esc(b.name)} (${fmtMoney(b.balance)})</option>`).join("")
+      + `<option value="">Don't deduct from bank</option>`;
+    payCardModal.classList.add("open");
+  }
+  document.getElementById("btnClosePayCardModal").addEventListener("click", () => payCardModal.classList.remove("open"));
+  document.getElementById("btnCancelPayCard").addEventListener("click", () => payCardModal.classList.remove("open"));
+  payCardModal.addEventListener("click", e => { if (e.target === payCardModal) payCardModal.classList.remove("open"); });
+
+  document.getElementById("btnConfirmPayCard").addEventListener("click", async () => {
+    const cid = document.getElementById("payCardId").value;
+    const c = (store.moneyAccounts.cards || []).find(x => x.id === cid);
+    if (!c) return;
+    const amt = parseFloat(String(document.getElementById("payCardAmt").value || "0").replace(/,/g, ""));
+    if (isNaN(amt) || amt <= 0) { toast("Enter a valid payment amount."); return; }
+    const bid = document.getElementById("payCardBank").value;
+    const td = todayStr();
+
+    c.utilized = Math.max(0, Math.round(((Number(c.utilized) || 0) - amt) * 100) / 100);
+    c.updatedAt = td;
+    let fromName = "";
+    if (bid) {
+      const b = (store.moneyAccounts.banks || []).find(x => x.id === bid);
+      if (b) {
+        b.balance = Math.round(((Number(b.balance) || 0) - amt) * 100) / 100;
+        b.updatedAt = td;
+        fromName = ` from ${b.name}`;
+      }
+    }
+    payCardModal.classList.remove("open");
+    await saveMoneyAccountsToGitHub(`Paid ${fmtMoney(amt)} for ${c.name}${fromName}`);
+    refreshMoneyCategoryDropdowns();
+    renderCurrentView();
+    toast(`Paid ${fmtMoney(amt)} towards ${c.name}${fromName}!`);
+  });
+
+  // Dashboard shortcut buttons
+  function jumpToMoneyAccounts() {
+    moneyState.subView = "accounts";
+    ui.view = "money";
+    document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.view === "money"));
+    document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-money"));
+    renderMoneyView();
+  }
+  document.getElementById("btnMdOpenAccts").addEventListener("click", jumpToMoneyAccounts);
+  document.getElementById("btnMdEditAccts").addEventListener("click", jumpToMoneyAccounts);
+  document.getElementById("btnMdExportCardDues").addEventListener("click", () => exportCardDueRemindersToIcs(store.moneyAccounts.cards, "All_Credit_Card_Bill_Reminders.ics"));
 
   // ==================== ONE-CLICK CALENDAR SYNC (.ICS) ====================
   const ICS_LEAD_KEY = "tm_ics_alert_mins_v1";
