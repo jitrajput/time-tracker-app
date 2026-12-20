@@ -1176,6 +1176,93 @@
   .txn-lent-title { font-size: 0.82rem; font-weight: 800; color: var(--text); }
   .txn-lent-sub { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
 
+
+  /* ==================== INVESTMENT PORTFOLIO STYLES ==================== */
+  .mn-summary-strip {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  @media (max-width: 1100px) { .mn-summary-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .mn-summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .inv-kpi-strip {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px;
+  }
+  @media (max-width: 820px) { .inv-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .inv-kpi-box {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px;
+  }
+  .inv-kpi-lbl { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .inv-kpi-val { font-size: 1.15rem; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .inv-kpi-sub { font-size: 0.7rem; color: var(--muted); margin-top: 2px; font-weight: 600; }
+
+  .inv-sec-block {
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--surface);
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .inv-sec-hdr {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    padding: 11px 14px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+  }
+  .inv-sec-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .inv-sec-title { font-size: 0.94rem; font-weight: 800; color: var(--text); }
+  .inv-sec-stats {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    font-size: 0.77rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .inv-sec-body { padding: 12px 14px; }
+  .inv-holdings-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px;
+  }
+  @media (max-width: 860px) { .inv-holdings-grid { grid-template-columns: 1fr; } }
+
+  .inv-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .inv-card-top {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap;
+  }
+  .inv-card-name { font-size: 0.9rem; font-weight: 800; color: var(--text); }
+  .inv-card-meta { font-size: 0.71rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+  .inv-gain-pill {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 2px 8px; border-radius: 999px; font-size: 0.71rem; font-weight: 800;
+    white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .inv-gain-pill.pos { background: rgba(16,185,129,0.15); color: #059669; }
+  .inv-gain-pill.neg { background: rgba(239,68,68,0.14); color: #dc2626; }
+  .inv-gain-pill.flat { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+  [data-theme="dark"] .inv-gain-pill.pos { color: #34d399; }
+  [data-theme="dark"] .inv-gain-pill.neg { color: #f87171; }
+
+  .inv-nums-bar {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 7px 9px;
+  }
+  .inv-inline-edit {
+    display: grid; grid-template-columns: 1fr 1fr auto; gap: 7px; align-items: end;
+  }
+  .inv-inline-edit label {
+    display: block; font-size: 0.63rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 2px;
+  }
+  .inv-inline-edit input { width: 100%; padding: 5px 7px; font-size: 0.8rem; font-weight: 700; }
+
+  .txn-inv-box {
+    margin-top: 12px;
+    padding: 11px 14px;
+    border-radius: 11px;
+    background: var(--primary-soft);
+    border: 1.5px solid var(--primary);
+  }
+
 </style>
 </head>
 <body>
@@ -1787,6 +1874,27 @@
 
         <div class="pay-impact-hint" id="mnPayImpactHint" style="display:none"></div>
 
+        <!-- Inline Investment Portfolio Link (auto-appears when Entry Type = Investment) -->
+        <div class="txn-inv-box" id="mnTxnInvWrap" style="display:none">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+            <div>
+              <div class="txn-lent-title">Link to Investment Portfolio Holding (Optional)</div>
+              <div class="txn-lent-sub">Connect this SIP / deposit to a Mutual Fund, NPS, Sukanya Samriddhi Account, PPF, or EPF to auto-update its Invested &amp; Current Value.</div>
+            </div>
+          </div>
+          <div class="mn-form-grid">
+            <div class="field" style="grid-column: span 2">
+              <label for="mnInvHoldingRef">Portfolio Holding</label>
+              <select id="mnInvHoldingRef"></select>
+            </div>
+            <div class="controls" style="grid-column: span 2;align-items:center;padding-bottom:6px">
+              <label style="font-size:0.74rem;color:var(--text);font-weight:700;display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+                <input type="checkbox" id="chkMnInvAddVal" checked> Auto-add amount to holding&rsquo;s Invested &amp; Current Value
+              </label>
+            </div>
+          </div>
+        </div>
+
         <!-- Inline Money Lent Details (auto-appears when Category = Money Lent under Expense) -->
         <div class="txn-lent-box" id="mnTxnLentWrap" style="display:none">
           <div class="txn-lent-hdr">
@@ -1945,11 +2053,11 @@
             <input type="date" id="mnTrfDate">
           </div>
           <div class="field">
-            <label for="mnTrfFrom">From Bank Account</label>
+            <label for="mnTrfFrom">From Bank / Cash Account</label>
             <select id="mnTrfFrom"></select>
           </div>
           <div class="field">
-            <label for="mnTrfTo">To Bank Account</label>
+            <label for="mnTrfTo">To Bank / Cash Account</label>
             <div style="display:flex;gap:5px">
               <select id="mnTrfTo" style="flex:1"></select>
               <button type="button" class="btn" id="btnMnTrfSwap" title="Swap From &amp; To accounts" style="padding:6px 9px;font-size:0.8rem">⇄</button>
@@ -1963,9 +2071,11 @@
             <label for="mnTrfMode">Transfer Mode</label>
             <select id="mnTrfMode">
               <option value="UPI Self Transfer">UPI Self Transfer</option>
+              <option value="ATM Cash Withdrawal">ATM Cash Withdrawal (Bank → Cash)</option>
+              <option value="Cash Deposit to Bank">Cash Deposit to Bank (Cash → Bank)</option>
               <option value="IMPS / NEFT">IMPS / NEFT</option>
               <option value="Bank Transfer">Bank Transfer</option>
-              <option value="Cheque / Cash Deposit">Cheque / Cash Deposit</option>
+              <option value="Cheque / Cash Deposit">Cheque / Other</option>
             </select>
           </div>
           <div class="field">
@@ -1991,7 +2101,8 @@
       <div class="card-hdr">
         <div class="controls">
           <div class="pill-group" id="mnSubView">
-            <button class="pill active" data-val="accounts">Banks &amp; Credit Cards</button>
+            <button class="pill active" data-val="accounts">Banks, Cash &amp; Cards</button>
+            <button class="pill" data-val="investments">Investment Portfolio</button>
             <button class="pill" data-val="ledger">All Transactions</button>
             <button class="pill" data-val="receivables">Money Given / To Receive</button>
           </div>
@@ -2023,8 +2134,15 @@
         </div>
         <div class="controls" id="mnAcctFilters" style="display:none">
           <button class="btn" id="btnAddBank">+ Add Bank Account</button>
+          <button class="btn" id="btnAddCash">+ Add Cash Wallet</button>
           <button class="btn" id="btnAddCard">+ Add Credit Card</button>
           <button class="btn btn-primary" id="btnSaveAllAccts">Save All Balances &amp; Limits</button>
+        </div>
+        <div class="controls" id="mnInvFilters" style="display:none">
+          <select id="mnInvSecF"><option value="all">All Portfolio Sections</option></select>
+          <button class="btn" id="btnAddInvHolding">+ Add Investment</button>
+          <button class="btn btn-primary" id="btnSaveAllInv">Save All Values</button>
+          <button class="btn" id="btnExportInvCsv">Export Portfolio CSV</button>
         </div>
       </div>
       <div id="mnListMeta" style="font-size:0.76rem;color:var(--muted);font-weight:600;margin-bottom:10px"></div>
@@ -2083,29 +2201,34 @@
           <div style="font-size:0.75rem;opacity:0.86;margin-top:2px">Live across your Bank Accounts, Credit Cards, Investments, and Money to Receive</div>
         </div>
         <div class="controls">
-          <button class="btn-hdr" id="btnMdOpenAccts">Update Balances &amp; Cards</button>
+          <button class="btn-hdr" id="btnMdOpenAccts">Balances &amp; Cards</button>
+          <button class="btn-hdr" id="btnMdOpenInv">Investment Portfolio</button>
           <button class="btn-hdr" id="btnMdExportCardDues" title="Export Credit Card bill due date reminders (.ics)">Card Due Reminders (.ics)</button>
         </div>
       </div>
       <div class="fin-ov-grid" id="mdWealthGrid"></div>
     </div>
 
-    <!-- Bank Accounts & Credit Cards Portfolio (Full Visibility on Dashboard) -->
+    <!-- Bank Accounts, Cash & Credit Cards Portfolio (Full Visibility on Dashboard) -->
     <div class="card" id="mdPortfolioCard">
       <div class="card-hdr">
         <div>
-          <div class="card-title">Bank Accounts &amp; Credit Cards</div>
-          <div class="card-sub" id="mdPortfolioSub">Remaining bank balances and credit card limit utilization across all cards</div>
+          <div class="card-title">Bank Accounts, Cash Money &amp; Credit Cards</div>
+          <div class="card-sub" id="mdPortfolioSub">Remaining bank balances, physical cash in hand, and credit card limit utilization</div>
         </div>
         <div class="controls">
           <button class="btn-xs" id="btnMdAddBank">+ Bank</button>
+          <button class="btn-xs" id="btnMdAddCash">+ Cash</button>
           <button class="btn-xs" id="btnMdAddCard">+ Card</button>
           <button class="btn-xs primary" id="btnMdEditAccts">Edit All in Money Tracker →</button>
         </div>
       </div>
 
-      <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:8px">Bank Accounts</div>
+      <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:8px">🏦 Bank Accounts</div>
       <div class="bank-grid" id="mdBanksGrid"></div>
+
+      <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:8px">💵 Cash Money (In Hand)</div>
+      <div class="bank-grid" id="mdCashGrid"></div>
 
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
         <span style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)">Credit Cards</span>
@@ -2113,6 +2236,26 @@
       </div>
       <div class="cc-pool-wrap" id="mdCardPools"></div>
       <div class="cc-grid" id="mdCardsGrid"></div>
+    </div>
+
+    <!-- Investment Portfolio Overview Card (Mutual Funds, NPS, SSY, PPF, EPF, Stocks, Gold & More) -->
+    <div class="card" id="mdInvestmentsCard">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title">Investment Portfolio (Mutual Funds, NPS, SSY, PPF, EPF &amp; More)</div>
+          <div class="card-sub" id="mdInvPortfolioSub">Track total invested, current market value, gain/loss, and asset allocation across all sections</div>
+        </div>
+        <div class="controls">
+          <button class="btn-xs" id="btnMdAddInv">+ Add Investment</button>
+          <button class="btn-xs primary" id="btnMdEditInv">Manage Portfolio in Money Tracker →</button>
+        </div>
+      </div>
+      <div class="inv-kpi-strip" id="mdInvKpiStrip"></div>
+      <div class="donut-area" id="mdInvAllocWrap" style="margin-bottom:14px">
+        <div class="donut-box" id="mdInvDonut"></div>
+        <div class="bar-list" id="mdInvSectionBars" style="flex:1;min-width:220px"></div>
+      </div>
+      <div id="mdInvSectionsList"></div>
     </div>
 
     <!-- Period Cash Flow KPIs -->
@@ -2197,33 +2340,161 @@
   </section>
 </main>
 
-<!-- ==================== ADD / EDIT BANK ACCOUNT MODAL ==================== -->
+<!-- ==================== ADD / EDIT INVESTMENT HOLDING MODAL ==================== -->
+<div class="modal-backdrop" id="invHoldingModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h2 id="invModalTitle">Add Investment Holding</h2>
+      <button class="btn" id="btnCloseInvModal" style="padding:3px 9px">✕</button>
+    </div>
+    <p class="sub">Add a Mutual Fund, NPS, Sukanya Samriddhi Account (SSY), PPF, EPF, Stock, FD, or Gold holding to your portfolio.</p>
+    <input type="hidden" id="inpInvId">
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="inpInvSection">Portfolio Section</label>
+        <select id="inpInvSection" style="width:100%"></select>
+      </div>
+      <div class="field">
+        <label for="inpInvPlatform">Platform / Institution</label>
+        <input type="text" id="inpInvPlatform" placeholder="e.g., Groww, Zerodha, SBI, Post Office, EPFO">
+      </div>
+    </div>
+
+    <div class="field" id="inpInvCustomSecWrap" style="display:none">
+      <label for="inpInvCustomSection">Custom Section Name</label>
+      <input type="text" id="inpInvCustomSection" placeholder="e.g., US Equities, LIC / Endowment, Crypto...">
+    </div>
+
+    <div class="field">
+      <label for="inpInvName">Fund / Account / Scheme Name</label>
+      <input type="text" id="inpInvName" placeholder="e.g., Parag Parikh Flexi Cap, Nifty 50 Index, Daughter SSY, SBI PPF, EPF...">
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="inpInvInvested">Total Invested Amount (₹)</label>
+        <input type="text" inputmode="decimal" id="inpInvInvested" placeholder="e.g., 250000">
+      </div>
+      <div class="field">
+        <label for="inpInvCurrent">Current Value (₹)</label>
+        <input type="text" inputmode="decimal" id="inpInvCurrent" placeholder="Leave blank = same as invested">
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="inpInvSip">Monthly SIP (₹)</label>
+        <input type="text" inputmode="decimal" id="inpInvSip" placeholder="e.g., 10000">
+      </div>
+      <div class="field">
+        <label for="inpInvRate">Rate / XIRR %</label>
+        <input type="text" id="inpInvRate" placeholder="e.g., 8.2% / 14%">
+      </div>
+      <div class="field">
+        <label for="inpInvFolio">Folio / PRAN / UAN</label>
+        <input type="text" id="inpInvFolio" placeholder="Optional">
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px">
+      <div class="field">
+        <label for="inpInvMaturity">Maturity Date (Optional)</label>
+        <input type="date" id="inpInvMaturity">
+      </div>
+      <div class="field">
+        <label for="inpInvNotes">Notes (Optional)</label>
+        <input type="text" id="inpInvNotes" placeholder="e.g., Daughter education goal, Tier I, Direct Growth...">
+      </div>
+    </div>
+
+    <div class="controls" style="justify-content:flex-end;margin-top:8px">
+      <button class="btn" id="btnCancelInvModal">Cancel</button>
+      <button class="btn btn-primary" id="btnSaveInvModal">Save Holding</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ADD INVESTMENT DEPOSIT / SIP CONTRIBUTION MODAL ==================== -->
+<div class="modal-backdrop" id="invContribModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h2>Add Deposit / SIP Contribution</h2>
+      <button class="btn" id="btnCloseInvContrib" style="padding:3px 9px">✕</button>
+    </div>
+    <p class="sub" id="icSub">Add a new investment deposit, monthly SIP, or contribution to this holding.</p>
+    <input type="hidden" id="icHoldingId">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="icDate">Contribution Date</label>
+        <input type="date" id="icDate">
+      </div>
+      <div class="field">
+        <label for="icAmount">Amount (₹)</label>
+        <input type="text" inputmode="decimal" id="icAmount" placeholder="e.g., 10000">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="icPayMethod">Paid From (Bank / Card / Cash)</label>
+        <select id="icPayMethod" style="width:100%"></select>
+      </div>
+      <div class="field">
+        <label for="icNote">Note (Optional)</label>
+        <input type="text" id="icNote" placeholder="e.g., Monthly SIP, FY26 deposit...">
+      </div>
+    </div>
+    <label style="font-size:0.75rem;color:var(--text);font-weight:700;display:flex;align-items:center;gap:6px;margin:6px 0 6px;cursor:pointer">
+      <input type="checkbox" id="icDeductBank" checked>
+      <span>Deduct from selected Bank / Card &amp; log in All Transactions</span>
+    </label>
+    <label style="font-size:0.73rem;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:6px;margin:0 0 12px;cursor:pointer">
+      <input type="checkbox" id="icAddToCurrent" checked>
+      <span>Increase both Invested Amount and Current Value by this deposit</span>
+    </label>
+    <div class="controls" style="justify-content:flex-end">
+      <button class="btn" id="btnCancelInvContrib">Cancel</button>
+      <button class="btn btn-primary" id="btnConfirmInvContrib">Save Contribution</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ADD / EDIT BANK ACCOUNT OR CASH WALLET MODAL ==================== -->
 <div class="modal-backdrop" id="bankModal">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
       <h2 id="bankModalTitle">Add Bank Account</h2>
       <button class="btn" id="btnCloseBankModal" style="padding:3px 9px">✕</button>
     </div>
-    <p class="sub">Track the remaining balance in your savings or current bank account.</p>
+    <p class="sub" id="bankModalSub">Track the remaining balance in your bank account or physical cash wallet.</p>
     <input type="hidden" id="inpBankId">
-    <div class="field">
-      <label for="inpBankName">Bank Account Name</label>
-      <input type="text" id="inpBankName" placeholder="e.g., SBI Saving Bank Account, ICICI Bank Account">
+    <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px">
+      <div class="field">
+        <label for="inpBankKind">Account Type</label>
+        <select id="inpBankKind" style="width:100%">
+          <option value="bank">🏦 Bank Account</option>
+          <option value="cash">💵 Cash Wallet</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="inpBankName" id="lblBankName">Account / Wallet Name</label>
+        <input type="text" id="inpBankName" placeholder="e.g., SBI Saving Bank Account, Cash in Hand">
+      </div>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div class="field">
         <label for="inpBankBal">Remaining Balance (₹)</label>
-        <input type="text" inputmode="decimal" id="inpBankBal" placeholder="e.g., 85000">
+        <input type="text" inputmode="decimal" id="inpBankBal" placeholder="e.g., 15000">
       </div>
-      <div class="field">
+      <div class="field" id="inpBankLast4Wrap">
         <label for="inpBankLast4">Last 4 Digits (Optional)</label>
         <input type="text" id="inpBankLast4" maxlength="6" placeholder="e.g., 4521">
       </div>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div class="field">
-        <label for="inpBankNotes">Account Type / Notes</label>
-        <input type="text" id="inpBankNotes" placeholder="e.g., Salary / Savings">
+        <label for="inpBankNotes">Notes (Optional)</label>
+        <input type="text" id="inpBankNotes" placeholder="e.g., Salary / Savings / Home Cash">
       </div>
       <div class="field">
         <label for="inpBankColor">Accent Color</label>
@@ -2232,7 +2503,7 @@
     </div>
     <div class="controls" style="justify-content:flex-end;margin-top:8px">
       <button class="btn" id="btnCancelBankModal">Cancel</button>
-      <button class="btn btn-primary" id="btnSaveBankModal">Save Bank Account</button>
+      <button class="btn btn-primary" id="btnSaveBankModal">Save Account</button>
     </div>
   </div>
 </div>
@@ -2848,10 +3119,63 @@
       else store.moneyCategories.push(item);
     }
   }
+  const DEFAULT_INVESTMENT_SECTIONS = [
+    { name: "Mutual Funds", icon: "📈", color: "#2563eb", core: true, hint: "All Equity, Index, Flexi-Cap, Midcap, ELSS & Debt Mutual Funds" },
+    { name: "NPS", icon: "🏛️", color: "#7c3aed", core: true, hint: "National Pension System (Tier I / Tier II)" },
+    { name: "Sukanya Samriddhi Account (SSY)", icon: "👧", color: "#ec4899", core: true, hint: "Sukanya Samriddhi Yojana account" },
+    { name: "PPF", icon: "🛡️", color: "#10b981", core: true, hint: "Public Provident Fund account" },
+    { name: "EPF / VPF", icon: "🏢", color: "#0ea5e9", core: true, hint: "Employees' Provident Fund & Voluntary PF" },
+    { name: "Stocks / Equity", icon: "📊", color: "#8b5cf6", core: false, hint: "Direct Indian / US Equities & ETFs" },
+    { name: "FD / RD / Debt", icon: "🏦", color: "#f59e0b", core: false, hint: "Fixed Deposits, Recurring Deposits & Bonds" },
+    { name: "Gold / SGB", icon: "🪙", color: "#eab308", core: false, hint: "Sovereign Gold Bonds, Gold ETF & Physical Gold" },
+    { name: "Real Estate / Other", icon: "🏠", color: "#64748b", core: false, hint: "Property, REITs & other assets" }
+  ];
+  function getInvestmentSectionMeta(secName) {
+    const nm = String(secName || "").trim();
+    const found = DEFAULT_INVESTMENT_SECTIONS.find(s => s.name.toLowerCase() === nm.toLowerCase());
+    if (found) return found;
+    return { name: nm || "Other", icon: "💼", color: "#64748b", core: false, hint: "Custom investment portfolio section" };
+  }
+  function getAllInvestmentSectionNames() {
+    const seen = new Set();
+    const out = [];
+    DEFAULT_INVESTMENT_SECTIONS.forEach(s => { seen.add(s.name.toLowerCase()); out.push(s.name); });
+    (store.moneyInvestments || []).forEach(h => {
+      const nm = String(h && h.section || "").trim();
+      if (nm && !seen.has(nm.toLowerCase())) { seen.add(nm.toLowerCase()); out.push(nm); }
+    });
+    return out;
+  }
+  function mapSectionToMoneyCat(secName) {
+    const s = String(secName || "").toLowerCase();
+    if (s.includes("mutual")) return "Mutual Funds / SIP";
+    if (s.includes("stock") || s.includes("equity")) return "Stocks / Equity";
+    if (s.includes("fd") || s.includes("rd") || s.includes("debt")) return "FD / RD / Debt";
+    if (s.includes("ppf") || s.includes("epf") || s.includes("nps") || s.includes("sukanya") || s.includes("ssy")) return "PPF / EPF / NPS";
+    if (s.includes("gold") || s.includes("sgb")) return "Gold / SGB";
+    if (s.includes("real estate")) return "Real Estate";
+    return "Other Investment";
+  }
+  const DEFAULT_CASH_ACCOUNT = {
+    id: "cash_in_hand", name: "Cash in Hand", kind: "cash", balance: 0,
+    last4: "", notes: "Physical Cash Wallet", color: "#16a34a", updatedAt: ""
+  };
+  function isCashAccount(b) {
+    return Boolean(b && (b.kind === "cash" || b.id === "cash_in_hand"));
+  }
+  function acctIcon(b) {
+    return isCashAccount(b) ? "💵" : "🏦";
+  }
+  function isCashRef(ref) {
+    if (!ref || !ref.startsWith("bank:")) return false;
+    const b = (store.moneyAccounts && store.moneyAccounts.banks || []).find(x => x.id === ref.slice(5));
+    return isCashAccount(b);
+  }
   const DEFAULT_MONEY_ACCOUNTS = {
     banks: [
-      { id: "bank_sbi_saving", name: "SBI Saving Bank Account", balance: 0, last4: "", notes: "Savings Account", color: "#1d4ed8", updatedAt: "" },
-      { id: "bank_icici", name: "ICICI Bank Account", balance: 0, last4: "", notes: "Bank Account", color: "#ea580c", updatedAt: "" }
+      { id: "bank_sbi_saving", name: "SBI Saving Bank Account", kind: "bank", balance: 0, last4: "", notes: "Savings Account", color: "#1d4ed8", updatedAt: "" },
+      { id: "bank_icici", name: "ICICI Bank Account", kind: "bank", balance: 0, last4: "", notes: "Bank Account", color: "#ea580c", updatedAt: "" },
+      Object.assign({}, DEFAULT_CASH_ACCOUNT)
     ],
     cards: [
       { id: "cc_sbi_octane", name: "SBI Octane", issuer: "SBI Card", limitGroup: "SBI Combined", limit: 0, utilized: 0, billDay: "", dueDay: "", notes: "Fuel & Rewards", color: "#1e3a8a", updatedAt: "" },
@@ -2859,12 +3183,14 @@
       { id: "cc_sbi_pulse", name: "SBI Pulse", issuer: "SBI Card", limitGroup: "SBI Combined", limit: 0, utilized: 0, billDay: "", dueDay: "", notes: "Health & Fitness", color: "#10b981", updatedAt: "" },
       { id: "cc_icici_amazon", name: "ICICI Amazon Pay", issuer: "ICICI Bank", limitGroup: "", limit: 0, utilized: 0, billDay: "", dueDay: "", notes: "Amazon Cashback", color: "#f59e0b", updatedAt: "" },
       { id: "cc_flipkart_axis", name: "Flipkart Axis Bank", issuer: "Axis Bank", limitGroup: "", limit: 0, utilized: 0, billDay: "", dueDay: "", notes: "Flipkart Cashback", color: "#9333ea", updatedAt: "" }
-    ]
+    ],
+    cashDisabled: false
   };
   function cloneDefaultAccounts() {
     return {
       banks: DEFAULT_MONEY_ACCOUNTS.banks.map(b => Object.assign({}, b)),
-      cards: DEFAULT_MONEY_ACCOUNTS.cards.map(c => Object.assign({}, c))
+      cards: DEFAULT_MONEY_ACCOUNTS.cards.map(c => Object.assign({}, c)),
+      cashDisabled: false
     };
   }
   const DEFAULT_SBI_CARD_IDS = new Set(["cc_sbi_octane", "cc_sbi_simplyclick", "cc_sbi_pulse"]);
@@ -2872,6 +3198,15 @@
     if (!accts) return cloneDefaultAccounts();
     const banks = Array.isArray(accts.banks) ? accts.banks : [];
     const cards = Array.isArray(accts.cards) ? accts.cards : [];
+    const cashDisabled = Boolean(accts.cashDisabled);
+    banks.forEach(b => {
+      if (!b) return;
+      b.kind = isCashAccount(b) ? "cash" : "bank";
+    });
+    // Auto-add Cash in Hand wallet for existing users unless explicitly removed
+    if (!cashDisabled && !banks.some(isCashAccount)) {
+      banks.push(Object.assign({}, DEFAULT_CASH_ACCOUNT));
+    }
     // Auto-migrate previously saved default SBI cards to shared "SBI Combined" limit group
     const groupMaxLimit = {};
     cards.forEach(c => {
@@ -2893,7 +3228,7 @@
         if (groupMaxLimit[gk] > 0) c.limit = groupMaxLimit[gk];
       }
     });
-    return { banks, cards };
+    return { banks, cards, cashDisabled };
   }
   function syncSharedCardLimit(groupName, newLimit, updDate) {
     const gk = String(groupName || "").trim().toLowerCase();
@@ -3238,7 +3573,8 @@
       sha: r.data.sha,
       accounts: {
         banks: Array.isArray(parsed.banks) ? parsed.banks : [],
-        cards: Array.isArray(parsed.cards) ? parsed.cards : []
+        cards: Array.isArray(parsed.cards) ? parsed.cards : [],
+        cashDisabled: Boolean(parsed.cashDisabled)
       }
     };
   }
@@ -3250,10 +3586,11 @@
     try {
       const remote = await fetchRemoteMoneyAccounts();
       const outObj = {
-        schemaVersion: 1,
+        schemaVersion: 2,
         updatedAt: new Date().toISOString(),
         banks: store.moneyAccounts.banks,
-        cards: store.moneyAccounts.cards
+        cards: store.moneyAccounts.cards,
+        cashDisabled: Boolean(store.moneyAccounts.cashDisabled)
       };
       const body = {
         message: commitMsg || "Update bank accounts & credit cards",
@@ -3269,6 +3606,50 @@
       if (!res.ok) throw new Error((res.data && res.data.message) || `Accounts HTTP ${res.status}`);
     } catch (err) {
       toast("Accounts sync warning: " + err.message);
+    }
+  }
+
+  // Fetch & commit Investment Portfolio (data/money_investments.json)
+  async function fetchRemoteMoneyInvestments() {
+    const r = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/money_investments.json?ref=${encodeURIComponent(ghCfg.branch)}`);
+    if (r.status === 404) return { exists: false, sha: null, investments: null };
+    if (!r.ok) throw new Error((r.data && r.data.message) || `Investments HTTP ${r.status}`);
+    let raw = "";
+    if (r.data.content) raw = base64ToUtf8(r.data.content);
+    else if (r.data.sha) {
+      const b = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/git/blobs/${r.data.sha}`);
+      if (!b.ok) throw new Error((b.data && b.data.message) || `Investments Blob HTTP ${b.status}`);
+      raw = base64ToUtf8(b.data.content);
+    }
+    const parsed = raw ? JSON.parse(raw) : {};
+    return { exists: true, sha: r.data.sha, investments: Array.isArray(parsed.investments) ? parsed.investments : [] };
+  }
+
+  async function saveMoneyInvestmentsToGitHub(commitMsg, retryLeft) {
+    const tries = retryLeft === undefined ? 1 : retryLeft;
+    persistLocal();
+    if (!ghCfg || !ghConnected) return;
+    try {
+      const remote = await fetchRemoteMoneyInvestments();
+      const outObj = {
+        schemaVersion: 1,
+        updatedAt: new Date().toISOString(),
+        investments: store.moneyInvestments
+      };
+      const body = {
+        message: commitMsg || "Update investment portfolio",
+        content: utf8ToBase64(JSON.stringify(outObj, null, 2) + "\n"),
+        branch: ghCfg.branch
+      };
+      if (remote.sha) body.sha = remote.sha;
+      const res = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/money_investments.json`, {
+        method: "PUT",
+        body: JSON.stringify(body)
+      });
+      if (res.status === 409 && tries > 0) return saveMoneyInvestmentsToGitHub(commitMsg, tries - 1);
+      if (!res.ok) throw new Error((res.data && res.data.message) || `Investments HTTP ${res.status}`);
+    } catch (err) {
+      toast("Investments sync warning: " + err.message);
     }
   }
 
@@ -3546,6 +3927,12 @@
           store.moneyAccounts = normalizeMoneyAccounts(remoteAccts.accounts);
         }
       } catch (e) {}
+      try {
+        const remoteInvs = await fetchRemoteMoneyInvestments();
+        if (remoteInvs.exists && Array.isArray(remoteInvs.investments)) {
+          store.moneyInvestments = remoteInvs.investments;
+        }
+      } catch (e) {}
       if (moneyYearFiles.length > 0) {
         try {
           const loadedMoney = await Promise.all(moneyYearFiles.sort().map(yr => fetchRemoteMoneyYearFile(yr)));
@@ -3599,7 +3986,7 @@
     Object.keys(store.weeklyGoals).forEach(wk => { if (wk) yearsSet.add(wk.slice(0, 4)); });
 
     const years = [...yearsSet].filter(y => /^\d{4}$/.test(y)).sort();
-    const hasMoney = Object.keys(store.moneyTxns || {}).length > 0 || (store.moneyReceivables && store.moneyReceivables.length > 0) || (store.goals && store.goals.length > 0);
+    const hasMoney = Object.keys(store.moneyTxns || {}).length > 0 || (store.moneyReceivables && store.moneyReceivables.length > 0) || (store.moneyInvestments && store.moneyInvestments.length > 0) || (store.goals && store.goals.length > 0);
     if (!years.length && !hasMoney) {
       toast("No entries to upload yet.");
       return 0;
@@ -3630,6 +4017,7 @@
     }
     if (store.moneyReceivables && store.moneyReceivables.length) await saveReceivablesToGitHub("Sync money receivables");
     await saveMoneyAccountsToGitHub("Sync bank accounts & credit cards");
+    if (store.moneyInvestments && store.moneyInvestments.length) await saveMoneyInvestmentsToGitHub("Sync investment portfolio");
     persistLocal();
     populateYearFilter();
     refreshCategoryDropdowns();
@@ -3662,7 +4050,8 @@
     moneyCategories: DEFAULT_MONEY_CATEGORIES.map(c => Object.assign({}, c)),
     moneyTxns: {},
     moneyReceivables: [],
-    moneyAccounts: cloneDefaultAccounts()
+    moneyAccounts: cloneDefaultAccounts(),
+    moneyInvestments: []
   };
 
   function loadFromLocal() {
@@ -3697,6 +4086,9 @@
       if (saved.moneyAccounts && (Array.isArray(saved.moneyAccounts.banks) || Array.isArray(saved.moneyAccounts.cards))) {
         store.moneyAccounts = normalizeMoneyAccounts(saved.moneyAccounts);
       }
+      if (Array.isArray(saved.moneyInvestments)) {
+        store.moneyInvestments = saved.moneyInvestments;
+      }
     } else {
       const td = todayStr();
       [
@@ -3724,7 +4116,8 @@
         moneyCategories: store.moneyCategories,
         moneyTxns: store.moneyTxns,
         moneyReceivables: store.moneyReceivables,
-        moneyAccounts: store.moneyAccounts
+        moneyAccounts: store.moneyAccounts,
+        moneyInvestments: store.moneyInvestments
       }));
     } catch (e) {}
   }
@@ -3811,6 +4204,7 @@
     fMonth: "all",
     fYear: "all",
     recStatus: "open",
+    invSection: "all",
     recTiming: "new",           // "new" (deduct from bank/card) | "past" (do NOT deduct)
     mcTab: "expense"
   };
@@ -6322,6 +6716,7 @@
       moneyTxns: Object.values(store.moneyTxns),
       moneyReceivables: store.moneyReceivables,
       moneyAccounts: store.moneyAccounts,
+      moneyInvestments: store.moneyInvestments,
       logs: Object.values(store.logsMap),
       reflections: store.reflections,
       weeklyGoals: store.weeklyGoals
@@ -6362,6 +6757,9 @@
       }
       if (parsed.moneyAccounts && (Array.isArray(parsed.moneyAccounts.banks) || Array.isArray(parsed.moneyAccounts.cards))) {
         store.moneyAccounts = normalizeMoneyAccounts(parsed.moneyAccounts);
+      }
+      if (Array.isArray(parsed.moneyInvestments)) {
+        store.moneyInvestments = parsed.moneyInvestments;
       }
       if (Array.isArray(parsed.logs)) {
         parsed.logs.forEach(item => {
@@ -7360,11 +7758,18 @@
     const acctSummary = computeAccountsSummary();
     const banks = acctSummary.banks;
     const cards = acctSummary.cards;
-    const OTHER_PAY_METHODS = ["Cash", "UPI (Other)", "Bank Transfer (Other)", "Cheque / Other"];
+    const bankOnly = acctSummary.bankOnly || [];
+    const cashAccts = acctSummary.cashAccounts || [];
+    const OTHER_PAY_METHODS = cashAccts.length
+      ? ["UPI (Other)", "Bank Transfer (Other)", "Cheque / Other"]
+      : ["Cash", "UPI (Other)", "Bank Transfer (Other)", "Cheque / Other"];
 
     function buildPayMethodOptions(includeAllOpt, showBalances) {
-      const bankOpts = banks.map(b =>
+      const bankOpts = bankOnly.map(b =>
         `<option value="bank:${esc(b.id)}">🏦 ${esc(b.name)}${showBalances ? " (" + fmtMoney(b.balance) + ")" : ""}</option>`
+      ).join("");
+      const cashOpts = cashAccts.map(b =>
+        `<option value="bank:${esc(b.id)}">💵 ${esc(b.name)}${showBalances ? " (" + fmtMoney(b.balance) + ")" : ""}</option>`
       ).join("");
       const cardOpts = cards.map(c => {
         const st = acctSummary.cardStats[c.id];
@@ -7377,8 +7782,9 @@
       ).join("");
       return (includeAllOpt ? `<option value="all">All Payment Methods</option>` : "")
         + (bankOpts ? `<optgroup label="Bank Accounts">${bankOpts}</optgroup>` : "")
+        + (cashOpts ? `<optgroup label="Cash Money">${cashOpts}</optgroup>` : "")
         + (cardOpts ? `<optgroup label="Credit Cards">${cardOpts}</optgroup>` : "")
-        + `<optgroup label="Cash &amp; Other">${otherOpts}</optgroup>`;
+        + `<optgroup label="Other">${otherOpts}</optgroup>`;
     }
 
     const paySel = document.getElementById("mnPayMethod");
@@ -7423,14 +7829,14 @@
     if (billBankSel) {
       const prev = billBankSel.value;
       billBankSel.innerHTML = banks.map(b =>
-        `<option value="${esc(b.id)}">🏦 ${esc(b.name)} (${fmtMoney(b.balance)})</option>`
-      ).join("") + `<option value="">External / Don't deduct from bank</option>`;
+        `<option value="${esc(b.id)}">${acctIcon(b)} ${esc(b.name)} (${fmtMoney(b.balance)})</option>`
+      ).join("") + `<option value="">External / Don't deduct</option>`;
       if (prev && [...billBankSel.options].some(o => o.value === prev)) billBankSel.value = prev;
     }
-    // 5. Account-to-Account Transfer dropdowns
+    // 5. Account-to-Account Transfer dropdowns (Bank Accounts + Cash Wallets)
     const trfFromSel = document.getElementById("mnTrfFrom");
     const trfToSel = document.getElementById("mnTrfTo");
-    const trfBankOpts = banks.map(b => `<option value="${esc(b.id)}">🏦 ${esc(b.name)} (${fmtMoney(b.balance)})</option>`).join("");
+    const trfBankOpts = banks.map(b => `<option value="${esc(b.id)}">${acctIcon(b)} ${esc(b.name)} (${fmtMoney(b.balance)})</option>`).join("");
     if (trfFromSel) {
       const prevF = trfFromSel.value;
       trfFromSel.innerHTML = trfBankOpts || `<option value="">Add at least 2 bank accounts</option>`;
@@ -7449,6 +7855,46 @@
         const diffBank = banks.find(b => b.id !== trfFromSel.value);
         if (diffBank) trfToSel.value = diffBank.id;
       }
+    }
+    // 6. Investment Portfolio dropdowns (Entry form link, Contribution modal, Section filter)
+    const invHoldSel = document.getElementById("mnInvHoldingRef");
+    if (invHoldSel) {
+      const prevH = invHoldSel.value;
+      const bySec = new Map();
+      (store.moneyInvestments || []).forEach(h => {
+        if (!h) return;
+        const sn = h.section || "Other";
+        if (!bySec.has(sn)) bySec.set(sn, []);
+        bySec.get(sn).push(h);
+      });
+      let hOpts = `<option value="">Don't link to a specific holding (Ledger only)</option>`;
+      getAllInvestmentSectionNames().forEach(sn => {
+        const arr = bySec.get(sn);
+        if (!arr || !arr.length) return;
+        const meta = getInvestmentSectionMeta(sn);
+        hOpts += `<optgroup label="${esc(meta.icon + " " + sn)}">`
+          + arr.map(h => `<option value="${esc(h.id)}">${esc(h.name)} (Curr: ${fmtMoney(h.currentValue)})</option>`).join("")
+          + `</optgroup>`;
+      });
+      hOpts += `<option value="__new_inv__">+ Add New Investment Portfolio Holding...</option>`;
+      invHoldSel.innerHTML = hOpts;
+      if (prevH && [...invHoldSel.options].some(o => o.value === prevH)) invHoldSel.value = prevH;
+    }
+    const icPaySel = document.getElementById("icPayMethod");
+    if (icPaySel) {
+      const prevIc = icPaySel.value;
+      icPaySel.innerHTML = buildPayMethodOptions(false, true);
+      if (prevIc && [...icPaySel.options].some(o => o.value === prevIc)) icPaySel.value = prevIc;
+    }
+    const invSecFilter = document.getElementById("mnInvSecF");
+    if (invSecFilter) {
+      const allSecs = getAllInvestmentSectionNames();
+      invSecFilter.innerHTML = `<option value="all">All Portfolio Sections</option>`
+        + allSecs.map(sn => {
+          const meta = getInvestmentSectionMeta(sn);
+          return `<option value="${esc(sn)}">${meta.icon} ${esc(sn)}</option>`;
+        }).join("");
+      invSecFilter.value = (moneyState.invSection === "all" || allSecs.includes(moneyState.invSection)) ? moneyState.invSection : "all";
     }
     if (typeof updateTxnImpactHint === "function") updateTxnImpactHint();
     if (typeof updateBillImpactHint === "function") updateBillImpactHint();
@@ -7512,7 +7958,7 @@
     const titles = {
       expense: "Add Expense / Spending",
       card_payment: "Settle Credit Card Bill from Bank Account",
-      transfer: "Transfer Money Between Bank Accounts",
+      transfer: "Transfer Between Bank & Cash Accounts (Self Transfer / ATM / Deposit)",
       income: "Add Salary / Money Received",
       investment: "Add Investment",
       lent: "Record Money Given to Someone (Receivable)"
@@ -7581,8 +8027,8 @@
     const nextFrom = Math.round(((Number(fromB.balance) || 0) - amt) * 100) / 100;
     const nextTo = Math.round(((Number(toB.balance) || 0) + amt) * 100) / 100;
     el.innerHTML =
-      `<span>🏦 <strong>${esc(fromB.name)}</strong>: ${fmtMoney(fromB.balance)}${amt > 0 ? " → <span style='color:var(--nprod)'>" + fmtMoney(nextFrom) + "</span>" : ""}</span>`
-      + `<span>🏦 <strong>${esc(toB.name)}</strong>: ${fmtMoney(toB.balance)}${amt > 0 ? " → <span style='color:var(--prod)'>" + fmtMoney(nextTo) + "</span>" : ""}</span>`;
+      `<span>${acctIcon(fromB)} <strong>${esc(fromB.name)}</strong>: ${fmtMoney(fromB.balance)}${amt > 0 ? " → <span style='color:var(--nprod)'>" + fmtMoney(nextFrom) + "</span>" : ""}</span>`
+      + `<span>${acctIcon(toB)} <strong>${esc(toB.name)}</strong>: ${fmtMoney(toB.balance)}${amt > 0 ? " → <span style='color:var(--prod)'>" + fmtMoney(nextTo) + "</span>" : ""}</span>`;
   }
 
   function openTransferFromBank(bankId) {
@@ -7758,8 +8204,8 @@
       const isInc = (moneyState.entryType === "income");
       const next = Math.round((isInc ? (cur + amt) : (cur - amt)) * 100) / 100;
       const actionTxt = isInc
-        ? `🏦 Credit to <strong>${esc(b.name)}</strong>`
-        : `🏦 Deduct from <strong>${esc(b.name)}</strong>`;
+        ? `${acctIcon(b)} Credit to <strong>${esc(b.name)}</strong>`
+        : `${acctIcon(b)} Deduct from <strong>${esc(b.name)}</strong>`;
       el.innerHTML = `<span>${actionTxt}</span><span style="color:${isInc ? "var(--prod)" : "var(--nprod)"}">${fmtMoney(cur)}${amt > 0 ? " → " + fmtMoney(next) : ""}</span>`;
     }
   }
@@ -7784,7 +8230,7 @@
     const nextU = Math.round((curU - amt) * 100) / 100;
     const cardStr = `💳 <strong>${esc(c.name)}</strong> Utilized: ${fmtMoney(curU)}${amt > 0 ? " → <span style='color:var(--prod)'>" + fmtMoney(nextU) + "</span>" : ""}`;
     const bankStr = b
-      ? `🏦 <strong>${esc(b.name)}</strong>: ${fmtMoney(b.balance)}${amt > 0 ? " → <span style='color:var(--nprod)'>" + fmtMoney(Math.round(((Number(b.balance)||0) - amt)*100)/100) + "</span>" : ""}`
+      ? `${acctIcon(b)} <strong>${esc(b.name)}</strong>: ${fmtMoney(b.balance)}${amt > 0 ? " → <span style='color:var(--nprod)'>" + fmtMoney(Math.round(((Number(b.balance)||0) - amt)*100)/100) + "</span>" : ""}`
       : `🏦 External payment (no bank deduction)`;
     el.innerHTML = `<span>${cardStr}</span><span>${bankStr}</span>`;
   }
@@ -7811,12 +8257,21 @@
 
   function syncTxnLentUI() {
     const cat = (document.getElementById("mnCat") && document.getElementById("mnCat").value) || "";
-    const show = (moneyState.entryType === "expense" && isMoneyLentCategory(cat));
+    const showLent = (moneyState.entryType === "expense" && isMoneyLentCategory(cat));
     const box = document.getElementById("mnTxnLentWrap");
     const calBtn = document.getElementById("btnMnSaveTxnCal");
-    if (box) box.style.display = show ? "block" : "none";
-    if (calBtn) calBtn.style.display = show ? "inline-block" : "none";
+    if (box) box.style.display = showLent ? "block" : "none";
+    if (calBtn) calBtn.style.display = showLent ? "inline-block" : "none";
+
+    const invBox = document.getElementById("mnTxnInvWrap");
+    if (invBox) invBox.style.display = (moneyState.entryType === "investment") ? "block" : "none";
   }
+  document.getElementById("mnInvHoldingRef").addEventListener("change", e => {
+    if (e.target.value === "__new_inv__") {
+      e.target.value = "";
+      openInvHoldingModal(null, "");
+    }
+  });
 
   document.getElementById("mnCat").addEventListener("change", e => {
     if (e.target.value === "__manage_mc__") {
@@ -7856,6 +8311,8 @@
     document.getElementById("mnLentExpected").value = "";
     document.getElementById("mnLentRemTime").value = "10:00";
     document.getElementById("chkMnAutoBal").checked = true;
+    if (document.getElementById("mnInvHoldingRef")) document.getElementById("mnInvHoldingRef").value = "";
+    if (document.getElementById("chkMnInvAddVal")) document.getElementById("chkMnInvAddVal").checked = true;
     document.getElementById("btnMnCancelEdit").style.display = "none";
     document.getElementById("btnMnSaveTxn").textContent = "Save Entry";
     syncTxnLentUI();
@@ -8008,26 +8465,66 @@
       }
     }
 
+    // Update linked Investment Portfolio Holding if entryType === "investment"
+    let invTouched = false;
+    if (prevTxn && prevTxn.linkedInvestmentId && prevTxn.invApplied) {
+      const oldH = (store.moneyInvestments || []).find(h => h.id === prevTxn.linkedInvestmentId);
+      if (oldH) {
+        const oldA = Number(prevTxn.amount) || 0;
+        oldH.invested = Math.max(0, Math.round(((Number(oldH.invested) || 0) - oldA) * 100) / 100);
+        oldH.currentValue = Math.max(0, Math.round(((Number(oldH.currentValue) || 0) - oldA) * 100) / 100);
+        oldH.contributions = (oldH.contributions || []).filter(ct => ct.txnId !== prevTxn.id);
+        oldH.updatedAt = todayStr();
+        invTouched = true;
+      }
+    }
+    const selInvId = (moneyState.entryType === "investment") ? ((document.getElementById("mnInvHoldingRef") && document.getElementById("mnInvHoldingRef").value) || "") : "";
+    const applyInvVal = Boolean(selInvId && selInvId !== "__new_inv__" && document.getElementById("chkMnInvAddVal") && document.getElementById("chkMnInvAddVal").checked);
+    let linkedInvId = "";
+    let linkedInvName = "";
+    if (selInvId && selInvId !== "__new_inv__") {
+      const targetH = (store.moneyInvestments || []).find(h => h.id === selInvId);
+      if (targetH) {
+        linkedInvId = targetH.id;
+        linkedInvName = targetH.name;
+        if (applyInvVal) {
+          targetH.invested = Math.round(((Number(targetH.invested) || 0) + roundedAmt) * 100) / 100;
+          targetH.currentValue = Math.round(((Number(targetH.currentValue) || 0) + roundedAmt) * 100) / 100;
+          if (!Array.isArray(targetH.contributions)) targetH.contributions = [];
+          targetH.contributions.unshift({
+            id: makeId("ic"), date: dateVal, amount: roundedAmt,
+            accountRef: pm.accountRef, accountName: pm.accountName,
+            note: notes || title, txnId: id, balanceApplied: appliedNow
+          });
+          targetH.updatedAt = dateVal;
+          invTouched = true;
+        }
+      }
+    }
+
     const txn = {
       id,
       date: dateVal,
       type: moneyState.entryType,
       category: cat,
-      title,
+      title: rawTitle || (linkedInvName ? `Invested: ${linkedInvName}` : title),
       amount: roundedAmt,
       paymentMode: pm.paymentMode,
       accountRef: pm.accountRef,
       accountName: pm.accountName,
       balanceApplied: appliedNow,
       linkedReceivableId: linkedRec ? linkedRec.id : "",
+      linkedInvestmentId: linkedInvId,
+      invApplied: applyInvVal && Boolean(linkedInvId),
       notes,
       updatedAt: new Date().toISOString()
     };
     store.moneyTxns[id] = txn;
     persistLocal();
 
-    if (acctTouched) await saveMoneyAccountsToGitHub(`Adjust balance for ${title} (${pm.accountName})`);
-    if (recTouched) await saveReceivablesToGitHub(`${editId ? "Update" : "Add"} money lent via Expense: ${lentPerson || title}`);
+    if (acctTouched) await saveMoneyAccountsToGitHub(`Adjust balance for ${txn.title} (${pm.accountName})`);
+    if (recTouched) await saveReceivablesToGitHub(`${editId ? "Update" : "Add"} money lent via Expense: ${lentPerson || txn.title}`);
+    if (invTouched) await saveMoneyInvestmentsToGitHub(`Update holding for ${linkedInvName || txn.title}`);
 
     const yr = dateVal.slice(0, 4);
     const shouldPromptReturnDate = Boolean(isLentExp && linkedRec && !lentExpectedDate && !editId);
@@ -8289,6 +8786,7 @@
     // Sync sub-view pills & filter controls
     document.getElementById("mnSubView").querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === moneyState.subView));
     document.getElementById("mnAcctFilters").style.display = moneyState.subView === "accounts" ? "flex" : "none";
+    document.getElementById("mnInvFilters").style.display = moneyState.subView === "investments" ? "flex" : "none";
     document.getElementById("mnLedgerFilters").style.display = moneyState.subView === "ledger" ? "flex" : "none";
     document.getElementById("mnRecFilters").style.display = moneyState.subView === "receivables" ? "flex" : "none";
     document.getElementById("mnFType").value = moneyState.fType;
@@ -8320,20 +8818,26 @@
     });
 
     const acctSum = computeAccountsSummary();
+    const invSum = computeInvestmentsSummary();
+    const invGainSub = invSum.count > 0
+      ? `Inv ${fmtMoneyShort(invSum.totalInvested)} · ${invSum.totalGain >= 0 ? "+" : ""}${fmtMoneyShort(invSum.totalGain)} (${invSum.gainPct >= 0 ? "+" : ""}${invSum.gainPct.toFixed(1)}%)`
+      : "Add MF, NPS, SSY, PPF, EPF";
     const stripCards = [
-      { lbl: "Total Bank Balance", val: fmtMoney(acctSum.totalBank), sub: `${acctSum.bankCount} bank account(s) remaining`, acc: "var(--prod)" },
+      { lbl: "Bank + Cash Balance", val: fmtMoney(acctSum.totalBank), sub: `Banks ${fmtMoneyShort(acctSum.totalBankOnly)} · Cash ${fmtMoneyShort(acctSum.totalCash)}`, acc: "var(--prod)" },
       { lbl: "Credit Cards Utilized", val: fmtMoney(acctSum.totalUtil), sub: acctSum.totalLimit > 0 ? `${acctSum.utilPct.toFixed(1)}% of ${fmtMoneyShort(acctSum.totalLimit)} · Avail ${fmtMoneyShort(acctSum.totalAvail)}` : `${acctSum.cardCount} credit card(s)`, acc: acctSum.utilPct > 60 ? "var(--nprod)" : (acctSum.utilPct > 30 ? "#f59e0b" : "#2563eb") },
+      { lbl: "Investment Portfolio", val: fmtMoney(invSum.totalCurrent), sub: invGainSub, acc: "#2563eb" },
       { lbl: `Spendings (${curMoLbl})`, val: fmtMoney(moExp), sub: moInc > 0 ? `Income ${fmtMoneyShort(moInc)} · Inv ${fmtMoneyShort(moInv)}` : `Invested ${fmtMoneyShort(moInv)} this month`, acc: "var(--nprod)" },
       { lbl: "Pending to Receive", val: fmtMoney(pendRecTot), sub: pendRecCnt ? `${pendRecCnt} person(s)${overdueCnt ? " · " + overdueCnt + " overdue!" : ""}` : "All settled", acc: overdueCnt ? "var(--nprod)" : "#f59e0b" }
     ];
     document.getElementById("mnQuickStrip").innerHTML = stripCards.map(c => `
       <div class="kpi" style="--kpi-accent:${c.acc}">
         <div class="kpi-lbl">${c.lbl}</div>
-        <div class="kpi-val" style="font-size:1.3rem">${c.val}</div>
+        <div class="kpi-val" style="font-size:1.25rem">${c.val}</div>
         <div class="kpi-sub">${c.sub}</div>
       </div>`).join("");
 
     if (moneyState.subView === "accounts") renderMoneyAccountsTab();
+    else if (moneyState.subView === "investments") renderMoneyInvestmentsTab();
     else if (moneyState.subView === "ledger") renderMoneyLedger();
     else renderMoneyReceivables();
   }
@@ -8466,6 +8970,10 @@
         document.getElementById("mnLentExpected").value = linkedRec.expectedReturnDate || "";
         document.getElementById("mnLentRemTime").value = linkedRec.reminderTime || "10:00";
       }
+      if (t.linkedInvestmentId && document.getElementById("mnInvHoldingRef")) {
+        document.getElementById("mnInvHoldingRef").value = t.linkedInvestmentId;
+        document.getElementById("chkMnInvAddVal").checked = t.invApplied !== false;
+      }
       syncTxnLentUI();
       document.getElementById("btnMnCancelEdit").style.display = "inline-block";
       document.getElementById("btnMnSaveTxn").textContent = "Update Entry";
@@ -8490,10 +8998,23 @@
         store.moneyReceivables = (store.moneyReceivables || []).filter(r => r.id !== t.linkedReceivableId);
         if (store.moneyReceivables.length !== beforeLen) recRemoved = true;
       }
+      let invReversed = false;
+      if (t.linkedInvestmentId && t.invApplied) {
+        const h = (store.moneyInvestments || []).find(x => x.id === t.linkedInvestmentId);
+        if (h) {
+          const oldA = Number(t.amount) || 0;
+          h.invested = Math.max(0, Math.round(((Number(h.invested) || 0) - oldA) * 100) / 100);
+          h.currentValue = Math.max(0, Math.round(((Number(h.currentValue) || 0) - oldA) * 100) / 100);
+          h.contributions = (h.contributions || []).filter(ct => ct.txnId !== t.id);
+          h.updatedAt = todayStr();
+          invReversed = true;
+        }
+      }
       delete store.moneyTxns[t.id];
       persistLocal();
       if (acctTouched) await saveMoneyAccountsToGitHub(`Restore balance after deleting ${t.title}`);
       if (recRemoved) await saveReceivablesToGitHub(`Remove linked receivable for deleted expense: ${t.title}`);
+      if (invReversed) await saveMoneyInvestmentsToGitHub(`Reverse contribution after deleting ${t.title}`);
       renderMoneyView();
       if (ghCfg && ghConnected) {
         try {
@@ -9070,6 +9591,7 @@
 
     document.getElementById("mdPeriodHeading").textContent = `Period Cash Flow Summary — ${pLbl}`;
     renderMdAccountsAndWealth();
+    renderMdInvestmentPortfolio();
     renderMdCategoryDonut(txns);
     renderMdTrendChart();
     renderMdReceivablesWidget();
@@ -9315,7 +9837,7 @@
     const maxA = Math.max(1, rows[0].amt);
     box.innerHTML = `<div class="bar-list">${rows.map((r, i) => {
       const col = getAccountColor(r.ref) || COLOR_SWATCHES[i % COLOR_SWATCHES.length];
-      const icon = r.ref.startsWith("bank:") ? "🏦 " : (r.ref.startsWith("card:") ? "💳 " : "");
+      const icon = r.ref.startsWith("bank:") ? (isCashRef(r.ref) ? "💵 " : "🏦 ") : (r.ref.startsWith("card:") ? "💳 " : "");
       return `<div class="bar-row ${r.ref ? "md-pm-hist" : ""}" data-ref="${esc(r.ref)}" style="cursor:${r.ref ? "pointer" : "default"}" title="${r.ref ? "Click to open transaction history for " + esc(r.mode) : ""}">
         <span style="font-weight:700;font-size:0.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${icon}${esc(r.mode)} <span style="color:var(--muted);font-weight:600">(${r.cnt})</span></span>
         <div class="bar-track"><span style="width:${(r.amt / maxA * 100).toFixed(1)}%;background:${col}"></span></div>
@@ -9637,7 +10159,11 @@
   function computeAccountsSummary() {
     const banks = (store.moneyAccounts && store.moneyAccounts.banks) || [];
     const cards = (store.moneyAccounts && store.moneyAccounts.cards) || [];
-    const totalBank = banks.reduce((s, b) => s + (Number(b.balance) || 0), 0);
+    const bankOnly = banks.filter(b => !isCashAccount(b));
+    const cashAccounts = banks.filter(b => isCashAccount(b));
+    const totalBankOnly = bankOnly.reduce((s, b) => s + (Number(b.balance) || 0), 0);
+    const totalCash = cashAccounts.reduce((s, b) => s + (Number(b.balance) || 0), 0);
+    const totalBank = Math.round((totalBankOnly + totalCash) * 100) / 100;
 
     // Build shared/combined credit limit groups (e.g. "SBI Combined" counted ONCE in totalLimit)
     const groupMap = new Map(); // lowerKey -> { key, name, limit, utilized, available, utilPct, cards: [] }
@@ -9716,8 +10242,10 @@
     const utilPct = totalLimit > 0 ? Math.max(0, (totalUtil / totalLimit) * 100) : 0;
 
     return {
-      banks, cards, groups, cardStats,
-      bankCount: banks.length, cardCount: cards.length,
+      banks, bankOnly, cashAccounts, cards, groups, cardStats,
+      bankCount: banks.length, bankOnlyCount: bankOnly.length, cashCount: cashAccounts.length, cardCount: cards.length,
+      totalBankOnly: Math.round(totalBankOnly * 100) / 100,
+      totalCash: Math.round(totalCash * 100) / 100,
       totalBank, totalLimit, totalUtil, totalAvail, utilPct
     };
   }
@@ -9811,7 +10339,7 @@
   function renderMoneyAccountsTab() {
     const s = computeAccountsSummary();
     document.getElementById("mnListMeta").textContent =
-      `Bank Total: ${fmtMoney(s.totalBank)} (${s.bankCount} accounts) · Net Cards Utilized: ${fmtMoney(s.totalUtil)} of ${fmtMoney(s.totalLimit)} (${s.utilPct.toFixed(1)}% used · Available: ${fmtMoney(s.totalAvail)})`;
+      `Banks: ${fmtMoney(s.totalBankOnly)} (${s.bankOnlyCount}) · Cash: ${fmtMoney(s.totalCash)} (${s.cashCount}) · Combined: ${fmtMoney(s.totalBank)} · Cards Utilized: ${fmtMoney(s.totalUtil)} / ${fmtMoney(s.totalLimit)} (${s.utilPct.toFixed(1)}%)`;
 
     const body = document.getElementById("mnListBody");
     const poolsHtml = s.groups.length ? `
@@ -9845,20 +10373,15 @@
         }).join("")}
       </div>` : "";
 
-    body.innerHTML = `
-      <div style="font-size:0.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:8px">
-        Bank Accounts (Enter Remaining Balance &amp; Click Save)
-      </div>
-      <div class="bank-grid">
-        ${s.banks.map(b => `
-          <div class="bank-tile" data-bid="${b.id}" style="border-left:4px solid ${esc(b.color || "#1d4ed8")}">
+    const renderLiquidTile = b => `
+          <div class="bank-tile" data-bid="${b.id}" style="border-left:4px solid ${esc(b.color || (isCashAccount(b) ? "#16a34a" : "#1d4ed8"))}">
             <div class="bank-top">
               <div>
-                <div class="bank-name">${esc(b.name)}${b.last4 ? ` <span style="font-size:0.72rem;color:var(--muted);font-weight:600">••${esc(b.last4)}</span>` : ""}</div>
-                <div style="font-size:0.72rem;color:var(--muted)">${esc(b.notes || "Bank Account")}${b.updatedAt ? ` · Updated ${b.updatedAt}` : ""}</div>
+                <div class="bank-name">${acctIcon(b)} ${esc(b.name)}${b.last4 ? ` <span style="font-size:0.72rem;color:var(--muted);font-weight:600">••${esc(b.last4)}</span>` : ""}</div>
+                <div style="font-size:0.72rem;color:var(--muted)">${esc(b.notes || (isCashAccount(b) ? "Cash Wallet" : "Bank Account"))}${b.updatedAt ? ` · Updated ${b.updatedAt}` : ""}</div>
               </div>
               <div class="controls" style="gap:4px">
-                <button class="btn-xs bk-trf" data-id="${b.id}" title="Transfer money from ${esc(b.name)} to another bank account">⇄ Transfer</button>
+                <button class="btn-xs bk-trf" data-id="${b.id}" title="${isCashAccount(b) ? "Deposit cash to bank or transfer" : "Transfer to another bank or withdraw cash"}">⇄ Transfer</button>
                 <button class="btn-xs primary acct-hist-btn" data-ref="bank:${b.id}">📜 History (${getAccountHistory("bank:" + b.id).length})</button>
                 <button class="btn-xs bk-edit" data-id="${b.id}">Edit</button>
                 <button class="btn-xs danger bk-del" data-id="${b.id}">✕</button>
@@ -9866,12 +10389,27 @@
             </div>
             <div class="acct-inline-grid" style="grid-template-columns:1fr auto">
               <div>
-                <label>Remaining Balance (₹)</label>
+                <label>${isCashAccount(b) ? "Cash Balance in Hand (₹)" : "Remaining Balance (₹)"}</label>
                 <input type="text" class="inp-bk-bal" data-id="${b.id}" value="${Number(b.balance) || 0}">
               </div>
               <button class="btn btn-primary btn-save-one-bk" data-id="${b.id}" style="padding:6px 12px">Save</button>
             </div>
-          </div>`).join("")}
+          </div>`;
+
+    body.innerHTML = `
+      <div style="font-size:0.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:8px">
+        🏦 Bank Accounts (Enter Remaining Balance &amp; Click Save)
+      </div>
+      <div class="bank-grid">
+        ${s.bankOnly.length ? s.bankOnly.map(renderLiquidTile).join("") : `<div class="empty-state" style="padding:14px">No bank accounts yet. Click <strong>+ Add Bank Account</strong> above.</div>`}
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:2px 0 8px">
+        <span style="font-size:0.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)">💵 Cash Money (In Hand)</span>
+        <span style="font-size:0.72rem;color:var(--muted);font-weight:600">Select Cash in Hand as Payment Method to auto-deduct cash spends, or use ⇄ Transfer for ATM withdrawals &amp; deposits</span>
+      </div>
+      <div class="bank-grid">
+        ${s.cashAccounts.length ? s.cashAccounts.map(renderLiquidTile).join("") : `<div class="empty-state" style="padding:14px">No cash wallet yet. Click <strong>+ Add Cash Wallet</strong> above to track your physical cash.</div>`}
       </div>
 
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:6px 0 8px">
@@ -10002,7 +10540,10 @@
       const bk = store.moneyAccounts.banks.find(x => x.id === b.dataset.id);
       if (!bk || !confirm(`Remove bank account "${bk.name}"?`)) return;
       store.moneyAccounts.banks = store.moneyAccounts.banks.filter(x => x.id !== bk.id);
-      await saveMoneyAccountsToGitHub(`Remove bank account: ${bk.name}`);
+      if (isCashAccount(bk) && !store.moneyAccounts.banks.some(isCashAccount)) {
+        store.moneyAccounts.cashDisabled = true;
+      }
+      await saveMoneyAccountsToGitHub(`Remove ${isCashAccount(bk) ? "cash wallet" : "bank account"}: ${bk.name}`);
       refreshMoneyCategoryDropdowns();
       renderCurrentView();
       toast("Bank account removed.");
@@ -10062,11 +10603,13 @@
   // ==================== MONEY DASHBOARD -> WEALTH BANNER & PORTFOLIO CARDS ====================
   function renderMdAccountsAndWealth() {
     const s = computeAccountsSummary();
-    // Cumulative Investments across all time
-    let totalInvestedAll = 0;
+    const invSum = computeInvestmentsSummary();
+    // Cumulative Investment transactions across all time (fallback if no portfolio holdings added yet)
+    let totalInvestedTxns = 0;
     Object.values(store.moneyTxns || {}).forEach(t => {
-      if (t && t.type === "investment") totalInvestedAll += (Number(t.amount) || 0);
+      if (t && t.type === "investment") totalInvestedTxns += (Number(t.amount) || 0);
     });
+    const invWealthVal = invSum.count > 0 ? invSum.totalCurrent : totalInvestedTxns;
     // Pending Receivables across all time
     let totalReceivables = 0, pendPeople = 0;
     (store.moneyReceivables || []).forEach(r => {
@@ -10075,16 +10618,19 @@
     });
 
     const netLiquid = Math.round((s.totalBank - s.totalUtil) * 100) / 100;
-    const netWealth = Math.round((s.totalBank + totalInvestedAll + totalReceivables - s.totalUtil) * 100) / 100;
+    const netWealth = Math.round((s.totalBank + invWealthVal + totalReceivables - s.totalUtil) * 100) / 100;
 
     // 1. Hero Financial Snapshot Grid
+    const invHeroSub = invSum.count > 0
+      ? `Inv ${fmtMoneyShort(invSum.totalInvested)} · ${invSum.totalGain >= 0 ? "+" : ""}${invSum.gainPct.toFixed(1)}% · Rec ${fmtMoneyShort(totalReceivables)}`
+      : `Logged Inv ${fmtMoneyShort(totalInvestedTxns)} · Rec ${fmtMoneyShort(totalReceivables)}`;
     const heroStats = [
-      { lbl: "Total Bank Balance", val: fmtMoney(s.totalBank), sub: `${s.bankCount} account(s)` },
+      { lbl: "Bank + Cash Balance", val: fmtMoney(s.totalBank), sub: `Banks ${fmtMoneyShort(s.totalBankOnly)} · Cash ${fmtMoneyShort(s.totalCash)}` },
       { lbl: "Net Cards Utilized", val: fmtMoney(s.totalUtil), sub: s.totalUtil < 0 ? `Net credit balance in your favor` : (s.totalLimit > 0 ? `${s.utilPct.toFixed(1)}% of ${fmtMoneyShort(s.totalLimit)} (combined)` : `${s.cardCount} cards`) },
       { lbl: "Available Credit Limit", val: fmtMoney(s.totalAvail), sub: `Total Limit: ${fmtMoneyShort(s.totalLimit)}` },
       { lbl: "Net Liquid (Bank − Cards)", val: fmtMoney(netLiquid), sub: netLiquid >= 0 ? "After settling all card dues" : "Card dues exceed bank cash" },
-      { lbl: "Total Invested + To Receive", val: fmtMoney(totalInvestedAll + totalReceivables), sub: `Inv ${fmtMoneyShort(totalInvestedAll)} · Rec ${fmtMoneyShort(totalReceivables)}` },
-      { lbl: "Est. Net Worth", val: fmtMoney(netWealth), sub: "Banks + Inv + Rec − Cards" }
+      { lbl: "Investment Portfolio", val: fmtMoney(invWealthVal), sub: invHeroSub },
+      { lbl: "Est. Net Worth", val: fmtMoney(netWealth), sub: "Banks + Portfolio + Rec − Cards" }
     ];
     document.getElementById("mdWealthGrid").innerHTML = heroStats.map(st => `
       <div class="fin-ov-stat">
@@ -10095,37 +10641,52 @@
 
     // 2. Bank Accounts Visual Grid
     document.getElementById("mdPortfolioSub").textContent =
-      `Total Cash in Banks: ${fmtMoney(s.totalBank)} · Net Credit Utilized: ${fmtMoney(s.totalUtil)} / ${fmtMoney(s.totalLimit)} (${s.utilPct.toFixed(1)}%)`;
+      `Banks: ${fmtMoney(s.totalBankOnly)} · Cash in Hand: ${fmtMoney(s.totalCash)} · Combined: ${fmtMoney(s.totalBank)} · Cards Utilized: ${fmtMoney(s.totalUtil)} / ${fmtMoney(s.totalLimit)} (${s.utilPct.toFixed(1)}%)`;
+
+    const renderMdLiquidCard = b => {
+      const bal = Number(b.balance) || 0;
+      const share = s.totalBank > 0 ? Math.max(0, Math.round(bal / s.totalBank * 100)) : 0;
+      const col = b.color || (isCashAccount(b) ? "#16a34a" : "#1d4ed8");
+      return `<div class="bank-tile" style="border-left:4px solid ${esc(col)}">
+        <div class="bank-top">
+          <div>
+            <div class="bank-name">${acctIcon(b)} ${esc(b.name)}${b.last4 ? ` <span style="font-size:0.72rem;color:var(--muted);font-weight:600">••${esc(b.last4)}</span>` : ""}</div>
+            <div style="font-size:0.72rem;color:var(--muted)">${esc(b.notes || (isCashAccount(b) ? "Cash Wallet" : "Bank Account"))}${b.updatedAt ? ` · Updated ${b.updatedAt}` : ""}</div>
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
+            <button class="btn-xs md-trf-bk" data-id="${b.id}" title="${isCashAccount(b) ? "Deposit cash or transfer" : "Transfer or withdraw cash"}">⇄ Transfer</button>
+            <button class="btn-xs md-hist-btn" data-ref="bank:${b.id}">📜 History (${getAccountHistory("bank:" + b.id).length})</button>
+            <button class="btn-xs primary md-upd-bk" data-id="${b.id}">Update</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+          <div class="bank-bal">${fmtMoney(bal)}</div>
+          <span style="font-size:0.72rem;color:var(--muted);font-weight:700">${share}% of total cash</span>
+        </div>
+        <div class="bar-track" style="height:6px"><span style="width:${share}%;background:${esc(col)}"></span></div>
+      </div>`;
+    };
+
+    const bindMdLiquidBtns = container => {
+      container.querySelectorAll(".md-upd-bk").forEach(btn => btn.addEventListener("click", () => openBankModal(btn.dataset.id)));
+      container.querySelectorAll(".md-trf-bk").forEach(btn => btn.addEventListener("click", () => openTransferFromBank(btn.dataset.id)));
+      container.querySelectorAll(".md-hist-btn").forEach(btn => btn.addEventListener("click", () => openAcctHistoryModal(btn.dataset.ref)));
+    };
 
     const banksEl = document.getElementById("mdBanksGrid");
-    if (!s.banks.length) {
+    if (!s.bankOnly.length) {
       banksEl.innerHTML = `<div class="empty-state" style="padding:14px">No bank accounts added yet.</div>`;
     } else {
-      banksEl.innerHTML = s.banks.map(b => {
-        const bal = Number(b.balance) || 0;
-        const share = s.totalBank > 0 ? Math.max(0, Math.round(bal / s.totalBank * 100)) : 0;
-        return `<div class="bank-tile" style="border-left:4px solid ${esc(b.color || "#1d4ed8")}">
-          <div class="bank-top">
-            <div>
-              <div class="bank-name">${esc(b.name)}${b.last4 ? ` <span style="font-size:0.72rem;color:var(--muted);font-weight:600">••${esc(b.last4)}</span>` : ""}</div>
-              <div style="font-size:0.72rem;color:var(--muted)">${esc(b.notes || "Bank Account")}${b.updatedAt ? ` · Updated ${b.updatedAt}` : ""}</div>
-            </div>
-            <div style="display:flex;gap:4px;flex-wrap:wrap">
-              <button class="btn-xs md-trf-bk" data-id="${b.id}" title="Transfer money from ${esc(b.name)} to another bank account">⇄ Transfer</button>
-              <button class="btn-xs md-hist-btn" data-ref="bank:${b.id}">📜 History (${getAccountHistory("bank:" + b.id).length})</button>
-              <button class="btn-xs primary md-upd-bk" data-id="${b.id}">Update</button>
-            </div>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
-            <div class="bank-bal">${fmtMoney(bal)}</div>
-            <span style="font-size:0.72rem;color:var(--muted);font-weight:700">${share}% of bank cash</span>
-          </div>
-          <div class="bar-track" style="height:6px"><span style="width:${share}%;background:${esc(b.color || "#1d4ed8")}"></span></div>
-        </div>`;
-      }).join("");
-      banksEl.querySelectorAll(".md-upd-bk").forEach(btn => btn.addEventListener("click", () => openBankModal(btn.dataset.id)));
-      banksEl.querySelectorAll(".md-trf-bk").forEach(btn => btn.addEventListener("click", () => openTransferFromBank(btn.dataset.id)));
-      banksEl.querySelectorAll(".md-hist-btn").forEach(btn => btn.addEventListener("click", () => openAcctHistoryModal(btn.dataset.ref)));
+      banksEl.innerHTML = s.bankOnly.map(renderMdLiquidCard).join("");
+      bindMdLiquidBtns(banksEl);
+    }
+
+    const cashEl = document.getElementById("mdCashGrid");
+    if (!s.cashAccounts.length) {
+      cashEl.innerHTML = `<div class="empty-state" style="padding:14px">No cash wallet added yet. Click <strong>+ Cash</strong> above to enter cash in hand.</div>`;
+    } else {
+      cashEl.innerHTML = s.cashAccounts.map(renderMdLiquidCard).join("");
+      bindMdLiquidBtns(cashEl);
     }
 
     // 3. Shared Credit Limit Pool Banner(s) + Credit Cards Visual Grid
@@ -10232,45 +10793,76 @@
   const cardModal = document.getElementById("cardModal");
   const payCardModal = document.getElementById("payCardModal");
 
-  function openBankModal(bankId) {
+  function syncBankModalKindUI() {
+    const isCash = document.getElementById("inpBankKind").value === "cash";
+    document.getElementById("inpBankLast4Wrap").style.display = isCash ? "none" : "block";
+    document.getElementById("lblBankName").textContent = isCash ? "Cash Wallet Name" : "Bank Account Name";
+    document.getElementById("inpBankName").placeholder = isCash
+      ? "e.g., Cash in Hand, Home Cash, Wallet"
+      : "e.g., SBI Saving Bank Account, ICICI Bank Account";
+    document.getElementById("bankModalSub").textContent = isCash
+      ? "Track physical cash you have on hand — automatically updates on cash spends, income, ATM withdrawals, and bank deposits."
+      : "Track the remaining balance in your savings or current bank account.";
+  }
+  document.getElementById("inpBankKind").addEventListener("change", () => {
+    const isCash = document.getElementById("inpBankKind").value === "cash";
+    if (!document.getElementById("inpBankId").value) {
+      document.getElementById("inpBankColor").value = isCash ? "#16a34a" : "#1d4ed8";
+      document.getElementById("inpBankNotes").value = isCash ? "Physical Cash Wallet" : "Savings Account";
+    }
+    syncBankModalKindUI();
+  });
+
+  function openBankModal(bankId, defaultKind) {
     const b = bankId ? (store.moneyAccounts.banks || []).find(x => x.id === bankId) : null;
-    document.getElementById("bankModalTitle").textContent = b ? `Update ${b.name}` : "Add Bank Account";
+    const kind = b ? (isCashAccount(b) ? "cash" : "bank") : (defaultKind === "cash" ? "cash" : "bank");
+    const isCash = (kind === "cash");
+    document.getElementById("bankModalTitle").textContent = b
+      ? `Update ${b.name}`
+      : (isCash ? "Add Cash Wallet" : "Add Bank Account");
     document.getElementById("inpBankId").value = b ? b.id : "";
-    document.getElementById("inpBankName").value = b ? b.name : "";
+    document.getElementById("inpBankKind").value = kind;
+    document.getElementById("inpBankName").value = b ? b.name : (isCash && !(store.moneyAccounts.banks || []).some(isCashAccount) ? "Cash in Hand" : "");
     document.getElementById("inpBankBal").value = b ? String(Number(b.balance) || 0) : "";
     document.getElementById("inpBankLast4").value = b ? (b.last4 || "") : "";
-    document.getElementById("inpBankNotes").value = b ? (b.notes || "") : "Savings Account";
-    document.getElementById("inpBankColor").value = b ? (b.color || "#1d4ed8") : "#1d4ed8";
+    document.getElementById("inpBankNotes").value = b ? (b.notes || "") : (isCash ? "Physical Cash Wallet" : "Savings Account");
+    document.getElementById("inpBankColor").value = b ? (b.color || (isCash ? "#16a34a" : "#1d4ed8")) : (isCash ? "#16a34a" : "#1d4ed8");
+    syncBankModalKindUI();
     bankModal.classList.add("open");
   }
-  document.getElementById("btnAddBank").addEventListener("click", () => openBankModal(null));
-  document.getElementById("btnMdAddBank").addEventListener("click", () => openBankModal(null));
+  document.getElementById("btnAddBank").addEventListener("click", () => openBankModal(null, "bank"));
+  document.getElementById("btnAddCash").addEventListener("click", () => openBankModal(null, "cash"));
+  document.getElementById("btnMdAddBank").addEventListener("click", () => openBankModal(null, "bank"));
+  document.getElementById("btnMdAddCash").addEventListener("click", () => openBankModal(null, "cash"));
   document.getElementById("btnCloseBankModal").addEventListener("click", () => bankModal.classList.remove("open"));
   document.getElementById("btnCancelBankModal").addEventListener("click", () => bankModal.classList.remove("open"));
   bankModal.addEventListener("click", e => { if (e.target === bankModal) bankModal.classList.remove("open"); });
 
   document.getElementById("btnSaveBankModal").addEventListener("click", async () => {
     const id = document.getElementById("inpBankId").value;
+    const kind = document.getElementById("inpBankKind").value === "cash" ? "cash" : "bank";
     const name = document.getElementById("inpBankName").value.trim();
     const bal = parseFloat(String(document.getElementById("inpBankBal").value || "0").replace(/,/g, ""));
-    if (!name) { toast("Enter a bank account name."); return; }
+    if (!name) { toast(kind === "cash" ? "Enter a cash wallet name." : "Enter a bank account name."); return; }
     if (isNaN(bal)) { toast("Enter a valid balance amount."); return; }
     const payload = {
       name,
+      kind,
       balance: Math.round(bal * 100) / 100,
-      last4: document.getElementById("inpBankLast4").value.trim(),
+      last4: kind === "cash" ? "" : document.getElementById("inpBankLast4").value.trim(),
       notes: document.getElementById("inpBankNotes").value.trim(),
-      color: document.getElementById("inpBankColor").value || "#1d4ed8",
+      color: document.getElementById("inpBankColor").value || (kind === "cash" ? "#16a34a" : "#1d4ed8"),
       updatedAt: todayStr()
     };
+    if (kind === "cash") store.moneyAccounts.cashDisabled = false;
     if (id) {
       const b = store.moneyAccounts.banks.find(x => x.id === id);
       if (b) Object.assign(b, payload);
     } else {
-      store.moneyAccounts.banks.push(Object.assign({ id: makeId("bank") }, payload));
+      store.moneyAccounts.banks.push(Object.assign({ id: makeId(kind === "cash" ? "cash" : "bank") }, payload));
     }
     bankModal.classList.remove("open");
-    await saveMoneyAccountsToGitHub(`${id ? "Update" : "Add"} bank account: ${name}`);
+    await saveMoneyAccountsToGitHub(`${id ? "Update" : "Add"} ${kind === "cash" ? "cash wallet" : "bank account"}: ${name}`);
     refreshMoneyCategoryDropdowns();
     renderCurrentView();
     toast(`Saved ${name}: ${fmtMoney(payload.balance)}!`);
@@ -10448,7 +11040,7 @@
     document.getElementById("payCardAutoBal").checked = true;
     const sel = document.getElementById("payCardBank");
     const banks = store.moneyAccounts.banks || [];
-    sel.innerHTML = banks.map(b => `<option value="${esc(b.id)}">🏦 ${esc(b.name)} (${fmtMoney(b.balance)})</option>`).join("")
+    sel.innerHTML = banks.map(b => `<option value="${esc(b.id)}">${acctIcon(b)} ${esc(b.name)} (${fmtMoney(b.balance)})</option>`).join("")
       + `<option value="">External / Don't deduct from bank</option>`;
     payCardModal.classList.add("open");
   }
@@ -10480,6 +11072,622 @@
   document.getElementById("btnMdOpenAccts").addEventListener("click", jumpToMoneyAccounts);
   document.getElementById("btnMdEditAccts").addEventListener("click", jumpToMoneyAccounts);
   document.getElementById("btnMdExportCardDues").addEventListener("click", () => exportCardDueRemindersToIcs(store.moneyAccounts.cards, "All_Credit_Card_Bill_Reminders.ics"));
+
+  // ==================== INVESTMENT PORTFOLIOS ENGINE (MF, NPS, SSY, PPF, EPF & MORE) ====================
+  function computeInvestmentsSummary() {
+    const list = store.moneyInvestments || [];
+    let totalInvested = 0, totalCurrent = 0, totalSip = 0;
+    const bySection = new Map();
+
+    list.forEach(h => {
+      if (!h) return;
+      const inv = Math.max(0, Number(h.invested) || 0);
+      const curr = Math.max(0, Number(h.currentValue !== undefined && h.currentValue !== "" ? h.currentValue : inv) || 0);
+      const sip = Math.max(0, Number(h.monthlySip) || 0);
+      totalInvested += inv;
+      totalCurrent += curr;
+      totalSip += sip;
+
+      const secName = String(h.section || "Other").trim() || "Other";
+      if (!bySection.has(secName)) {
+        const meta = getInvestmentSectionMeta(secName);
+        bySection.set(secName, {
+          name: secName, icon: meta.icon, color: meta.color, hint: meta.hint,
+          invested: 0, currentValue: 0, sip: 0, holdings: []
+        });
+      }
+      const sec = bySection.get(secName);
+      sec.invested += inv;
+      sec.currentValue += curr;
+      sec.sip += sip;
+      sec.holdings.push(h);
+    });
+
+    const totalGain = Math.round((totalCurrent - totalInvested) * 100) / 100;
+    const gainPct = totalInvested > 0 ? ((totalCurrent - totalInvested) / totalInvested * 100) : 0;
+
+    // Order sections: standard sections first (in order), then any custom sections
+    const orderedSections = [];
+    const seen = new Set();
+    DEFAULT_INVESTMENT_SECTIONS.forEach(def => {
+      seen.add(def.name.toLowerCase());
+      if (bySection.has(def.name)) {
+        const sec = bySection.get(def.name);
+        sec.gain = Math.round((sec.currentValue - sec.invested) * 100) / 100;
+        sec.gainPct = sec.invested > 0 ? (sec.gain / sec.invested * 100) : 0;
+        sec.allocPct = totalCurrent > 0 ? (sec.currentValue / totalCurrent * 100) : 0;
+        orderedSections.push(sec);
+      } else if (def.core) {
+        orderedSections.push({
+          name: def.name, icon: def.icon, color: def.color, hint: def.hint, core: true,
+          invested: 0, currentValue: 0, sip: 0, gain: 0, gainPct: 0, allocPct: 0, holdings: []
+        });
+      }
+    });
+    bySection.forEach((sec, key) => {
+      if (!seen.has(key.toLowerCase())) {
+        sec.gain = Math.round((sec.currentValue - sec.invested) * 100) / 100;
+        sec.gainPct = sec.invested > 0 ? (sec.gain / sec.invested * 100) : 0;
+        sec.allocPct = totalCurrent > 0 ? (sec.currentValue / totalCurrent * 100) : 0;
+        orderedSections.push(sec);
+      }
+    });
+
+    return {
+      count: list.length,
+      totalInvested: Math.round(totalInvested * 100) / 100,
+      totalCurrent: Math.round(totalCurrent * 100) / 100,
+      totalGain,
+      gainPct,
+      totalSip: Math.round(totalSip * 100) / 100,
+      sections: orderedSections,
+      populatedSections: orderedSections.filter(x => x.holdings.length > 0).sort((a, b) => b.currentValue - a.currentValue)
+    };
+  }
+
+  function renderGainBadge(gain, pct) {
+    const cls = gain > 0.01 ? "pos" : (gain < -0.01 ? "neg" : "flat");
+    const sign = gain > 0.01 ? "+" : "";
+    return `<span class="inv-gain-pill ${cls}">${sign}${fmtMoney(gain)} (${sign}${pct.toFixed(1)}%)</span>`;
+  }
+
+  // ==================== MONEY TRACKER -> INVESTMENT PORTFOLIO TAB ====================
+  function renderMoneyInvestmentsTab() {
+    const s = computeInvestmentsSummary();
+    const secFilter = moneyState.invSection || "all";
+
+    document.getElementById("mnListMeta").textContent =
+      `${s.count} holding(s) across ${s.populatedSections.length} active section(s) · Total Invested: ${fmtMoney(s.totalInvested)} · Current Value: ${fmtMoney(s.totalCurrent)} · Net Gain: ${s.totalGain >= 0 ? "+" : ""}${fmtMoney(s.totalGain)} (${s.gainPct >= 0 ? "+" : ""}${s.gainPct.toFixed(1)}%)`;
+
+    const sectionsToShow = s.sections.filter(sec => {
+      if (secFilter === "all") return true;
+      return sec.name.toLowerCase() === secFilter.toLowerCase();
+    });
+
+    const kpiHtml = `<div class="inv-kpi-strip">
+      <div class="inv-kpi-box" style="border-left:4px solid #2563eb">
+        <div class="inv-kpi-lbl">Total Invested</div>
+        <div class="inv-kpi-val">${fmtMoney(s.totalInvested)}</div>
+        <div class="inv-kpi-sub">${s.count} holding(s) in ${s.populatedSections.length} section(s)</div>
+      </div>
+      <div class="inv-kpi-box" style="border-left:4px solid var(--prod)">
+        <div class="inv-kpi-lbl">Current Portfolio Value</div>
+        <div class="inv-kpi-val" style="color:var(--prod)">${fmtMoney(s.totalCurrent)}</div>
+        <div class="inv-kpi-sub">Included in Dashboard Net Worth</div>
+      </div>
+      <div class="inv-kpi-box" style="border-left:4px solid ${s.totalGain >= 0 ? "var(--prod)" : "var(--nprod)"}">
+        <div class="inv-kpi-lbl">Total Gain / Loss</div>
+        <div class="inv-kpi-val" style="color:${s.totalGain >= 0 ? "var(--prod)" : "var(--nprod)"}">${s.totalGain >= 0 ? "+" : ""}${fmtMoney(s.totalGain)}</div>
+        <div class="inv-kpi-sub">${s.totalInvested > 0 ? `${s.gainPct >= 0 ? "+" : ""}${s.gainPct.toFixed(2)}% absolute return` : "Update values anytime"}</div>
+      </div>
+      <div class="inv-kpi-box" style="border-left:4px solid #7c3aed">
+        <div class="inv-kpi-lbl">Monthly SIP / Plan</div>
+        <div class="inv-kpi-val">${fmtMoney(s.totalSip)}<span style="font-size:0.72rem;color:var(--muted);font-weight:700">/mo</span></div>
+        <div class="inv-kpi-sub">${fmtMoneyShort(s.totalSip * 12)} / year planned</div>
+      </div>
+    </div>`;
+
+    const secHtml = sectionsToShow.map(sec => {
+      const holdingsHtml = sec.holdings.length
+        ? `<div class="inv-holdings-grid">${sec.holdings.map(h => {
+            const inv = Number(h.invested) || 0;
+            const curr = Number(h.currentValue !== undefined ? h.currentValue : inv) || 0;
+            const gain = Math.round((curr - inv) * 100) / 100;
+            const gPct = inv > 0 ? (gain / inv * 100) : 0;
+            const alloc = s.totalCurrent > 0 ? (curr / s.totalCurrent * 100) : 0;
+            const metaBits = [];
+            if (h.platform) metaBits.push(esc(h.platform));
+            if (h.folioOrAcct) metaBits.push("#" + esc(h.folioOrAcct));
+            if (h.interestRate) metaBits.push("Rate/XIRR: " + esc(h.interestRate));
+            if (Number(h.monthlySip) > 0) metaBits.push("SIP: " + fmtMoney(h.monthlySip) + "/mo");
+            if (h.maturityDate) metaBits.push("Matures: " + esc(h.maturityDate));
+
+            return `<div class="inv-card" style="border-left:4px solid ${esc(sec.color)}">
+              <div class="inv-card-top">
+                <div>
+                  <div class="inv-card-name">${esc(h.name)}</div>
+                  ${metaBits.length ? `<div class="inv-card-meta">${metaBits.join(" · ")}</div>` : ""}
+                </div>
+                ${renderGainBadge(gain, gPct)}
+              </div>
+
+              <div class="inv-nums-bar">
+                <div>
+                  <div class="cc-num-lbl">Invested</div>
+                  <div class="cc-num-val">${fmtMoney(inv)}</div>
+                </div>
+                <div>
+                  <div class="cc-num-lbl">Current Value</div>
+                  <div class="cc-num-val" style="color:var(--prod)">${fmtMoney(curr)}</div>
+                </div>
+                <div>
+                  <div class="cc-num-lbl">Share</div>
+                  <div class="cc-num-val">${alloc.toFixed(1)}%</div>
+                </div>
+              </div>
+
+              <div class="inv-inline-edit">
+                <div>
+                  <label>Invested (₹)</label>
+                  <input type="text" inputmode="decimal" class="inp-inv-i" data-id="${h.id}" value="${inv}">
+                </div>
+                <div>
+                  <label>Current Value (₹)</label>
+                  <input type="text" inputmode="decimal" class="inp-inv-c" data-id="${h.id}" value="${curr}">
+                </div>
+                <button class="btn-xs primary btn-save-one-inv" data-id="${h.id}" style="height:31px">Save</button>
+              </div>
+
+              ${h.notes ? `<div style="font-size:0.71rem;color:var(--muted)">${esc(h.notes)}</div>` : ""}
+
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed var(--border)">
+                <div style="display:flex;gap:5px;flex-wrap:wrap">
+                  <button class="btn-xs primary inv-contrib-btn" data-id="${h.id}">+ Deposit / SIP</button>
+                  <button class="btn-xs inv-edit-btn" data-id="${h.id}">Edit Details</button>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px">
+                  ${h.updatedAt ? `<span style="font-size:0.66rem;color:var(--muted)">Upd ${esc(h.updatedAt)}</span>` : ""}
+                  <button class="btn-xs danger inv-del-btn" data-id="${h.id}">✕</button>
+                </div>
+              </div>
+            </div>`;
+          }).join("")}</div>`
+        : `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:6px 2px;font-size:0.78rem;color:var(--muted)">
+            <span>${esc(sec.hint)} — no holdings entered yet.</span>
+            <button class="btn-xs primary inv-sec-add-btn" data-sec="${esc(sec.name)}">+ Add to ${esc(sec.name)}</button>
+          </div>`;
+
+      return `<div class="inv-sec-block" style="border-top:3px solid ${esc(sec.color)}">
+        <div class="inv-sec-hdr">
+          <div class="inv-sec-title-wrap">
+            <span style="font-size:1.05rem">${sec.icon}</span>
+            <span class="inv-sec-title">${esc(sec.name)}</span>
+            <span class="badge b-q0">${sec.holdings.length} holding${sec.holdings.length !== 1 ? "s" : ""}</span>
+            ${sec.allocPct > 0 ? `<span class="badge b-inv">${sec.allocPct.toFixed(1)}% of portfolio</span>` : ""}
+          </div>
+          <div class="inv-sec-stats">
+            ${sec.holdings.length ? `
+              <span style="color:var(--muted)">Inv: <strong style="color:var(--text)">${fmtMoney(sec.invested)}</strong></span>
+              <span style="color:var(--muted)">Curr: <strong style="color:var(--prod)">${fmtMoney(sec.currentValue)}</strong></span>
+              ${renderGainBadge(sec.gain, sec.gainPct)}
+            ` : ""}
+            <button class="btn-xs primary inv-sec-add-btn" data-sec="${esc(sec.name)}">+ Add</button>
+          </div>
+        </div>
+        <div class="inv-sec-body">${holdingsHtml}</div>
+      </div>`;
+    }).join("");
+
+    const body = document.getElementById("mnListBody");
+    body.innerHTML = kpiHtml + secHtml;
+
+    body.querySelectorAll(".inv-sec-add-btn").forEach(btn =>
+      btn.addEventListener("click", () => openInvHoldingModal(null, btn.dataset.sec))
+    );
+    body.querySelectorAll(".inv-edit-btn").forEach(btn =>
+      btn.addEventListener("click", () => openInvHoldingModal(btn.dataset.id, ""))
+    );
+    body.querySelectorAll(".inv-contrib-btn").forEach(btn =>
+      btn.addEventListener("click", () => openInvContribModal(btn.dataset.id))
+    );
+    body.querySelectorAll(".inv-del-btn").forEach(btn =>
+      btn.addEventListener("click", async () => {
+        const h = (store.moneyInvestments || []).find(x => x.id === btn.dataset.id);
+        if (!h || !confirm(`Remove "${h.name}" (${h.section}) from your investment portfolio?`)) return;
+        store.moneyInvestments = store.moneyInvestments.filter(x => x.id !== h.id);
+        await saveMoneyInvestmentsToGitHub(`Remove investment holding: ${h.name}`);
+        refreshMoneyCategoryDropdowns();
+        renderCurrentView();
+        toast(`Removed "${h.name}".`);
+      })
+    );
+    body.querySelectorAll(".btn-save-one-inv").forEach(btn =>
+      btn.addEventListener("click", async () => {
+        const id = btn.dataset.id;
+        const h = (store.moneyInvestments || []).find(x => x.id === id);
+        if (!h) return;
+        const inpI = body.querySelector(`.inp-inv-i[data-id="${id}"]`);
+        const inpC = body.querySelector(`.inp-inv-c[data-id="${id}"]`);
+        const vI = parseFloat(String(inpI.value || "0").replace(/,/g, ""));
+        const vC = parseFloat(String(inpC.value || "0").replace(/,/g, ""));
+        if (isNaN(vI) || vI < 0 || isNaN(vC) || vC < 0) { toast("Enter valid non-negative amounts."); return; }
+        h.invested = Math.round(vI * 100) / 100;
+        h.currentValue = Math.round(vC * 100) / 100;
+        h.updatedAt = todayStr();
+        await saveMoneyInvestmentsToGitHub(`Update value: ${h.name} (${fmtMoney(h.currentValue)})`);
+        refreshMoneyCategoryDropdowns();
+        renderCurrentView();
+        toast(`Updated ${h.name}: Current ${fmtMoney(h.currentValue)}!`);
+      })
+    );
+  }
+
+  // Save ALL inline edited investment values at once
+  document.getElementById("btnSaveAllInv").addEventListener("click", async () => {
+    const body = document.getElementById("mnListBody");
+    const td = todayStr();
+    let changed = 0;
+    (store.moneyInvestments || []).forEach(h => {
+      const inpI = body.querySelector(`.inp-inv-i[data-id="${h.id}"]`);
+      const inpC = body.querySelector(`.inp-inv-c[data-id="${h.id}"]`);
+      if (!inpI || !inpC) return;
+      const vI = parseFloat(String(inpI.value || "0").replace(/,/g, ""));
+      const vC = parseFloat(String(inpC.value || "0").replace(/,/g, ""));
+      if (!isNaN(vI) && vI >= 0 && !isNaN(vC) && vC >= 0) {
+        const rI = Math.round(vI * 100) / 100;
+        const rC = Math.round(vC * 100) / 100;
+        if (rI !== h.invested || rC !== h.currentValue) {
+          h.invested = rI;
+          h.currentValue = rC;
+          h.updatedAt = td;
+          changed++;
+        }
+      }
+    });
+    await saveMoneyInvestmentsToGitHub(`Update all investment portfolio values (${td})`);
+    refreshMoneyCategoryDropdowns();
+    renderCurrentView();
+    toast(changed ? `Saved ${changed} updated investment holding(s) to GitHub!` : "All investment values synced!");
+  });
+
+  document.getElementById("mnInvSecF").addEventListener("change", e => {
+    moneyState.invSection = e.target.value;
+    renderMoneyInvestmentsTab();
+  });
+
+  document.getElementById("btnExportInvCsv").addEventListener("click", () => {
+    const list = store.moneyInvestments || [];
+    if (!list.length) { toast("No investment holdings to export yet."); return; }
+    const q = v => '"' + String(v || "").replace(/"/g, '""') + '"';
+    const lines = ["Section,Holding Name,Platform,Folio/Account,Invested (INR),Current Value (INR),Gain/Loss (INR),Return %,Monthly SIP (INR),Rate/XIRR,Maturity Date,Notes,Last Updated"];
+    list.forEach(h => {
+      const inv = Number(h.invested) || 0;
+      const curr = Number(h.currentValue !== undefined ? h.currentValue : inv) || 0;
+      const gain = Math.round((curr - inv) * 100) / 100;
+      const pct = inv > 0 ? (gain / inv * 100).toFixed(2) + "%" : "0%";
+      lines.push([q(h.section), q(h.name), q(h.platform), q(h.folioOrAcct), inv, curr, gain, pct, Number(h.monthlySip) || 0, q(h.interestRate), h.maturityDate || "", q(h.notes), h.updatedAt || ""].join(","));
+    });
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "Investment_Portfolio.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  // ==================== MONEY DASHBOARD -> INVESTMENT PORTFOLIO CARD ====================
+  function renderMdInvestmentPortfolio() {
+    const s = computeInvestmentsSummary();
+    document.getElementById("mdInvPortfolioSub").textContent = s.count > 0
+      ? `${s.count} holding(s) across ${s.populatedSections.length} section(s) · Total Value ${fmtMoney(s.totalCurrent)} (${s.totalGain >= 0 ? "+" : ""}${s.gainPct.toFixed(1)}%)`
+      : "Add your Mutual Funds, NPS, Sukanya Samriddhi Account (SSY), PPF, EPF, Stocks & FD holdings to track total wealth";
+
+    document.getElementById("mdInvKpiStrip").innerHTML = `
+      <div class="inv-kpi-box" style="border-left:4px solid #2563eb">
+        <div class="inv-kpi-lbl">Total Invested</div>
+        <div class="inv-kpi-val">${fmtMoney(s.totalInvested)}</div>
+        <div class="inv-kpi-sub">${s.count} holding(s)</div>
+      </div>
+      <div class="inv-kpi-box" style="border-left:4px solid var(--prod)">
+        <div class="inv-kpi-lbl">Current Value</div>
+        <div class="inv-kpi-val" style="color:var(--prod)">${fmtMoney(s.totalCurrent)}</div>
+        <div class="inv-kpi-sub">${s.populatedSections.length} active section(s)</div>
+      </div>
+      <div class="inv-kpi-box" style="border-left:4px solid ${s.totalGain >= 0 ? "var(--prod)" : "var(--nprod)"}">
+        <div class="inv-kpi-lbl">Net Gain / Loss</div>
+        <div class="inv-kpi-val" style="color:${s.totalGain >= 0 ? "var(--prod)" : "var(--nprod)"}">${s.totalGain >= 0 ? "+" : ""}${fmtMoney(s.totalGain)}</div>
+        <div class="inv-kpi-sub">${s.totalInvested > 0 ? `${s.gainPct >= 0 ? "+" : ""}${s.gainPct.toFixed(1)}% overall return` : "—"}</div>
+      </div>
+      <div class="inv-kpi-box" style="border-left:4px solid #7c3aed">
+        <div class="inv-kpi-lbl">Monthly SIP Total</div>
+        <div class="inv-kpi-val">${fmtMoney(s.totalSip)}<span style="font-size:0.72rem;color:var(--muted)">/mo</span></div>
+        <div class="inv-kpi-sub">${fmtMoneyShort(s.totalSip * 12)}/yr planned</div>
+      </div>`;
+
+    const allocWrap = document.getElementById("mdInvAllocWrap");
+    const listEl = document.getElementById("mdInvSectionsList");
+    if (!s.populatedSections.length) {
+      allocWrap.style.display = "none";
+      listEl.innerHTML = `<div class="empty-state" style="padding:18px">
+        No investment holdings added yet. Click <strong>+ Add Investment</strong> to enter your <strong>Mutual Funds</strong>, <strong>NPS</strong>, <strong>Sukanya Samriddhi Account (SSY)</strong>, <strong>PPF</strong>, and <strong>EPF</strong>.
+      </div>`;
+      return;
+    }
+
+    allocWrap.style.display = "flex";
+    const totalVal = s.totalCurrent;
+    const R = 70, CX = 93, CY = 93, SW = 22, C = 2 * Math.PI * R;
+    let off = 0, arcs = totalVal === 0 ? `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="var(--border)" stroke-width="${SW}"/>` : "";
+    s.populatedSections.forEach(sec => {
+      if (sec.currentValue <= 0) return;
+      const dash = (sec.currentValue / totalVal) * C;
+      arcs += `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="${sec.color}" stroke-width="${SW}" stroke-dasharray="${dash} ${C - dash}" stroke-dashoffset="${-off}" transform="rotate(-90 ${CX} ${CY})" style="cursor:pointer" data-sec="${esc(sec.name)}"><title>${esc(sec.name)}: ${fmtMoney(sec.currentValue)} (${sec.allocPct.toFixed(1)}%)</title></circle>`;
+      off += dash;
+    });
+    const donutEl = document.getElementById("mdInvDonut");
+    donutEl.innerHTML = `<svg viewBox="0 0 186 186" width="186" height="186">${arcs}</svg>
+      <div class="donut-center">
+        <div class="big" style="font-size:1.08rem">${fmtMoneyShort(totalVal)}</div>
+        <div class="sm">${s.populatedSections.length} section${s.populatedSections.length === 1 ? "" : "s"}</div>
+      </div>`;
+
+    const maxSecVal = Math.max(1, s.populatedSections[0].currentValue);
+    const barsEl = document.getElementById("mdInvSectionBars");
+    barsEl.innerHTML = s.populatedSections.map(sec => `
+      <div class="bar-row md-inv-sec-row" data-sec="${esc(sec.name)}" title="Click to open ${esc(sec.name)} in Money Tracker">
+        <span style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:0.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+          <span>${sec.icon}</span>${esc(sec.name)} <span style="color:var(--muted);font-weight:600">(${sec.holdings.length})</span>
+        </span>
+        <div class="bar-track"><span style="width:${(sec.currentValue / maxSecVal * 100).toFixed(1)}%;background:${sec.color}"></span></div>
+        <span style="text-align:right;font-size:0.74rem;font-weight:700;white-space:nowrap">${fmtMoneyShort(sec.currentValue)} <span style="color:var(--muted)">(${sec.allocPct.toFixed(0)}%)</span></span>
+      </div>`).join("");
+
+    const jumpToInvSection = secName => {
+      moneyState.subView = "investments";
+      moneyState.invSection = secName || "all";
+      ui.view = "money";
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.view === "money"));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-money"));
+      renderMoneyView();
+    };
+    donutEl.querySelectorAll("circle[data-sec]").forEach(el => el.addEventListener("click", () => jumpToInvSection(el.dataset.sec)));
+    barsEl.querySelectorAll(".md-inv-sec-row").forEach(el => el.addEventListener("click", () => jumpToInvSection(el.dataset.sec)));
+
+    // Compact Section-Wise Holdings Grid on Dashboard
+    listEl.innerHTML = s.populatedSections.map(sec => `
+      <div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+          <span style="font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)">
+            ${sec.icon} ${esc(sec.name)} (${sec.holdings.length})
+          </span>
+          <span style="font-size:0.74rem;font-weight:700">
+            Curr <strong style="color:var(--prod)">${fmtMoney(sec.currentValue)}</strong> · Inv ${fmtMoney(sec.invested)} · ${renderGainBadge(sec.gain, sec.gainPct)}
+          </span>
+        </div>
+        <div class="cc-grid">
+          ${sec.holdings.map(h => {
+            const inv = Number(h.invested) || 0;
+            const curr = Number(h.currentValue !== undefined ? h.currentValue : inv) || 0;
+            const gain = Math.round((curr - inv) * 100) / 100;
+            const gPct = inv > 0 ? (gain / inv * 100) : 0;
+            return `<div class="inv-card" style="border-left:4px solid ${esc(sec.color)};padding:10px 12px">
+              <div class="inv-card-top">
+                <div>
+                  <div class="inv-card-name" style="font-size:0.85rem">${esc(h.name)}</div>
+                  <div class="inv-card-meta">${esc(h.platform || sec.name)}${Number(h.monthlySip) > 0 ? ` · SIP ${fmtMoney(h.monthlySip)}/mo` : ""}${h.interestRate ? ` · ${esc(h.interestRate)}` : ""}</div>
+                </div>
+                ${renderGainBadge(gain, gPct)}
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:0.8rem">
+                <span style="color:var(--muted)">Inv: <strong>${fmtMoney(inv)}</strong></span>
+                <span style="font-weight:800;color:var(--prod);font-size:0.95rem">${fmtMoney(curr)}</span>
+              </div>
+              <div style="display:flex;justify-content:flex-end;gap:5px">
+                <button class="btn-xs md-inv-contrib" data-id="${h.id}">+ Deposit</button>
+                <button class="btn-xs primary md-inv-edit" data-id="${h.id}">Update</button>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>`).join("");
+
+    listEl.querySelectorAll(".md-inv-contrib").forEach(btn => btn.addEventListener("click", () => openInvContribModal(btn.dataset.id)));
+    listEl.querySelectorAll(".md-inv-edit").forEach(btn => btn.addEventListener("click", () => openInvHoldingModal(btn.dataset.id, "")));
+  }
+
+  // ==================== INVESTMENT HOLDING MODAL CONTROLLER ====================
+  const invHoldingModal = document.getElementById("invHoldingModal");
+  const invContribModal = document.getElementById("invContribModal");
+
+  function openInvHoldingModal(holdingId, defaultSection) {
+    const h = holdingId ? (store.moneyInvestments || []).find(x => x.id === holdingId) : null;
+    const secSel = document.getElementById("inpInvSection");
+    const allSecs = getAllInvestmentSectionNames();
+    secSel.innerHTML = allSecs.map(sn => {
+      const m = getInvestmentSectionMeta(sn);
+      return `<option value="${esc(sn)}">${m.icon} ${esc(sn)}</option>`;
+    }).join("") + `<option value="__custom__">+ Custom Section...</option>`;
+
+    document.getElementById("invModalTitle").textContent = h ? `Edit ${h.name}` : "Add Investment Holding";
+    document.getElementById("inpInvId").value = h ? h.id : "";
+    const targetSec = h ? h.section : (defaultSection || "Mutual Funds");
+    if (allSecs.includes(targetSec)) {
+      secSel.value = targetSec;
+      document.getElementById("inpInvCustomSecWrap").style.display = "none";
+      document.getElementById("inpInvCustomSection").value = "";
+    } else {
+      secSel.value = "__custom__";
+      document.getElementById("inpInvCustomSecWrap").style.display = "block";
+      document.getElementById("inpInvCustomSection").value = targetSec;
+    }
+
+    document.getElementById("inpInvName").value = h ? h.name : "";
+    document.getElementById("inpInvPlatform").value = h ? (h.platform || "") : "";
+    document.getElementById("inpInvFolio").value = h ? (h.folioOrAcct || "") : "";
+    document.getElementById("inpInvInvested").value = h ? String(h.invested || 0) : "";
+    document.getElementById("inpInvCurrent").value = h ? String(h.currentValue !== undefined ? h.currentValue : (h.invested || 0)) : "";
+    document.getElementById("inpInvSip").value = h && h.monthlySip ? String(h.monthlySip) : "";
+    document.getElementById("inpInvRate").value = h ? (h.interestRate || "") : "";
+    document.getElementById("inpInvMaturity").value = h ? (h.maturityDate || "") : "";
+    document.getElementById("inpInvNotes").value = h ? (h.notes || "") : "";
+    invHoldingModal.classList.add("open");
+  }
+
+  document.getElementById("inpInvSection").addEventListener("change", e => {
+    const isCustom = e.target.value === "__custom__";
+    document.getElementById("inpInvCustomSecWrap").style.display = isCustom ? "block" : "none";
+    if (isCustom) document.getElementById("inpInvCustomSection").focus();
+  });
+  document.getElementById("btnAddInvHolding").addEventListener("click", () => openInvHoldingModal(null, moneyState.invSection !== "all" ? moneyState.invSection : "Mutual Funds"));
+  document.getElementById("btnMdAddInv").addEventListener("click", () => openInvHoldingModal(null, "Mutual Funds"));
+  document.getElementById("btnMdOpenInv").addEventListener("click", () => {
+    moneyState.subView = "investments";
+    ui.view = "money";
+    document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.view === "money"));
+    document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-money"));
+    renderMoneyView();
+  });
+  document.getElementById("btnMdEditInv").addEventListener("click", () => document.getElementById("btnMdOpenInv").click());
+
+  document.getElementById("btnCloseInvModal").addEventListener("click", () => invHoldingModal.classList.remove("open"));
+  document.getElementById("btnCancelInvModal").addEventListener("click", () => invHoldingModal.classList.remove("open"));
+  invHoldingModal.addEventListener("click", e => { if (e.target === invHoldingModal) invHoldingModal.classList.remove("open"); });
+
+  document.getElementById("btnSaveInvModal").addEventListener("click", async () => {
+    const id = document.getElementById("inpInvId").value;
+    let section = document.getElementById("inpInvSection").value;
+    if (section === "__custom__") {
+      section = document.getElementById("inpInvCustomSection").value.trim();
+      if (!section) { toast("Enter a Custom Section Name."); return; }
+    }
+    const name = document.getElementById("inpInvName").value.trim();
+    if (!name) { toast("Enter the Fund, Scheme, or Account Name."); return; }
+
+    const rawInv = String(document.getElementById("inpInvInvested").value || "0").replace(/,/g, "").trim();
+    const rawCurr = String(document.getElementById("inpInvCurrent").value || "").replace(/,/g, "").trim();
+    const rawSip = String(document.getElementById("inpInvSip").value || "0").replace(/,/g, "").trim();
+    const invested = parseFloat(rawInv);
+    const currentValue = rawCurr === "" ? invested : parseFloat(rawCurr);
+    const monthlySip = parseFloat(rawSip) || 0;
+    if (isNaN(invested) || invested < 0 || isNaN(currentValue) || currentValue < 0) {
+      toast("Enter valid non-negative numbers for Invested and Current Value.");
+      return;
+    }
+
+    const payload = {
+      section,
+      name,
+      platform: document.getElementById("inpInvPlatform").value.trim(),
+      folioOrAcct: document.getElementById("inpInvFolio").value.trim(),
+      invested: Math.round(invested * 100) / 100,
+      currentValue: Math.round(currentValue * 100) / 100,
+      monthlySip: Math.max(0, Math.round(monthlySip * 100) / 100),
+      interestRate: document.getElementById("inpInvRate").value.trim(),
+      maturityDate: document.getElementById("inpInvMaturity").value || "",
+      notes: document.getElementById("inpInvNotes").value.trim(),
+      updatedAt: todayStr()
+    };
+
+    if (!Array.isArray(store.moneyInvestments)) store.moneyInvestments = [];
+    if (id) {
+      const h = store.moneyInvestments.find(x => x.id === id);
+      if (h) Object.assign(h, payload);
+    } else {
+      store.moneyInvestments.push(Object.assign({ id: makeId("inv"), contributions: [] }, payload));
+    }
+
+    invHoldingModal.classList.remove("open");
+    await saveMoneyInvestmentsToGitHub(`${id ? "Update" : "Add"} investment: ${name} (${section})`);
+    refreshMoneyCategoryDropdowns();
+    renderCurrentView();
+    toast(`Saved ${name} under ${section} (${fmtMoney(payload.currentValue)})!`);
+  });
+
+  // ==================== ADD CONTRIBUTION / SIP MODAL CONTROLLER ====================
+  function openInvContribModal(holdingId) {
+    const h = (store.moneyInvestments || []).find(x => x.id === holdingId);
+    if (!h) return;
+    refreshMoneyCategoryDropdowns();
+    document.getElementById("icHoldingId").value = h.id;
+    document.getElementById("icSub").textContent = `${h.name} (${h.section}) — Current Invested: ${fmtMoney(h.invested)} · Current Value: ${fmtMoney(h.currentValue)}`;
+    document.getElementById("icDate").value = todayStr();
+    document.getElementById("icAmount").value = Number(h.monthlySip) > 0 ? String(h.monthlySip) : "";
+    document.getElementById("icNote").value = "";
+    document.getElementById("icDeductBank").checked = true;
+    document.getElementById("icAddToCurrent").checked = true;
+    invContribModal.classList.add("open");
+  }
+  document.getElementById("btnCloseInvContrib").addEventListener("click", () => invContribModal.classList.remove("open"));
+  document.getElementById("btnCancelInvContrib").addEventListener("click", () => invContribModal.classList.remove("open"));
+  invContribModal.addEventListener("click", e => { if (e.target === invContribModal) invContribModal.classList.remove("open"); });
+
+  document.getElementById("btnConfirmInvContrib").addEventListener("click", async () => {
+    const hid = document.getElementById("icHoldingId").value;
+    const h = (store.moneyInvestments || []).find(x => x.id === hid);
+    if (!h) return;
+    const dt = document.getElementById("icDate").value || todayStr();
+    const rawAmt = String(document.getElementById("icAmount").value || "").replace(/,/g, "").trim();
+    const amt = parseFloat(rawAmt);
+    if (isNaN(amt) || amt <= 0) { toast("Enter a valid positive contribution amount (₹)."); return; }
+
+    const roundedAmt = Math.round(amt * 100) / 100;
+    const pm = parsePayMethodSelection(document.getElementById("icPayMethod").value);
+    const note = document.getElementById("icNote").value.trim();
+    const deductBank = document.getElementById("icDeductBank").checked;
+    const addToCurr = document.getElementById("icAddToCurrent").checked;
+
+    h.invested = Math.round(((Number(h.invested) || 0) + roundedAmt) * 100) / 100;
+    if (addToCurr) {
+      h.currentValue = Math.round(((Number(h.currentValue) || 0) + roundedAmt) * 100) / 100;
+    }
+    h.updatedAt = dt;
+
+    let acctTouched = false;
+    let txId = "";
+    if (deductBank) {
+      if (pm.accountRef && applyTxnToAccountBalance(pm.accountRef, "investment", roundedAmt)) {
+        acctTouched = true;
+      }
+      txId = makeId("tx");
+      const tx = {
+        id: txId,
+        date: dt,
+        type: "investment",
+        category: mapSectionToMoneyCat(h.section),
+        title: `Invested: ${h.name}`,
+        amount: roundedAmt,
+        paymentMode: pm.paymentMode,
+        accountRef: pm.accountRef,
+        accountName: pm.accountName,
+        balanceApplied: acctTouched,
+        linkedInvestmentId: h.id,
+        invApplied: true,
+        notes: note || `${h.section} contribution`,
+        updatedAt: new Date().toISOString()
+      };
+      store.moneyTxns[txId] = tx;
+      if (ghCfg && ghConnected) {
+        try {
+          await commitMoneyYearPatch(dt.slice(0, 4), merged => { merged[txId] = tx; }, `Investment deposit: ${h.name} (${fmtMoney(roundedAmt)})`);
+        } catch (e) {}
+      }
+    }
+
+    if (!Array.isArray(h.contributions)) h.contributions = [];
+    h.contributions.unshift({
+      id: makeId("ic"), date: dt, amount: roundedAmt,
+      accountRef: pm.accountRef, accountName: pm.accountName,
+      note: note || "Contribution", txnId, balanceApplied: acctTouched
+    });
+
+    invContribModal.classList.remove("open");
+    persistLocal();
+    if (acctTouched) await saveMoneyAccountsToGitHub(`Deduct investment ${fmtMoney(roundedAmt)} for ${h.name}`);
+    await saveMoneyInvestmentsToGitHub(`Add ${fmtMoney(roundedAmt)} deposit to ${h.name}`);
+    refreshMoneyCategoryDropdowns();
+    renderCurrentView();
+    toast(`Added ${fmtMoney(roundedAmt)} to ${h.name}${acctTouched ? " & deducted from " + pm.accountName : ""}!`);
+  });
 
   // ==================== ACCOUNT / CARD TRANSACTION HISTORY MODAL ====================
   const acctHistoryModal = document.getElementById("acctHistoryModal");
@@ -10516,7 +11724,7 @@
       else totalOut += Math.abs(it.delta);
     });
 
-    document.getElementById("ahModalTitle").textContent = `${isCard ? "💳" : "🏦"} ${acctName} — Transaction History`;
+    document.getElementById("ahModalTitle").textContent = `${isCard ? "💳" : (isCashRef(activeHistRef) ? "💵" : "🏦")} ${acctName} — Transaction History`;
     if (isCard) {
       const c = (store.moneyAccounts.cards || []).find(x => x.id === activeHistRef.slice(5));
       const st = c ? s.cardStats[c.id] : null;
