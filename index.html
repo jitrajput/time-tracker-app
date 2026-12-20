@@ -907,6 +907,96 @@
     font-size: 0.8rem;
   }
 
+
+  /* ==================== MONEY TRACKER & DASHBOARD STYLES ==================== */
+  .mn-type-pills { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .mn-type-btn {
+    border: 1.5px solid var(--border); background: var(--surface-2); color: var(--muted);
+    padding: 7px 14px; border-radius: 9px; font-size: 0.8rem; font-weight: 800; cursor: pointer;
+    transition: all .14s;
+  }
+  .mn-type-btn:hover { border-color: var(--primary); color: var(--text); }
+  .mn-type-btn.active[data-type="expense"] { background: var(--nprod); color: #fff; border-color: var(--nprod); }
+  .mn-type-btn.active[data-type="income"] { background: var(--prod); color: #fff; border-color: var(--prod); }
+  .mn-type-btn.active[data-type="investment"] { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .mn-type-btn.active[data-type="lent"] { background: #f59e0b; color: #fff; border-color: #f59e0b; }
+
+  .mn-form-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    align-items: end;
+  }
+  @media (max-width: 960px) { .mn-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 540px) { .mn-form-grid { grid-template-columns: 1fr; } }
+  .mn-form-grid .field { margin-bottom: 0; }
+  .mn-form-grid select, .mn-form-grid input { width: 100%; }
+
+  .mn-summary-strip {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px;
+  }
+  @media (max-width: 820px) { .mn-summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .tx-list { display: flex; flex-direction: column; gap: 7px; }
+  .tx-row {
+    display: grid;
+    grid-template-columns: 96px 102px minmax(150px, 1.8fr) 150px 100px 115px auto;
+    gap: 8px;
+    align-items: center;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    font-size: 0.82rem;
+  }
+  @media (max-width: 980px) {
+    .tx-row { grid-template-columns: 1fr auto; gap: 6px; }
+  }
+  .tx-row.type-expense { border-left: 4px solid var(--nprod); }
+  .tx-row.type-income { border-left: 4px solid var(--prod); }
+  .tx-row.type-investment { border-left: 4px solid #2563eb; }
+  .tx-amt { font-weight: 800; font-size: 0.9rem; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tx-amt.expense { color: var(--nprod); }
+  .tx-amt.income { color: var(--prod); }
+  .tx-amt.investment { color: #2563eb; }
+  [data-theme="dark"] .tx-amt.investment { color: #60a5fa; }
+
+  .b-exp { background: rgba(239,68,68,0.14); color: #dc2626; }
+  .b-inc { background: rgba(16,185,129,0.14); color: #059669; }
+  .b-inv { background: rgba(37,99,235,0.14); color: #2563eb; }
+  .b-lnt { background: rgba(245,158,11,0.16); color: #b45309; }
+  [data-theme="dark"] .b-exp { color: #f87171; }
+  [data-theme="dark"] .b-inc { color: #34d399; }
+  [data-theme="dark"] .b-inv { color: #60a5fa; }
+  [data-theme="dark"] .b-lnt { color: #fbbf24; }
+
+  /* Receivables / Money Given Cards */
+  .rec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 900px) { .rec-grid { grid-template-columns: 1fr; } }
+  .rec-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid #f59e0b;
+    border-radius: 12px;
+    padding: 13px 15px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rec-card.overdue { border-left-color: var(--nprod); }
+  .rec-card.returned { border-left-color: var(--prod); opacity: 0.82; }
+  .rec-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .rec-person { font-size: 0.96rem; font-weight: 800; color: var(--text); }
+  .rec-bal { font-size: 1.15rem; font-weight: 800; color: var(--nprod); font-variant-numeric: tabular-nums; }
+  .rec-card.returned .rec-bal { color: var(--prod); }
+  .rec-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+  .rec-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; border-top: 1px dashed var(--border); }
+
+  .md-kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+  @media (max-width: 1180px) { .md-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .md-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 </style>
 </head>
 <body>
@@ -932,6 +1022,8 @@
       <button class="nav-tab" data-view="dashboard">Dashboard &amp; Matrix</button>
       <button class="nav-tab" data-view="tasks">Task Dashboard</button>
       <button class="nav-tab" data-view="goals">Goals &amp; Chunking</button>
+      <button class="nav-tab" data-view="money">Money Tracker</button>
+      <button class="nav-tab" data-view="money-dash">Money Dashboard</button>
     </nav>
   </div>
 </header>
@@ -1446,7 +1538,375 @@
     <!-- Main Goals Content Area -->
     <div id="goalsMainBody"></div>
   </section>
+  <!-- ==================== VIEW 6: MONEY TRACKER ==================== -->
+  <section class="view" id="view-money">
+    <!-- Quick Summary Strip (Selected Month / Current Month) -->
+    <div class="mn-summary-strip" id="mnQuickStrip"></div>
+
+    <!-- Fast Entry Card -->
+    <div class="card">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title" id="mnFormTitle">Add Money Entry</div>
+          <div class="card-sub">Log expenses, salary &amp; income received, investments, or money lent to someone</div>
+        </div>
+        <div class="controls">
+          <button class="btn" id="btnMoneyCats">+ Money Categories</button>
+          <button class="btn" id="btnMnExportCsv">Export Money CSV</button>
+        </div>
+      </div>
+
+      <!-- Entry Type Selector -->
+      <div class="mn-type-pills" id="mnTypePills">
+        <button type="button" class="mn-type-btn active" data-type="expense">Expense / Spend</button>
+        <button type="button" class="mn-type-btn" data-type="income">Salary / Income</button>
+        <button type="button" class="mn-type-btn" data-type="investment">Investment</button>
+        <button type="button" class="mn-type-btn" data-type="lent">Money Given (Lent)</button>
+      </div>
+
+      <!-- Standard Transaction Form (Expense / Income / Investment) -->
+      <div id="mnTxnFormWrap">
+        <input type="hidden" id="mnEditTxnId">
+        <div class="mn-form-grid">
+          <div class="field">
+            <label for="mnDate">Date</label>
+            <input type="date" id="mnDate">
+          </div>
+          <div class="field">
+            <label for="mnAmount">Amount (₹)</label>
+            <input type="text" inputmode="decimal" id="mnAmount" placeholder="e.g., 1250">
+          </div>
+          <div class="field">
+            <label for="mnCat">Category</label>
+            <select id="mnCat"></select>
+          </div>
+          <div class="field">
+            <label for="mnMode">Payment Mode</label>
+            <select id="mnMode">
+              <option value="UPI">UPI</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Credit Card">Credit Card</option>
+              <option value="Debit Card">Debit Card</option>
+              <option value="Cash">Cash</option>
+              <option value="Auto-Debit / SIP">Auto-Debit / SIP</option>
+              <option value="Net Banking">Net Banking</option>
+            </select>
+          </div>
+          <div class="field" style="grid-column: span 2">
+            <label for="mnTitle">Description / Merchant / Platform</label>
+            <input type="text" id="mnTitle" placeholder="e.g., Monthly Salary, Blinkit Groceries, Nifty 50 SIP...">
+          </div>
+          <div class="field">
+            <label for="mnNotes">Notes (Optional)</label>
+            <input type="text" id="mnNotes" placeholder="Extra details...">
+          </div>
+          <div class="controls" style="justify-content:flex-end">
+            <button type="button" class="btn" id="btnMnCancelEdit" style="display:none">Cancel</button>
+            <button type="button" class="btn btn-primary" id="btnMnSaveTxn" style="width:100%">Save Entry</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Money Given / Lent Form (Receivables) -->
+      <div id="mnLentFormWrap" style="display:none">
+        <input type="hidden" id="mnEditRecId">
+        <div class="mn-form-grid">
+          <div class="field">
+            <label for="mnRecPerson">Person Name</label>
+            <input type="text" id="mnRecPerson" placeholder="e.g., Rahul Verma">
+          </div>
+          <div class="field">
+            <label for="mnRecPhone">Phone Number (For Call Reminder)</label>
+            <input type="text" id="mnRecPhone" placeholder="e.g., +91 9876543210">
+          </div>
+          <div class="field">
+            <label for="mnRecAmount">Amount Given (₹)</label>
+            <input type="text" inputmode="decimal" id="mnRecAmount" placeholder="e.g., 15000">
+          </div>
+          <div class="field">
+            <label for="mnRecMode">Payment Mode</label>
+            <select id="mnRecMode">
+              <option value="UPI">UPI</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Cash">Cash</option>
+              <option value="Cheque">Cheque</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mnRecDateGiven">Date Given</label>
+            <input type="date" id="mnRecDateGiven">
+          </div>
+          <div class="field">
+            <label for="mnRecExpected">Expected Return Date</label>
+            <input type="date" id="mnRecExpected">
+          </div>
+          <div class="field">
+            <label for="mnRecRemTime">Reminder Time</label>
+            <input type="text" id="mnRecRemTime" value="10:00" placeholder="HH:MM (24h)">
+          </div>
+          <div class="field">
+            <label for="mnRecNotes">Reason / Notes</label>
+            <input type="text" id="mnRecNotes" placeholder="e.g., Travel split, short-term loan...">
+          </div>
+        </div>
+        <div class="controls" style="justify-content:flex-end;margin-top:12px">
+          <button type="button" class="btn" id="btnMnRecCancelEdit" style="display:none">Cancel</button>
+          <button type="button" class="btn" id="btnMnSaveRecCal" title="Save record and immediately download a Calendar reminder (.ics)">Save &amp; Add to Calendar (.ics)</button>
+          <button type="button" class="btn btn-primary" id="btnMnSaveRec">Save Money Given</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ledger & Receivables Section -->
+    <div class="card">
+      <div class="card-hdr">
+        <div class="controls">
+          <div class="pill-group" id="mnSubView">
+            <button class="pill active" data-val="ledger">All Transactions</button>
+            <button class="pill" data-val="receivables">Money Given / To Receive</button>
+          </div>
+        </div>
+        <div class="controls" id="mnLedgerFilters">
+          <input type="search" id="mnSearch" placeholder="Search entries..." style="width:165px">
+          <select id="mnFType">
+            <option value="all">All Types</option>
+            <option value="expense">Expenses</option>
+            <option value="income">Salary &amp; Income</option>
+            <option value="investment">Investments</option>
+          </select>
+          <select id="mnFCat"><option value="all">All Categories</option></select>
+          <select id="mnFMonth"><option value="all">All Months</option></select>
+          <select id="mnFYear"><option value="all">All Years</option></select>
+          <button class="btn" id="mnResetFilters">Reset</button>
+        </div>
+        <div class="controls" id="mnRecFilters" style="display:none">
+          <select id="mnRecStatusF">
+            <option value="open">Pending &amp; Partial</option>
+            <option value="overdue">Overdue Only</option>
+            <option value="Returned">Returned</option>
+            <option value="all">All Records</option>
+          </select>
+          <button class="btn btn-primary" id="btnExportAllRecIcs" title="Download one .ics file with call reminders for all pending receivables">Export All Pending Reminders (.ics)</button>
+        </div>
+      </div>
+      <div id="mnListMeta" style="font-size:0.76rem;color:var(--muted);font-weight:600;margin-bottom:10px"></div>
+      <div id="mnListBody"></div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 7: MONEY DASHBOARD ==================== -->
+  <section class="view" id="view-money-dash">
+    <div class="sticky-bar">
+      <div class="controls">
+        <div class="pill-group" id="mdPeriodMode">
+          <button class="pill active" data-val="monthly">Monthly</button>
+          <button class="pill" data-val="quarterly">Quarterly</button>
+          <button class="pill" data-val="yearly">Yearly</button>
+          <button class="pill" data-val="all">All Time</button>
+        </div>
+
+        <div class="controls" id="mdNavMonthly">
+          <button class="btn" id="mdPrevMonth">&lt;</button>
+          <select id="mdMonthSel"></select>
+          <select id="mdYearSel"></select>
+          <button class="btn" id="mdThisMonthBtn">This Month</button>
+          <button class="btn" id="mdNextMonth">&gt;</button>
+        </div>
+
+        <div class="controls" id="mdNavQuarterly" style="display:none">
+          <select id="mdQtrSel">
+            <option value="1">Q1 (Jan–Mar)</option>
+            <option value="2">Q2 (Apr–Jun)</option>
+            <option value="3">Q3 (Jul–Sep)</option>
+            <option value="4">Q4 (Oct–Dec)</option>
+          </select>
+          <select id="mdQtrYearSel"></select>
+        </div>
+
+        <div class="controls" id="mdNavYearly" style="display:none">
+          <select id="mdOnlyYearSel"></select>
+        </div>
+      </div>
+
+      <div class="controls">
+        <select id="mdModeFilter">
+          <option value="all">All Payment Modes</option>
+          <option value="UPI">UPI</option>
+          <option value="Bank Transfer">Bank Transfer</option>
+          <option value="Credit Card">Credit Card</option>
+          <option value="Debit Card">Debit Card</option>
+          <option value="Cash">Cash</option>
+          <option value="Auto-Debit / SIP">Auto-Debit / SIP</option>
+          <option value="Net Banking">Net Banking</option>
+        </select>
+        <button class="btn" id="btnMdManageCats">+ Money Categories</button>
+        <button class="btn btn-primary" id="btnMdQuickAdd">+ Add Money Entry</button>
+      </div>
+    </div>
+
+    <!-- 6 Money KPI Cards -->
+    <div class="md-kpi-grid" id="mdKpiGrid"></div>
+
+    <!-- Row 1: Category Donut & Bars + Cash Flow Trend -->
+    <div class="td-charts-grid">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-hdr">
+          <div>
+            <div class="card-title" id="mdDonutTitle">Spending by Category</div>
+            <div class="card-sub">Switch between Expenses, Investments, or Income · Click any category to inspect</div>
+          </div>
+          <div class="pill-group" id="mdDonutType">
+            <button class="pill active" data-val="expense">Expenses</button>
+            <button class="pill" data-val="investment">Investments</button>
+            <button class="pill" data-val="income">Income</button>
+          </div>
+        </div>
+        <div class="donut-area" style="margin-bottom:10px">
+          <div class="donut-box" id="mdCatDonut"></div>
+          <div class="bar-list" id="mdCatBars" style="flex:1;min-width:200px"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <div class="card-hdr">
+          <div>
+            <div class="card-title" id="mdTrendTitle">Monthly Cash Flow</div>
+            <div class="card-sub">Income vs. Spendings vs. Investments · Click any month/year bar to drill in</div>
+          </div>
+          <div class="pill-group" id="mdTrendGran">
+            <button class="pill active" data-val="monthly">Monthly</button>
+            <button class="pill" data-val="yearly">Yearly</button>
+            <button class="pill" data-val="daily">Daily (In Month)</button>
+          </div>
+        </div>
+        <div class="chart-wrap" id="mdTrendChart"></div>
+        <div class="chart-legend" id="mdTrendLegend"></div>
+      </div>
+    </div>
+
+    <!-- Row 2: Pending Money to Receive (with Calendar Reminders) + Payment Mode Breakdown -->
+    <div class="grid-2" style="margin-top:16px">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-hdr">
+          <div>
+            <div class="card-title">Pending Money to Receive (Call Reminders)</div>
+            <div class="card-sub">Sorted by expected return date · Add directly to your Calendar for call alerts</div>
+          </div>
+          <button class="btn-xs primary" id="btnMdExportRecIcs">Export All (.ics)</button>
+        </div>
+        <div id="mdReceivablesBox"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <div class="card-hdr">
+          <div>
+            <div class="card-title">Spending by Payment Mode</div>
+            <div class="card-sub">Where your expenses are paid from in the selected period</div>
+          </div>
+        </div>
+        <div id="mdPaymentModesBox"></div>
+      </div>
+    </div>
+
+    <!-- Row 3: Monthly & Yearly Money Comparison Table -->
+    <div class="card" style="margin-top:16px">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title">Monthly &amp; Yearly Financial Summary</div>
+          <div class="card-sub">Compare Income, Spendings, Investments, Savings Rate %, and Net Cash Flow across periods · Click any row to filter</div>
+        </div>
+        <div class="pill-group" id="mdCmpTab">
+          <button class="pill active" data-val="monthly">Monthly Table</button>
+          <button class="pill" data-val="yearly">Yearly Table</button>
+        </div>
+      </div>
+      <div id="mdCmpBody"></div>
+    </div>
+  </section>
 </main>
+
+<!-- ==================== MONEY CATEGORY MANAGER MODAL ==================== -->
+<div class="modal-backdrop" id="moneyCatModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h2>Manage Money Categories</h2>
+      <button class="btn" id="btnCloseMoneyCatModal" style="padding:3px 9px">✕</button>
+    </div>
+    <p class="sub">Add, rename, recolor, or remove categories for Expenses, Income, and Investments — automatically synced to GitHub.</p>
+    <div class="modal-msg" id="moneyCatModalMsg"></div>
+
+    <div class="pill-group" id="mcTypeTabs" style="margin-bottom:12px">
+      <button type="button" class="pill active" data-val="expense">Expense Categories</button>
+      <button type="button" class="pill" data-val="income">Income Categories</button>
+      <button type="button" class="pill" data-val="investment">Investment Categories</button>
+    </div>
+
+    <div class="field">
+      <label for="inpNewMcName">Add New Category</label>
+      <div class="controls">
+        <input type="color" id="inpNewMcColor" value="#10b981" style="width:38px;height:36px;padding:2px;cursor:pointer">
+        <input type="text" id="inpNewMcName" placeholder="e.g., Pet Care, Home Gym, Side Hustle..." style="flex:1">
+        <button class="btn btn-primary" id="btnAddMc">Add</button>
+      </div>
+      <div class="swatch-row" id="mcSwatches"></div>
+    </div>
+
+    <hr class="divider">
+
+    <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:8px" id="mcListLbl">Expense Categories</div>
+    <div class="cat-mgr-list" id="mcMgrList"></div>
+
+    <div class="controls" style="justify-content:space-between">
+      <span style="font-size:0.72rem;color:var(--muted)">Changes save &amp; sync automatically.</span>
+      <button class="btn btn-primary" id="btnDoneMoneyCatModal">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== RECORD RECEIVABLE RETURN MODAL ==================== -->
+<div class="modal-backdrop" id="recReturnModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h2>Record Money Returned</h2>
+      <button class="btn" id="btnCloseRecRetModal" style="padding:3px 9px">✕</button>
+    </div>
+    <p class="sub" id="recRetSub">Record full or partial repayment received.</p>
+    <input type="hidden" id="retRecId">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="retAmount">Amount Received (₹)</label>
+        <input type="text" inputmode="decimal" id="retAmount">
+      </div>
+      <div class="field">
+        <label for="retDate">Date Received</label>
+        <input type="date" id="retDate">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="retMode">Payment Mode</label>
+        <select id="retMode" style="width:100%">
+          <option value="UPI">UPI</option>
+          <option value="Bank Transfer">Bank Transfer</option>
+          <option value="Cash">Cash</option>
+          <option value="Cheque">Cheque</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="retNote">Note (Optional)</label>
+        <input type="text" id="retNote" placeholder="e.g., Full settlement">
+      </div>
+    </div>
+    <label style="font-size:0.75rem;color:var(--muted);font-weight:600;display:flex;align-items:flex-start;gap:6px;margin:8px 0 12px;cursor:pointer">
+      <input type="checkbox" id="retAlsoIncome" style="margin-top:2px">
+      <span>Also log as an Income entry (leave unchecked for standard loan repayments so your Salary/Income total isn&rsquo;t inflated; Pending Receivables &amp; Net Cash update automatically)</span>
+    </label>
+    <div class="controls" style="justify-content:flex-end">
+      <button class="btn" id="btnCancelRecRet">Cancel</button>
+      <button class="btn btn-primary" id="btnConfirmRecRet">Save Return</button>
+    </div>
+  </div>
+</div>
 
 <!-- ==================== GOAL CREATE / EDIT MODAL ==================== -->
 <div class="modal-backdrop" id="goalModal">
@@ -1775,6 +2235,50 @@
     { name: "Rest & Routine", color: "#64748b" }
   ];
   const COLOR_SWATCHES = ["#2563eb","#8b5cf6","#10b981","#f59e0b","#ef4444","#0ea5e9","#ec4899","#14b8a6","#6366f1","#84cc16","#f97316","#64748b"];
+  const DEFAULT_MONEY_CATEGORIES = [
+    { name: "Groceries & Essentials", type: "expense", color: "#10b981" },
+    { name: "Food & Dining", type: "expense", color: "#f59e0b" },
+    { name: "Housing & Rent", type: "expense", color: "#2563eb" },
+    { name: "Bills & Utilities", type: "expense", color: "#0ea5e9" },
+    { name: "Transport & Fuel", type: "expense", color: "#6366f1" },
+    { name: "Health & Supplements", type: "expense", color: "#14b8a6" },
+    { name: "Family & Kids", type: "expense", color: "#ec4899" },
+    { name: "Shopping & Personal", type: "expense", color: "#8b5cf6" },
+    { name: "Travel & Outings", type: "expense", color: "#f97316" },
+    { name: "Subscriptions & Tech", type: "expense", color: "#64748b" },
+    { name: "EMI & Loan Payment", type: "expense", color: "#ef4444" },
+    { name: "Other Expense", type: "expense", color: "#94a3b8" },
+    { name: "Salary", type: "income", color: "#10b981" },
+    { name: "Freelance / Bonus", type: "income", color: "#0ea5e9" },
+    { name: "Money Received / Gift", type: "income", color: "#22c55e" },
+    { name: "Interest / Dividends", type: "income", color: "#8b5cf6" },
+    { name: "Cashback / Refund", type: "income", color: "#f59e0b" },
+    { name: "Other Income", type: "income", color: "#64748b" },
+    { name: "Mutual Funds / SIP", type: "investment", color: "#2563eb" },
+    { name: "Stocks / Equity", type: "investment", color: "#8b5cf6" },
+    { name: "FD / RD / Debt", type: "investment", color: "#0ea5e9" },
+    { name: "PPF / EPF / NPS", type: "investment", color: "#10b981" },
+    { name: "Gold / SGB", type: "investment", color: "#f59e0b" },
+    { name: "Real Estate", type: "investment", color: "#f97316" },
+    { name: "Other Investment", type: "investment", color: "#64748b" }
+  ];
+  function fmtMoney(val, showSign) {
+    const n = Number(val) || 0;
+    const abs = Math.abs(n);
+    const hasDec = Math.abs(abs - Math.round(abs)) > 0.005;
+    const formatted = abs.toLocaleString("en-IN", { minimumFractionDigits: hasDec ? 2 : 0, maximumFractionDigits: hasDec ? 2 : 0 });
+    if (n < 0) return "-₹" + formatted;
+    if (showSign && n > 0) return "+₹" + formatted;
+    return "₹" + formatted;
+  }
+  function fmtMoneyShort(val) {
+    const n = Number(val) || 0;
+    const abs = Math.abs(n), sgn = n < 0 ? "-" : "";
+    if (abs >= 10000000) return sgn + "₹" + (abs / 10000000).toFixed(1) + "Cr";
+    if (abs >= 100000) return sgn + "₹" + (abs / 100000).toFixed(1) + "L";
+    if (abs >= 1000) return sgn + "₹" + (abs / 1000).toFixed(abs >= 10000 ? 0 : 1) + "k";
+    return sgn + "₹" + Math.round(abs);
+  }
 
   // Build 48 half-hour slots (04:00 AM -> 04:00 AM)
   const SLOTS = [];
@@ -1939,17 +2443,18 @@
     };
   }
 
-  // Fetch & commit user-defined categories (data/settings.json)
+  // Fetch & commit user-defined categories (data/settings.json: task + money categories)
   async function fetchRemoteSettings() {
     const r = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/settings.json?ref=${encodeURIComponent(ghCfg.branch)}`);
-    if (r.status === 404) return { exists: false, sha: null, categories: null };
+    if (r.status === 404) return { exists: false, sha: null, categories: null, moneyCategories: null };
     if (!r.ok) throw new Error((r.data && r.data.message) || `Settings HTTP ${r.status}`);
     const raw = r.data.content ? base64ToUtf8(r.data.content) : "";
     const parsed = raw ? JSON.parse(raw) : {};
     return {
       exists: true,
       sha: r.data.sha,
-      categories: Array.isArray(parsed.categories) ? parsed.categories : null
+      categories: Array.isArray(parsed.categories) ? parsed.categories : null,
+      moneyCategories: Array.isArray(parsed.moneyCategories) ? parsed.moneyCategories : null
     };
   }
 
@@ -1959,12 +2464,13 @@
     try {
       const remote = await fetchRemoteSettings();
       const outObj = {
-        schemaVersion: 1,
+        schemaVersion: 2,
         updatedAt: new Date().toISOString(),
-        categories: store.categories
+        categories: store.categories,
+        moneyCategories: store.moneyCategories
       };
       const body = {
-        message: commitMsg || "Update task categories",
+        message: commitMsg || "Update categories",
         content: utf8ToBase64(JSON.stringify(outObj, null, 2) + "\n"),
         branch: ghCfg.branch
       };
@@ -1976,6 +2482,97 @@
       if (!res.ok) throw new Error((res.data && res.data.message) || `Settings HTTP ${res.status}`);
     } catch (err) {
       toast("Category sync warning: " + err.message);
+    }
+  }
+
+  // Fetch & commit yearly Money Transactions (data/money_YYYY.json) + Receivables (data/money_receivables.json)
+  async function fetchRemoteMoneyYearFile(year) {
+    const filePath = `data/money_${year}.json`;
+    const r = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/${filePath}?ref=${encodeURIComponent(ghCfg.branch)}`);
+    if (r.status === 404) return { exists: false, sha: null, transactions: {} };
+    if (!r.ok) throw new Error((r.data && r.data.message) || `Money HTTP ${r.status}`);
+    let raw = "";
+    if (r.data.content) raw = base64ToUtf8(r.data.content);
+    else if (r.data.sha) {
+      const b = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/git/blobs/${r.data.sha}`);
+      if (!b.ok) throw new Error((b.data && b.data.message) || `Money Blob HTTP ${b.status}`);
+      raw = base64ToUtf8(b.data.content);
+    }
+    const parsed = raw ? JSON.parse(raw) : {};
+    return { exists: true, sha: r.data.sha, transactions: parsed.transactions || {} };
+  }
+
+  async function commitMoneyYearPatch(year, applyPatchFn, commitMsg, retryLeft) {
+    const tries = retryLeft === undefined ? 1 : retryLeft;
+    const remote = await fetchRemoteMoneyYearFile(year);
+    const merged = Object.assign({}, remote.transactions);
+    applyPatchFn(merged);
+
+    const sortedTxns = {};
+    Object.keys(merged).sort().forEach(k => { sortedTxns[k] = merged[k]; });
+    const outObj = {
+      schemaVersion: 1,
+      year: Number(year),
+      updatedAt: new Date().toISOString(),
+      transactions: sortedTxns
+    };
+    const body = {
+      message: commitMsg || `Update money log (${year})`,
+      content: utf8ToBase64(JSON.stringify(outObj, null, 2) + "\n"),
+      branch: ghCfg.branch
+    };
+    if (remote.sha) body.sha = remote.sha;
+    const res = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/money_${year}.json`, {
+      method: "PUT",
+      body: JSON.stringify(body)
+    });
+    if (res.status === 409 && tries > 0) return commitMoneyYearPatch(year, applyPatchFn, commitMsg, tries - 1);
+    if (!res.ok) throw new Error((res.data && res.data.message) || `Money commit failed (${res.status})`);
+    // Merge back any remote records from other devices for that year
+    Object.keys(sortedTxns).forEach(id => { store.moneyTxns[id] = sortedTxns[id]; });
+    return outObj;
+  }
+
+  async function fetchRemoteReceivables() {
+    const r = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/money_receivables.json?ref=${encodeURIComponent(ghCfg.branch)}`);
+    if (r.status === 404) return { exists: false, sha: null, receivables: null };
+    if (!r.ok) throw new Error((r.data && r.data.message) || `Receivables HTTP ${r.status}`);
+    let raw = "";
+    if (r.data.content) raw = base64ToUtf8(r.data.content);
+    else if (r.data.sha) {
+      const b = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/git/blobs/${r.data.sha}`);
+      if (!b.ok) throw new Error((b.data && b.data.message) || `Receivables Blob HTTP ${b.status}`);
+      raw = base64ToUtf8(b.data.content);
+    }
+    const parsed = raw ? JSON.parse(raw) : {};
+    return { exists: true, sha: r.data.sha, receivables: Array.isArray(parsed.receivables) ? parsed.receivables : [] };
+  }
+
+  async function saveReceivablesToGitHub(commitMsg, retryLeft) {
+    const tries = retryLeft === undefined ? 1 : retryLeft;
+    persistLocal();
+    if (!ghCfg || !ghConnected) return;
+    try {
+      const remote = await fetchRemoteReceivables();
+      const outObj = {
+        schemaVersion: 1,
+        updatedAt: new Date().toISOString(),
+        receivables: store.moneyReceivables
+      };
+      const body = {
+        message: commitMsg || "Update money receivables",
+        content: utf8ToBase64(JSON.stringify(outObj, null, 2) + "\n"),
+        branch: ghCfg.branch
+      };
+      if (remote.sha) body.sha = remote.sha;
+      const res = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/money_receivables.json`, {
+        method: "PUT",
+        body: JSON.stringify(body)
+      });
+      if (res.status === 409 && tries > 0) return saveReceivablesToGitHub(commitMsg, tries - 1);
+      if (!res.ok) throw new Error((res.data && res.data.message) || `Receivables HTTP ${res.status}`);
+    } catch (err) {
+      toast("Receivables sync warning: " + err.message);
     }
   }
 
@@ -2200,25 +2797,34 @@
       // List data/ folder for yearly YYYY.json files
       const dirRes = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data?ref=${encodeURIComponent(ghCfg.branch)}`);
       const yearFiles = [];
+      const moneyYearFiles = [];
       if (dirRes.status !== 404) {
         if (!dirRes.ok) throw new Error((dirRes.data && dirRes.data.message) || `GitHub HTTP ${dirRes.status}`);
         if (Array.isArray(dirRes.data)) {
           dirRes.data.forEach(item => {
-            const m = String(item.name || "").match(/^(\d{4})\.json$/);
+            const nm = String(item.name || "");
+            const m = nm.match(/^(\d{4})\.json$/);
             if (m) yearFiles.push(m[1]);
+            const mm = nm.match(/^money_(\d{4})\.json$/);
+            if (mm) moneyYearFiles.push(mm[1]);
           });
         }
       }
 
       ghConnected = true;
 
-      // Load synced categories from data/settings.json if present
+      // Load synced categories (task + money) from data/settings.json if present
       try {
         const remoteSettings = await fetchRemoteSettings();
         if (remoteSettings.categories && remoteSettings.categories.length) {
           store.categories = remoteSettings.categories;
         } else if (!store.categories || !store.categories.length) {
           store.categories = DEFAULT_CATEGORIES.map(c => Object.assign({}, c));
+        }
+        if (remoteSettings.moneyCategories && remoteSettings.moneyCategories.length) {
+          store.moneyCategories = remoteSettings.moneyCategories;
+        } else if (!store.moneyCategories || !store.moneyCategories.length) {
+          store.moneyCategories = DEFAULT_MONEY_CATEGORIES.map(c => Object.assign({}, c));
         }
       } catch (e) {}
 
@@ -2230,10 +2836,28 @@
         }
       } catch (e) {}
 
-      if (yearFiles.length === 0) {
+      // Load synced money receivables & yearly money files
+      try {
+        const remoteRecs = await fetchRemoteReceivables();
+        if (remoteRecs.exists && Array.isArray(remoteRecs.receivables)) {
+          store.moneyReceivables = remoteRecs.receivables;
+        }
+      } catch (e) {}
+      if (moneyYearFiles.length > 0) {
+        try {
+          const loadedMoney = await Promise.all(moneyYearFiles.sort().map(yr => fetchRemoteMoneyYearFile(yr)));
+          store.moneyTxns = {};
+          loadedMoney.forEach(res => {
+            Object.entries(res.transactions || {}).forEach(([id, tx]) => { store.moneyTxns[id] = tx; });
+          });
+        } catch (e) {}
+      }
+
+      if (yearFiles.length === 0 && moneyYearFiles.length === 0) {
         // Brand-new empty private repo — keep any local entries ready to save/push
         loadFromLocal();
         refreshCategoryDropdowns();
+        refreshMoneyCategoryDropdowns();
         updateCloudUI();
         return;
       }
@@ -2250,6 +2874,7 @@
       persistLocal();
       populateYearFilter();
       refreshCategoryDropdowns();
+      refreshMoneyCategoryDropdowns();
       updateCloudUI();
       renderCurrentView();
     } catch (err) {
@@ -2271,7 +2896,8 @@
     Object.keys(store.weeklyGoals).forEach(wk => { if (wk) yearsSet.add(wk.slice(0, 4)); });
 
     const years = [...yearsSet].filter(y => /^\d{4}$/.test(y)).sort();
-    if (!years.length) {
+    const hasMoney = Object.keys(store.moneyTxns || {}).length > 0 || (store.moneyReceivables && store.moneyReceivables.length > 0) || (store.goals && store.goals.length > 0);
+    if (!years.length && !hasMoney) {
       toast("No entries to upload yet.");
       return 0;
     }
@@ -2291,6 +2917,15 @@
     }
     await saveCategoriesToGitHub("Sync task categories");
     if (store.goals && store.goals.length) await saveGoalsToGitHub("Sync goals & chunks");
+    const mYears = [...new Set(Object.values(store.moneyTxns || {}).map(t => t && t.date ? t.date.slice(0, 4) : "").filter(y => /^\d{4}$/.test(y)))].sort();
+    for (const my of mYears) {
+      await commitMoneyYearPatch(my, merged => {
+        Object.entries(store.moneyTxns).forEach(([id, tx]) => {
+          if (tx && tx.date && tx.date.startsWith(my + "-")) merged[id] = tx;
+        });
+      }, `${commitLabel || "Sync money data"} (${my})`);
+    }
+    if (store.moneyReceivables && store.moneyReceivables.length) await saveReceivablesToGitHub("Sync money receivables");
     persistLocal();
     populateYearFilter();
     refreshCategoryDropdowns();
@@ -2319,7 +2954,10 @@
     reflections: {},
     weeklyGoals: {},
     categories: DEFAULT_CATEGORIES.map(c => Object.assign({}, c)),
-    goals: []
+    goals: [],
+    moneyCategories: DEFAULT_MONEY_CATEGORIES.map(c => Object.assign({}, c)),
+    moneyTxns: {},
+    moneyReceivables: []
   };
 
   function loadFromLocal() {
@@ -2339,6 +2977,17 @@
       if (Array.isArray(saved.goals)) {
         store.goals = saved.goals;
       }
+      if (Array.isArray(saved.moneyCategories) && saved.moneyCategories.length) {
+        store.moneyCategories = saved.moneyCategories;
+      }
+      if (saved.moneyTxns && typeof saved.moneyTxns === "object") {
+        store.moneyTxns = Array.isArray(saved.moneyTxns)
+          ? saved.moneyTxns.reduce((acc, t) => { if (t && t.id) acc[t.id] = t; return acc; }, {})
+          : saved.moneyTxns;
+      }
+      if (Array.isArray(saved.moneyReceivables)) {
+        store.moneyReceivables = saved.moneyReceivables;
+      }
     } else {
       const td = todayStr();
       [
@@ -2351,6 +3000,7 @@
     }
     populateYearFilter();
     refreshCategoryDropdowns();
+    refreshMoneyCategoryDropdowns();
     renderCurrentView();
   }
 
@@ -2361,7 +3011,10 @@
         reflections: store.reflections,
         weeklyGoals: store.weeklyGoals,
         categories: store.categories,
-        goals: store.goals
+        goals: store.goals,
+        moneyCategories: store.moneyCategories,
+        moneyTxns: store.moneyTxns,
+        moneyReceivables: store.moneyReceivables
       }));
     } catch (e) {}
   }
@@ -2435,6 +3088,30 @@
     category: "all",
     horizon: "all",
     collapsedGoals: {}          // goalId -> true if collapsed
+  };
+
+  // Money Tracker & Money Dashboard State
+  const moneyState = {
+    entryType: "expense",       // "expense" | "income" | "investment" | "lent"
+    subView: "ledger",          // "ledger" | "receivables"
+    search: "",
+    fType: "all",
+    fCat: "all",
+    fMonth: "all",
+    fYear: "all",
+    recStatus: "open",
+    mcTab: "expense"
+  };
+
+  const mdState = {
+    periodMode: "monthly",      // "monthly" | "quarterly" | "yearly" | "all"
+    month: _nowDt.getMonth() + 1,
+    quarter: Math.ceil((_nowDt.getMonth() + 1) / 3),
+    year: _nowDt.getFullYear(),
+    payMode: "all",
+    donutType: "expense",       // "expense" | "investment" | "income"
+    trendGran: "monthly",       // "monthly" | "yearly" | "daily"
+    cmpTab: "monthly"           // "monthly" | "yearly"
   };
 
   // Modal Events
@@ -4929,6 +5606,9 @@
       exportedAt: new Date().toISOString(),
       categories: store.categories,
       goals: store.goals,
+      moneyCategories: store.moneyCategories,
+      moneyTxns: Object.values(store.moneyTxns),
+      moneyReceivables: store.moneyReceivables,
       logs: Object.values(store.logsMap),
       reflections: store.reflections,
       weeklyGoals: store.weeklyGoals
@@ -4955,6 +5635,16 @@
       }
       if (Array.isArray(parsed.goals)) {
         store.goals = parsed.goals;
+      }
+      if (Array.isArray(parsed.moneyCategories) && parsed.moneyCategories.length) {
+        store.moneyCategories = parsed.moneyCategories;
+      }
+      if (parsed.moneyTxns) {
+        const list = Array.isArray(parsed.moneyTxns) ? parsed.moneyTxns : Object.values(parsed.moneyTxns);
+        list.forEach(t => { if (t && t.id) store.moneyTxns[t.id] = t; });
+      }
+      if (Array.isArray(parsed.moneyReceivables)) {
+        store.moneyReceivables = parsed.moneyReceivables;
       }
       if (Array.isArray(parsed.logs)) {
         parsed.logs.forEach(item => {
@@ -5004,6 +5694,8 @@
     else if (ui.view === "dashboard") renderDashboard();
     else if (ui.view === "tasks") renderTasksView();
     else if (ui.view === "goals") renderGoalsView();
+    else if (ui.view === "money") renderMoneyView();
+    else if (ui.view === "money-dash") renderMoneyDashboard();
   }
 
   // ==================== GOALS & CHUNKING ENGINE ====================
@@ -5893,6 +6585,1354 @@
   document.getElementById("gResetFilters").addEventListener("click", () => {
     Object.assign(goalState, { search: "", status: "Active", category: "all", horizon: "all" });
     renderGoalsView();
+  });
+
+  // ==================== MONEY TRACKER & DASHBOARD ENGINE ====================
+  function getMoneyCatColor(name, type) {
+    if (!name) return "#64748b";
+    const found = (store.moneyCategories || []).find(c =>
+      c.name.toLowerCase() === String(name).toLowerCase() && (!type || c.type === type)
+    ) || (store.moneyCategories || []).find(c => c.name.toLowerCase() === String(name).toLowerCase());
+    return found ? found.color : "#64748b";
+  }
+
+  function getMoneyCatsByType(type) {
+    const seen = new Set();
+    const out = [];
+    (store.moneyCategories || []).forEach(c => {
+      if (type && c.type !== type) return;
+      const nm = String(c.name || "").trim();
+      if (nm && !seen.has(nm.toLowerCase())) { seen.add(nm.toLowerCase()); out.push(c); }
+    });
+    // Include any historical categories from transactions
+    Object.values(store.moneyTxns || {}).forEach(t => {
+      if (!t || (type && t.type !== type)) return;
+      const nm = String(t.category || "").trim();
+      if (nm && !seen.has(nm.toLowerCase())) { seen.add(nm.toLowerCase()); out.push({ name: nm, type: t.type, color: "#64748b" }); }
+    });
+    return out;
+  }
+
+  function renderMoneyCatBadge(catName, type) {
+    const col = getMoneyCatColor(catName, type);
+    return `<span class="cat-badge" style="border-color:${col}44"><span class="cat-dot" style="background:${col}"></span>${esc(catName || "Other")}</span>`;
+  }
+
+  function refreshMoneyCategoryDropdowns() {
+    // 1. Entry form Category dropdown (scoped to current entryType)
+    const mnCat = document.getElementById("mnCat");
+    if (mnCat && moneyState.entryType !== "lent") {
+      const prev = mnCat.value;
+      const cats = getMoneyCatsByType(moneyState.entryType);
+      mnCat.innerHTML = cats.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join("")
+        + `<option value="__manage_mc__">+ Add / Manage Categories...</option>`;
+      if (cats.some(c => c.name === prev)) mnCat.value = prev;
+    }
+
+    // 2. Ledger Category Filter dropdown
+    const mnFCat = document.getElementById("mnFCat");
+    if (mnFCat) {
+      const prev = moneyState.fCat;
+      const filterType = moneyState.fType === "all" ? null : moneyState.fType;
+      const cats = getMoneyCatsByType(filterType);
+      mnFCat.innerHTML = `<option value="all">All Categories</option>` + cats.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join("");
+      mnFCat.value = (prev === "all" || cats.some(c => c.name === prev)) ? prev : "all";
+    }
+  }
+
+  function populateMoneyPeriodSelects() {
+    const yrsSet = new Set([new Date().getFullYear(), mdState.year]);
+    Object.values(store.moneyTxns || {}).forEach(t => { if (t && t.date) yrsSet.add(Number(t.date.slice(0, 4))); });
+    (store.moneyReceivables || []).forEach(r => { if (r && r.dateGiven) yrsSet.add(Number(r.dateGiven.slice(0, 4))); });
+    const yrs = [...yrsSet].filter(Boolean).sort((a, b) => a - b);
+
+    // Ledger month & year filters
+    const fm = document.getElementById("mnFMonth");
+    if (fm && fm.options.length <= 1) {
+      MONTH_NAMES.forEach((m, i) => {
+        const o = document.createElement("option"); o.value = String(i + 1); o.textContent = m;
+        fm.appendChild(o);
+      });
+    }
+    const fy = document.getElementById("mnFYear");
+    if (fy) {
+      fy.innerHTML = `<option value="all">All Years</option>` + yrs.map(y => `<option value="${y}">${y}</option>`).join("");
+      fy.value = moneyState.fYear;
+    }
+
+    // Dashboard month & year selects
+    const dm = document.getElementById("mdMonthSel");
+    if (dm && dm.options.length === 0) {
+      MONTH_NAMES.forEach((m, i) => {
+        const o = document.createElement("option"); o.value = String(i + 1); o.textContent = m;
+        dm.appendChild(o);
+      });
+    }
+    ["mdYearSel", "mdQtrYearSel", "mdOnlyYearSel"].forEach(id => {
+      const sel = document.getElementById(id);
+      if (sel) {
+        sel.innerHTML = yrs.map(y => `<option value="${y}">${y}</option>`).join("");
+        sel.value = String(mdState.year);
+      }
+    });
+  }
+
+  // Initialize default dates in Money Tracker forms
+  document.getElementById("mnDate").value = todayStr();
+  document.getElementById("mnRecDateGiven").value = todayStr();
+  document.getElementById("mnRecExpected").value = addDays(todayStr(), 14);
+
+  function setMoneyEntryType(t) {
+    moneyState.entryType = t;
+    document.getElementById("mnTypePills").querySelectorAll(".mn-type-btn").forEach(b => b.classList.toggle("active", b.dataset.type === t));
+    const isLent = (t === "lent");
+    document.getElementById("mnTxnFormWrap").style.display = isLent ? "none" : "block";
+    document.getElementById("mnLentFormWrap").style.display = isLent ? "block" : "none";
+    const titles = {
+      expense: "Add Expense / Spending",
+      income: "Add Salary / Money Received",
+      investment: "Add Investment",
+      lent: "Record Money Given to Someone (Receivable)"
+    };
+    const isEditing = Boolean(document.getElementById("mnEditTxnId").value || document.getElementById("mnEditRecId").value);
+    if (!isEditing) document.getElementById("mnFormTitle").textContent = titles[t] || "Add Money Entry";
+    refreshMoneyCategoryDropdowns();
+  }
+
+  document.getElementById("mnTypePills").querySelectorAll(".mn-type-btn").forEach(b => {
+    b.addEventListener("click", () => {
+      clearTxnEdit();
+      clearRecEdit();
+      setMoneyEntryType(b.dataset.type);
+    });
+  });
+
+  document.getElementById("mnCat").addEventListener("change", e => {
+    if (e.target.value === "__manage_mc__") {
+      openMoneyCatModal(moneyState.entryType === "lent" ? "expense" : moneyState.entryType);
+      refreshMoneyCategoryDropdowns();
+    }
+  });
+
+  function clearTxnEdit() {
+    document.getElementById("mnEditTxnId").value = "";
+    document.getElementById("mnAmount").value = "";
+    document.getElementById("mnTitle").value = "";
+    document.getElementById("mnNotes").value = "";
+    document.getElementById("mnDate").value = todayStr();
+    document.getElementById("btnMnCancelEdit").style.display = "none";
+    document.getElementById("btnMnSaveTxn").textContent = "Save Entry";
+  }
+
+  function clearRecEdit() {
+    document.getElementById("mnEditRecId").value = "";
+    document.getElementById("mnRecPerson").value = "";
+    document.getElementById("mnRecPhone").value = "";
+    document.getElementById("mnRecAmount").value = "";
+    document.getElementById("mnRecNotes").value = "";
+    document.getElementById("mnRecDateGiven").value = todayStr();
+    document.getElementById("mnRecExpected").value = addDays(todayStr(), 14);
+    document.getElementById("mnRecRemTime").value = "10:00";
+    document.getElementById("btnMnRecCancelEdit").style.display = "none";
+    document.getElementById("btnMnSaveRec").textContent = "Save Money Given";
+  }
+
+  document.getElementById("btnMnCancelEdit").addEventListener("click", () => { clearTxnEdit(); setMoneyEntryType(moneyState.entryType); });
+  document.getElementById("btnMnRecCancelEdit").addEventListener("click", () => { clearRecEdit(); setMoneyEntryType("lent"); });
+
+  // Save Expense / Income / Investment Transaction
+  async function saveMoneyTransaction() {
+    const editId = document.getElementById("mnEditTxnId").value;
+    const dateVal = document.getElementById("mnDate").value || todayStr();
+    const rawAmt = String(document.getElementById("mnAmount").value || "").replace(/,/g, "").trim();
+    const amount = parseFloat(rawAmt);
+    const cat = document.getElementById("mnCat").value;
+    const mode = document.getElementById("mnMode").value;
+    const title = document.getElementById("mnTitle").value.trim() || cat;
+    const notes = document.getElementById("mnNotes").value.trim();
+
+    if (isNaN(amount) || amount <= 0) { toast("Enter a valid positive amount (₹)."); return; }
+    if (!cat || cat === "__manage_mc__") { toast("Select a category."); return; }
+
+    const prevTxn = editId ? store.moneyTxns[editId] : null;
+    const prevYr = prevTxn && prevTxn.date ? prevTxn.date.slice(0, 4) : null;
+    const id = editId || makeId("tx");
+    const txn = {
+      id,
+      date: dateVal,
+      type: moneyState.entryType,
+      category: cat,
+      title,
+      amount: Math.round(amount * 100) / 100,
+      paymentMode: mode,
+      notes,
+      updatedAt: new Date().toISOString()
+    };
+    store.moneyTxns[id] = txn;
+    persistLocal();
+
+    const yr = dateVal.slice(0, 4);
+    clearTxnEdit();
+    setMoneyEntryType(moneyState.entryType);
+    renderCurrentView();
+
+    if (ghCfg && ghConnected) {
+      try {
+        if (prevYr && prevYr !== yr) {
+          await commitMoneyYearPatch(prevYr, merged => { delete merged[id]; }, `Move money entry ${id} out of ${prevYr}`);
+        }
+        await commitMoneyYearPatch(yr, merged => { merged[id] = txn; }, `${editId ? "Update" : "Add"} ${txn.type}: ${title} (${fmtMoney(amount)})`);
+        persistLocal();
+        toast(`Saved ${fmtMoney(amount)} to GitHub (data/money_${yr}.json)!`);
+      } catch (err) {
+        toast("Saved locally; GitHub sync warning: " + err.message);
+      }
+    } else {
+      toast(`Saved ${fmtMoney(amount)} locally!`);
+    }
+  }
+  document.getElementById("btnMnSaveTxn").addEventListener("click", saveMoneyTransaction);
+
+  // Save Money Given (Receivable) — optionally also download Calendar (.ics) reminder immediately
+  async function saveMoneyReceivable(withCalendar) {
+    const editId = document.getElementById("mnEditRecId").value;
+    const person = document.getElementById("mnRecPerson").value.trim();
+    const phone = document.getElementById("mnRecPhone").value.trim();
+    const rawAmt = String(document.getElementById("mnRecAmount").value || "").replace(/,/g, "").trim();
+    const amount = parseFloat(rawAmt);
+    const mode = document.getElementById("mnRecMode").value;
+    const dateGiven = document.getElementById("mnRecDateGiven").value || todayStr();
+    const expectedReturnDate = document.getElementById("mnRecExpected").value;
+    const reminderTime = (document.getElementById("mnRecRemTime").value || "10:00").trim();
+    const notes = document.getElementById("mnRecNotes").value.trim();
+
+    if (!person) { toast("Enter the person's name."); return; }
+    if (isNaN(amount) || amount <= 0) { toast("Enter a valid positive amount (₹)."); return; }
+
+    let savedRec = null;
+    if (editId) {
+      savedRec = store.moneyReceivables.find(r => r.id === editId);
+      if (savedRec) {
+        savedRec.person = person;
+        savedRec.phone = phone;
+        savedRec.amount = Math.round(amount * 100) / 100;
+        savedRec.paymentMode = mode;
+        savedRec.dateGiven = dateGiven;
+        savedRec.expectedReturnDate = expectedReturnDate;
+        savedRec.reminderTime = /^\d{1,2}:\d{2}$/.test(reminderTime) ? reminderTime : "10:00";
+        savedRec.notes = notes;
+        const ret = Number(savedRec.returnedAmount) || 0;
+        savedRec.status = ret >= savedRec.amount ? "Returned" : (ret > 0 ? "Partial" : "Pending");
+      }
+    } else {
+      savedRec = {
+        id: makeId("rec"),
+        person,
+        phone,
+        amount: Math.round(amount * 100) / 100,
+        returnedAmount: 0,
+        dateGiven,
+        expectedReturnDate,
+        reminderTime: /^\d{1,2}:\d{2}$/.test(reminderTime) ? reminderTime : "10:00",
+        paymentMode: mode,
+        notes,
+        status: "Pending",
+        returns: []
+      };
+      store.moneyReceivables.unshift(savedRec);
+    }
+
+    clearRecEdit();
+    moneyState.subView = "receivables";
+    setMoneyEntryType("lent");
+    await saveReceivablesToGitHub(`${editId ? "Update" : "Add"} money lent to ${person} (${fmtMoney(amount)})`);
+    renderCurrentView();
+    if (withCalendar && savedRec) {
+      exportReceivablesToIcs([savedRec], `Reminder_${person.replace(/[^a-z0-9]+/gi, "_")}.ics`);
+    } else {
+      toast(`Saved ${fmtMoney(amount)} lent to ${person}!`);
+    }
+  }
+  document.getElementById("btnMnSaveRec").addEventListener("click", () => saveMoneyReceivable(false));
+  document.getElementById("btnMnSaveRecCal").addEventListener("click", () => saveMoneyReceivable(true));
+
+  // ==================== RECEIVABLES CALL REMINDER (.ICS) EXPORT ====================
+  function exportReceivablesToIcs(recList, filename) {
+    const valid = (recList || []).filter(r => {
+      const bal = Math.max(0, (Number(r.amount) || 0) - (Number(r.returnedAmount) || 0));
+      return bal > 0 && r.expectedReturnDate;
+    });
+    if (!valid.length) {
+      toast("No pending receivables with an Expected Return Date to export.");
+      return;
+    }
+
+    const dtStamp = icsUtcNow();
+    const lines = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Time & Money Tracker//Payment Call Reminders//EN",
+      "CALSCALE:GREGORIAN",
+      "METHOD:PUBLISH",
+      "X-WR-CALNAME:Money Collection Reminders"
+    ];
+
+    valid.forEach(r => {
+      const bal = Math.max(0, (Number(r.amount) || 0) - (Number(r.returnedAmount) || 0));
+      const parts = String(r.reminderTime || "10:00").split(":");
+      const hh = Math.min(23, Math.max(0, Number(parts[0]) || 10));
+      const mm = Math.min(59, Math.max(0, Number(parts[1]) || 0));
+      const startMin = hh * 60 + mm;
+      const endMin = startMin + 30;
+      const dtStart = icsLocalStamp(r.expectedReturnDate, startMin);
+      const dtEnd = icsLocalStamp(r.expectedReturnDate, endMin);
+      const uid = `money-rec-${r.id}@timetracker.local`;
+
+      const summary = `Call ${r.person} — Collect ${fmtMoney(bal)}`;
+      const desc = [
+        `Reminder to follow up with ${r.person} for pending payment.`,
+        `Pending Balance: ${fmtMoney(bal)} (Total Given: ${fmtMoney(r.amount)}, Returned: ${fmtMoney(r.returnedAmount || 0)})`,
+        `Date Given: ${r.dateGiven || "—"} | Mode: ${r.paymentMode || "—"}`
+      ];
+      if (r.phone) desc.push(`Phone: ${r.phone}`);
+      if (r.notes) desc.push(`Notes: ${r.notes}`);
+
+      lines.push("BEGIN:VEVENT");
+      lines.push("UID:" + uid);
+      lines.push("DTSTAMP:" + dtStamp);
+      lines.push("DTSTART:" + dtStart);
+      lines.push("DTEND:" + dtEnd);
+      lines.push("SUMMARY:" + icsEscape(summary));
+      lines.push("DESCRIPTION:" + icsEscape(desc.join("\n")));
+      // Alarm 1: 15 minutes before the scheduled call time
+      lines.push("BEGIN:VALARM");
+      lines.push("TRIGGER:-PT15M");
+      lines.push("ACTION:DISPLAY");
+      lines.push("DESCRIPTION:" + icsEscape(summary));
+      lines.push("END:VALARM");
+      // Alarm 2: 1 day before as an early heads-up
+      lines.push("BEGIN:VALARM");
+      lines.push("TRIGGER:-P1D");
+      lines.push("ACTION:DISPLAY");
+      lines.push("DESCRIPTION:" + icsEscape(`Tomorrow: ${summary}`));
+      lines.push("END:VALARM");
+      lines.push("END:VEVENT");
+    });
+
+    lines.push("END:VCALENDAR");
+    const icsContent = lines.join("\r\n") + "\r\n";
+    const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename || "Money_Collection_Reminders.ics";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(a.href);
+
+    toast(`Exported ${valid.length} call reminder${valid.length !== 1 ? "s" : ""} (.ics) — open to add to Calendar!`);
+  }
+
+  // ==================== RENDER VIEW 6: MONEY TRACKER ====================
+  function getFilteredMoneyTxns() {
+    const q = moneyState.search.toLowerCase();
+    return Object.values(store.moneyTxns || {}).filter(t => {
+      if (!t || !t.date) return false;
+      if (moneyState.fType !== "all" && t.type !== moneyState.fType) return false;
+      if (moneyState.fCat !== "all" && (t.category || "").toLowerCase() !== moneyState.fCat.toLowerCase()) return false;
+      const di = parseDateInfo(t.date);
+      if (moneyState.fYear !== "all" && di.year !== Number(moneyState.fYear)) return false;
+      if (moneyState.fMonth !== "all" && di.month !== Number(moneyState.fMonth)) return false;
+      if (q) {
+        const hay = `${t.title || ""} ${t.category || ""} ${t.notes || ""} ${t.paymentMode || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).sort((a, b) => (a.date < b.date ? 1 : (a.date > b.date ? -1 : (b.updatedAt || "").localeCompare(a.updatedAt || ""))));
+  }
+
+  function renderMoneyView() {
+    populateMoneyPeriodSelects();
+    refreshMoneyCategoryDropdowns();
+
+    // Sync sub-view pills & filter controls
+    document.getElementById("mnSubView").querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === moneyState.subView));
+    document.getElementById("mnLedgerFilters").style.display = moneyState.subView === "ledger" ? "flex" : "none";
+    document.getElementById("mnRecFilters").style.display = moneyState.subView === "receivables" ? "flex" : "none";
+    document.getElementById("mnFType").value = moneyState.fType;
+    document.getElementById("mnFCat").value = moneyState.fCat;
+    document.getElementById("mnFMonth").value = moneyState.fMonth;
+    document.getElementById("mnFYear").value = moneyState.fYear;
+    document.getElementById("mnRecStatusF").value = moneyState.recStatus;
+
+    // Top Quick Summary Strip (Current Month + Overall Pending Receivables)
+    const curYm = todayStr().slice(0, 7);
+    const curMoLbl = `${MONTH_NAMES[Number(curYm.slice(5)) - 1]} ${curYm.slice(0, 4)}`;
+    let moInc = 0, moExp = 0, moInv = 0;
+    Object.values(store.moneyTxns || {}).forEach(t => {
+      if (!t || !t.date || !t.date.startsWith(curYm + "-")) return;
+      const a = Number(t.amount) || 0;
+      if (t.type === "income") moInc += a;
+      else if (t.type === "expense") moExp += a;
+      else if (t.type === "investment") moInv += a;
+    });
+    const td = todayStr();
+    let pendRecTot = 0, pendRecCnt = 0, overdueCnt = 0;
+    (store.moneyReceivables || []).forEach(r => {
+      const bal = Math.max(0, (Number(r.amount) || 0) - (Number(r.returnedAmount) || 0));
+      if (bal > 0) {
+        pendRecTot += bal; pendRecCnt++;
+        if (r.expectedReturnDate && r.expectedReturnDate < td) overdueCnt++;
+      }
+    });
+
+    const stripCards = [
+      { lbl: `Income (${curMoLbl})`, val: fmtMoney(moInc), sub: "Salary & money received", acc: "var(--prod)" },
+      { lbl: `Spendings (${curMoLbl})`, val: fmtMoney(moExp), sub: moInc > 0 ? `${fmtPct(moExp, moInc)} of monthly income` : "Monthly expenses", acc: "var(--nprod)" },
+      { lbl: `Invested (${curMoLbl})`, val: fmtMoney(moInv), sub: moInc > 0 ? `${fmtPct(moInv, moInc)} investment rate` : "SIP, stocks, FD & more", acc: "#2563eb" },
+      { lbl: "Pending to Receive", val: fmtMoney(pendRecTot), sub: pendRecCnt ? `${pendRecCnt} person(s)${overdueCnt ? " · " + overdueCnt + " overdue!" : ""}` : "All settled", acc: overdueCnt ? "var(--nprod)" : "#f59e0b" }
+    ];
+    document.getElementById("mnQuickStrip").innerHTML = stripCards.map(c => `
+      <div class="kpi" style="--kpi-accent:${c.acc}">
+        <div class="kpi-lbl">${c.lbl}</div>
+        <div class="kpi-val" style="font-size:1.3rem">${c.val}</div>
+        <div class="kpi-sub">${c.sub}</div>
+      </div>`).join("");
+
+    if (moneyState.subView === "ledger") renderMoneyLedger();
+    else renderMoneyReceivables();
+  }
+
+  function renderMoneyLedger() {
+    const txns = getFilteredMoneyTxns();
+    let sumExp = 0, sumInc = 0, sumInv = 0;
+    txns.forEach(t => {
+      const a = Number(t.amount) || 0;
+      if (t.type === "expense") sumExp += a;
+      else if (t.type === "income") sumInc += a;
+      else if (t.type === "investment") sumInv += a;
+    });
+    document.getElementById("mnListMeta").textContent =
+      `${txns.length} entry(s) · Income: ${fmtMoney(sumInc)} · Spendings: ${fmtMoney(sumExp)} · Invested: ${fmtMoney(sumInv)}`;
+
+    const body = document.getElementById("mnListBody");
+    if (!txns.length) {
+      body.innerHTML = `<div class="empty-state">No money entries match your filters yet. Use the form above to log your first Expense, Salary, or Investment!</div>`;
+      return;
+    }
+
+    const typeBadge = t => t === "income" ? `<span class="badge b-inc">Income</span>`
+      : (t === "investment" ? `<span class="badge b-inv">Invested</span>` : `<span class="badge b-exp">Expense</span>`);
+
+    body.innerHTML = `<div class="tx-list">${txns.map(t => {
+      const prefix = t.type === "income" ? "+" : (t.type === "expense" ? "-" : "");
+      return `<div class="tx-row type-${t.type}">
+        <span class="slot-time">${t.date}</span>
+        <div>${typeBadge(t.type)}</div>
+        <div>
+          <strong style="color:var(--text)">${esc(t.title)}</strong>
+          ${t.notes ? `<div style="font-size:0.71rem;color:var(--muted)">${esc(t.notes)}</div>` : ""}
+        </div>
+        <div>${renderMoneyCatBadge(t.category, t.type)}</div>
+        <span style="font-size:0.73rem;color:var(--muted);font-weight:600">${esc(t.paymentMode || "—")}</span>
+        <div class="tx-amt ${t.type}">${prefix}${fmtMoney(t.amount)}</div>
+        <div style="display:flex;gap:4px">
+          <button class="btn-xs tx-edit" data-id="${t.id}">Edit</button>
+          <button class="btn-xs danger tx-del" data-id="${t.id}">✕</button>
+        </div>
+      </div>`;
+    }).join("")}</div>`;
+
+    body.querySelectorAll(".tx-edit").forEach(b => b.addEventListener("click", () => {
+      const t = store.moneyTxns[b.dataset.id];
+      if (!t) return;
+      clearRecEdit();
+      setMoneyEntryType(t.type);
+      document.getElementById("mnEditTxnId").value = t.id;
+      document.getElementById("mnFormTitle").textContent = `Edit ${t.type.charAt(0).toUpperCase() + t.type.slice(1)} Entry`;
+      document.getElementById("mnDate").value = t.date;
+      document.getElementById("mnAmount").value = String(t.amount);
+      refreshMoneyCategoryDropdowns();
+      document.getElementById("mnCat").value = t.category;
+      document.getElementById("mnMode").value = t.paymentMode || "UPI";
+      document.getElementById("mnTitle").value = t.title || "";
+      document.getElementById("mnNotes").value = t.notes || "";
+      document.getElementById("btnMnCancelEdit").style.display = "inline-block";
+      document.getElementById("btnMnSaveTxn").textContent = "Update Entry";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }));
+
+    body.querySelectorAll(".tx-del").forEach(b => b.addEventListener("click", async () => {
+      const t = store.moneyTxns[b.dataset.id];
+      if (!t || !confirm(`Delete "${t.title}" (${fmtMoney(t.amount)})?`)) return;
+      const yr = t.date.slice(0, 4);
+      delete store.moneyTxns[t.id];
+      persistLocal();
+      renderMoneyView();
+      if (ghCfg && ghConnected) {
+        try {
+          await commitMoneyYearPatch(yr, merged => { delete merged[t.id]; }, `Delete money entry: ${t.title}`);
+          persistLocal();
+        } catch (err) { toast("GitHub delete warning: " + err.message); }
+      }
+      toast("Entry deleted.");
+    }));
+  }
+
+  function renderMoneyReceivables() {
+    const td = todayStr();
+    const f = moneyState.recStatus;
+    const list = (store.moneyReceivables || []).filter(r => {
+      const bal = Math.max(0, (Number(r.amount) || 0) - (Number(r.returnedAmount) || 0));
+      if (f === "open") return bal > 0;
+      if (f === "overdue") return bal > 0 && r.expectedReturnDate && r.expectedReturnDate < td;
+      if (f === "Returned") return bal <= 0;
+      return true;
+    }).sort((a, b) => {
+      const ba = Math.max(0, (Number(a.amount) || 0) - (Number(a.returnedAmount) || 0));
+      const bb = Math.max(0, (Number(b.amount) || 0) - (Number(b.returnedAmount) || 0));
+      if ((ba > 0) !== (bb > 0)) return ba > 0 ? -1 : 1;
+      return (a.expectedReturnDate || "9999").localeCompare(b.expectedReturnDate || "9999");
+    });
+
+    const totLent = list.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+    const totRet = list.reduce((s, r) => s + (Number(r.returnedAmount) || 0), 0);
+    const totBal = Math.max(0, totLent - totRet);
+    document.getElementById("mnListMeta").textContent =
+      `${list.length} record(s) · Total Lent: ${fmtMoney(totLent)} · Returned: ${fmtMoney(totRet)} · Balance Pending: ${fmtMoney(totBal)}`;
+
+    const body = document.getElementById("mnListBody");
+    if (!list.length) {
+      body.innerHTML = `<div class="empty-state">No receivables in this view. Select <strong>Money Given (Lent)</strong> above to track money you lent and set a Calendar call reminder.</div>`;
+      return;
+    }
+
+    body.innerHTML = `<div class="rec-grid">${list.map(r => {
+      const amt = Number(r.amount) || 0;
+      const ret = Number(r.returnedAmount) || 0;
+      const bal = Math.max(0, amt - ret);
+      const isDone = bal <= 0;
+      const isOverdue = !isDone && r.expectedReturnDate && r.expectedReturnDate < td;
+      const pct = amt > 0 ? Math.min(100, Math.round(ret / amt * 100)) : 0;
+      const stBadge = isDone ? `<span class="badge b-inc">Returned ✓</span>`
+        : (isOverdue ? `<span class="badge b-exp">Overdue</span>`
+          : (ret > 0 ? `<span class="badge b-lnt">Partial (${pct}%)</span>` : `<span class="badge b-lnt">Pending</span>`));
+
+      return `<div class="rec-card ${isDone ? "returned" : (isOverdue ? "overdue" : "")}">
+        <div class="rec-top">
+          <div>
+            <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+              <span class="rec-person">${esc(r.person)}</span>
+              ${stBadge}
+            </div>
+            ${r.phone ? `<div style="font-size:0.74rem;color:var(--muted);margin-top:2px"><a href="tel:${esc(r.phone)}" style="color:var(--primary);text-decoration:none;font-weight:700">📞 ${esc(r.phone)}</a></div>` : ""}
+          </div>
+          <div style="text-align:right">
+            <div class="rec-bal">${isDone ? fmtMoney(amt) : fmtMoney(bal)}</div>
+            <div style="font-size:0.7rem;color:var(--muted);font-weight:600">${isDone ? "Fully settled" : `of ${fmtMoney(amt)} pending`}</div>
+          </div>
+        </div>
+
+        <div class="bar-track" style="height:7px"><span style="width:${pct}%;background:${isDone ? "var(--prod)" : "#f59e0b"}"></span></div>
+
+        <div class="rec-meta">
+          <span>Given: ${r.dateGiven || "—"} (${esc(r.paymentMode || "—")})</span>
+          <span>·</span>
+          <span>Expected: ${r.expectedReturnDate ? daysLeftLabel(r.expectedReturnDate) : "No date set"}</span>
+          ${ret > 0 ? `<span>·</span><span>Returned: ${fmtMoney(ret)}</span>` : ""}
+        </div>
+        ${r.notes ? `<div style="font-size:0.75rem;color:var(--muted)">${esc(r.notes)}</div>` : ""}
+
+        <div class="rec-actions">
+          ${!isDone ? `<button class="btn-xs primary rec-cal" data-id="${r.id}" title="Download .ics reminder to call ${esc(r.person)}">📅 Add to Calendar (.ics)</button>` : ""}
+          ${!isDone ? `<button class="btn-xs rec-ret" data-id="${r.id}">✓ Record Return</button>` : ""}
+          <button class="btn-xs rec-edit" data-id="${r.id}">Edit</button>
+          <button class="btn-xs danger rec-del" data-id="${r.id}">Delete</button>
+        </div>
+      </div>`;
+    }).join("")}</div>`;
+
+    body.querySelectorAll(".rec-cal").forEach(b => b.addEventListener("click", () => {
+      const r = store.moneyReceivables.find(x => x.id === b.dataset.id);
+      if (r) exportReceivablesToIcs([r], `Call_${r.person.replace(/[^a-z0-9]+/gi, "_")}_${r.expectedReturnDate || todayStr()}.ics`);
+    }));
+    body.querySelectorAll(".rec-ret").forEach(b => b.addEventListener("click", () => openRecReturnModal(b.dataset.id)));
+    body.querySelectorAll(".rec-edit").forEach(b => b.addEventListener("click", () => {
+      const r = store.moneyReceivables.find(x => x.id === b.dataset.id);
+      if (!r) return;
+      clearTxnEdit();
+      setMoneyEntryType("lent");
+      document.getElementById("mnEditRecId").value = r.id;
+      document.getElementById("mnFormTitle").textContent = `Edit Money Given to ${r.person}`;
+      document.getElementById("mnRecPerson").value = r.person || "";
+      document.getElementById("mnRecPhone").value = r.phone || "";
+      document.getElementById("mnRecAmount").value = String(r.amount || "");
+      document.getElementById("mnRecMode").value = r.paymentMode || "UPI";
+      document.getElementById("mnRecDateGiven").value = r.dateGiven || todayStr();
+      document.getElementById("mnRecExpected").value = r.expectedReturnDate || "";
+      document.getElementById("mnRecRemTime").value = r.reminderTime || "10:00";
+      document.getElementById("mnRecNotes").value = r.notes || "";
+      document.getElementById("btnMnRecCancelEdit").style.display = "inline-block";
+      document.getElementById("btnMnSaveRec").textContent = "Update Record";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }));
+    body.querySelectorAll(".rec-del").forEach(b => b.addEventListener("click", async () => {
+      const r = store.moneyReceivables.find(x => x.id === b.dataset.id);
+      if (!r || !confirm(`Delete receivable record for "${r.person}" (${fmtMoney(r.amount)})?`)) return;
+      store.moneyReceivables = store.moneyReceivables.filter(x => x.id !== r.id);
+      await saveReceivablesToGitHub(`Delete receivable: ${r.person}`);
+      renderCurrentView();
+      toast("Receivable deleted.");
+    }));
+  }
+
+  // Record Return Modal
+  const recReturnModal = document.getElementById("recReturnModal");
+  function openRecReturnModal(recId) {
+    const r = store.moneyReceivables.find(x => x.id === recId);
+    if (!r) return;
+    const bal = Math.max(0, (Number(r.amount) || 0) - (Number(r.returnedAmount) || 0));
+    document.getElementById("retRecId").value = r.id;
+    document.getElementById("recRetSub").textContent = `${r.person} — Pending balance: ${fmtMoney(bal)} (Total given: ${fmtMoney(r.amount)})`;
+    document.getElementById("retAmount").value = String(bal);
+    document.getElementById("retDate").value = todayStr();
+    document.getElementById("retMode").value = r.paymentMode || "UPI";
+    document.getElementById("retNote").value = "";
+    document.getElementById("retAlsoIncome").checked = false;
+    recReturnModal.classList.add("open");
+  }
+  document.getElementById("btnCloseRecRetModal").addEventListener("click", () => recReturnModal.classList.remove("open"));
+  document.getElementById("btnCancelRecRet").addEventListener("click", () => recReturnModal.classList.remove("open"));
+  recReturnModal.addEventListener("click", e => { if (e.target === recReturnModal) recReturnModal.classList.remove("open"); });
+
+  document.getElementById("btnConfirmRecRet").addEventListener("click", async () => {
+    const recId = document.getElementById("retRecId").value;
+    const r = store.moneyReceivables.find(x => x.id === recId);
+    if (!r) return;
+    const amt = parseFloat(String(document.getElementById("retAmount").value || "").replace(/,/g, ""));
+    if (isNaN(amt) || amt <= 0) { toast("Enter a valid returned amount."); return; }
+    const dt = document.getElementById("retDate").value || todayStr();
+    const mode = document.getElementById("retMode").value;
+    const note = document.getElementById("retNote").value.trim();
+    const alsoIncome = document.getElementById("retAlsoIncome").checked;
+
+    if (!Array.isArray(r.returns)) r.returns = [];
+    r.returns.push({ id: makeId("ret"), date: dt, amount: Math.round(amt * 100) / 100, paymentMode: mode, note });
+    r.returnedAmount = Math.round(((Number(r.returnedAmount) || 0) + amt) * 100) / 100;
+    r.status = r.returnedAmount >= (Number(r.amount) || 0) ? "Returned" : "Partial";
+    recReturnModal.classList.remove("open");
+
+    if (alsoIncome) {
+      const txId = makeId("tx");
+      const tx = {
+        id: txId, date: dt, type: "income", category: "Money Received / Gift",
+        title: `Returned by ${r.person}`, amount: Math.round(amt * 100) / 100,
+        paymentMode: mode, notes: note || `Loan repayment from ${r.person}`, linkedReceivableId: r.id,
+        updatedAt: new Date().toISOString()
+      };
+      store.moneyTxns[txId] = tx;
+      if (ghCfg && ghConnected) {
+        try { await commitMoneyYearPatch(dt.slice(0, 4), merged => { merged[txId] = tx; }, `Log return from ${r.person}`); } catch (e) {}
+      }
+    }
+
+    await saveReceivablesToGitHub(`Recorded ${fmtMoney(amt)} return from ${r.person}`);
+    renderCurrentView();
+    toast(`Recorded ${fmtMoney(amt)} returned by ${r.person}!`);
+  });
+
+  // ==================== MONEY CATEGORY MANAGER MODAL ====================
+  const moneyCatModal = document.getElementById("moneyCatModal");
+  let pickedMcColor = COLOR_SWATCHES[2];
+
+  function renderMcSwatches() {
+    const el = document.getElementById("mcSwatches");
+    el.innerHTML = COLOR_SWATCHES.map(c =>
+      `<button type="button" class="swatch ${c === pickedMcColor ? "picked" : ""}" style="background:${c}" data-col="${c}"></button>`
+    ).join("");
+    el.querySelectorAll(".swatch").forEach(b => b.addEventListener("click", () => {
+      pickedMcColor = b.dataset.col;
+      document.getElementById("inpNewMcColor").value = pickedMcColor;
+      renderMcSwatches();
+    }));
+  }
+  document.getElementById("inpNewMcColor").addEventListener("input", e => { pickedMcColor = e.target.value; renderMcSwatches(); });
+
+  function showMcMsg(txt, kind) {
+    const el = document.getElementById("moneyCatModalMsg");
+    if (!txt) { el.className = "modal-msg"; el.textContent = ""; return; }
+    el.className = "modal-msg " + kind; el.textContent = txt;
+  }
+
+  function renderMcMgrList() {
+    const t = moneyState.mcTab;
+    document.getElementById("mcTypeTabs").querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === t));
+    const lblMap = { expense: "Expense Categories", income: "Income Categories", investment: "Investment Categories" };
+    document.getElementById("mcListLbl").textContent = lblMap[t] || "Categories";
+
+    const list = document.getElementById("mcMgrList");
+    const indexed = (store.moneyCategories || []).map((c, idx) => ({ c, idx })).filter(x => x.c.type === t);
+    if (!indexed.length) {
+      list.innerHTML = `<div class="empty-state" style="padding:14px">No ${t} categories yet. Add one above!</div>`;
+      return;
+    }
+    list.innerHTML = indexed.map(({ c, idx }) => `
+      <div class="cat-mgr-row" data-idx="${idx}">
+        <input type="color" class="cm-col" value="${esc(c.color || "#10b981")}">
+        <input type="text" class="cm-name" value="${esc(c.name)}">
+        <button class="btn cm-save" style="padding:4px 9px;font-size:0.74rem">Save</button>
+        <button class="btn btn-danger cm-del" style="padding:4px 9px;font-size:0.74rem">Delete</button>
+      </div>`).join("");
+
+    list.querySelectorAll(".cat-mgr-row").forEach(row => {
+      const idx = Number(row.dataset.idx);
+      row.querySelector(".cm-save").addEventListener("click", async () => {
+        const oldName = store.moneyCategories[idx].name;
+        const typeVal = store.moneyCategories[idx].type;
+        const newName = row.querySelector(".cm-name").value.trim();
+        const newCol = row.querySelector(".cm-col").value;
+        if (!newName) { showMcMsg("Category name cannot be empty.", "err"); return; }
+        const dup = store.moneyCategories.some((x, i) => i !== idx && x.type === typeVal && x.name.toLowerCase() === newName.toLowerCase());
+        if (dup) { showMcMsg(`"${newName}" already exists under ${typeVal}.`, "err"); return; }
+
+        store.moneyCategories[idx] = { name: newName, type: typeVal, color: newCol };
+        const touchedYears = new Set();
+        if (oldName !== newName) {
+          Object.values(store.moneyTxns || {}).forEach(tx => {
+            if (tx && tx.type === typeVal && (tx.category || "").toLowerCase() === oldName.toLowerCase()) {
+              tx.category = newName;
+              if (tx.date) touchedYears.add(tx.date.slice(0, 4));
+            }
+          });
+        }
+        await saveCategoriesToGitHub(`Update money category: ${newName}`);
+        if (touchedYears.size > 0 && ghCfg && ghConnected) {
+          for (const yr of [...touchedYears]) {
+            try {
+              await commitMoneyYearPatch(yr, merged => {
+                Object.values(merged).forEach(tx => {
+                  if (tx && tx.type === typeVal && (tx.category || "").toLowerCase() === oldName.toLowerCase()) tx.category = newName;
+                });
+              }, `Rename money category ${oldName} -> ${newName}`);
+            } catch (e) {}
+          }
+        }
+        refreshMoneyCategoryDropdowns();
+        renderMcMgrList();
+        renderCurrentView();
+        showMcMsg(`Saved "${newName}".`, "ok");
+      });
+
+      row.querySelector(".cm-del").addEventListener("click", async () => {
+        const removed = store.moneyCategories[idx].name;
+        store.moneyCategories.splice(idx, 1);
+        await saveCategoriesToGitHub(`Remove money category: ${removed}`);
+        refreshMoneyCategoryDropdowns();
+        renderMcMgrList();
+        renderCurrentView();
+        showMcMsg(`Removed "${removed}".`, "ok");
+      });
+    });
+  }
+
+  function openMoneyCatModal(defaultTab) {
+    if (defaultTab) moneyState.mcTab = defaultTab;
+    showMcMsg("", "");
+    renderMcSwatches();
+    renderMcMgrList();
+    moneyCatModal.classList.add("open");
+  }
+
+  document.getElementById("btnMoneyCats").addEventListener("click", () => openMoneyCatModal(moneyState.entryType === "lent" ? "expense" : moneyState.entryType));
+  document.getElementById("btnMdManageCats").addEventListener("click", () => openMoneyCatModal(mdState.donutType));
+  document.getElementById("btnCloseMoneyCatModal").addEventListener("click", () => moneyCatModal.classList.remove("open"));
+  document.getElementById("btnDoneMoneyCatModal").addEventListener("click", () => moneyCatModal.classList.remove("open"));
+  moneyCatModal.addEventListener("click", e => { if (e.target === moneyCatModal) moneyCatModal.classList.remove("open"); });
+
+  document.getElementById("mcTypeTabs").querySelectorAll(".pill").forEach(b => {
+    b.addEventListener("click", () => { moneyState.mcTab = b.dataset.val; showMcMsg("", ""); renderMcMgrList(); });
+  });
+
+  document.getElementById("btnAddMc").addEventListener("click", async () => {
+    const inp = document.getElementById("inpNewMcName");
+    const name = inp.value.trim();
+    const color = document.getElementById("inpNewMcColor").value || "#10b981";
+    const type = moneyState.mcTab;
+    if (!name) { showMcMsg("Enter a category name first.", "err"); return; }
+    if (store.moneyCategories.some(c => c.type === type && c.name.toLowerCase() === name.toLowerCase())) {
+      showMcMsg(`"${name}" already exists under ${type}.`, "err");
+      return;
+    }
+    store.moneyCategories.push({ name, type, color });
+    inp.value = "";
+    const nextIdx = (COLOR_SWATCHES.indexOf(pickedMcColor) + 1) % COLOR_SWATCHES.length;
+    pickedMcColor = COLOR_SWATCHES[nextIdx];
+    document.getElementById("inpNewMcColor").value = pickedMcColor;
+    renderMcSwatches();
+    await saveCategoriesToGitHub(`Add ${type} category: ${name}`);
+    refreshMoneyCategoryDropdowns();
+    renderMcMgrList();
+    renderCurrentView();
+    showMcMsg(`Added "${name}" to ${type} categories!`, "ok");
+    toast(`Money category "${name}" added!`);
+  });
+
+  // ==================== RENDER VIEW 7: MONEY DASHBOARD ====================
+  function mdMatchesPeriod(ds, modeOverride) {
+    const pm = modeOverride || mdState.periodMode;
+    if (pm === "monthly") return ds.startsWith(`${mdState.year}-${String(mdState.month).padStart(2, "0")}-`);
+    if (pm === "quarterly") {
+      const di = parseDateInfo(ds);
+      return di.year === mdState.year && di.quarter === mdState.quarter;
+    }
+    if (pm === "yearly") return ds.startsWith(`${mdState.year}-`);
+    return true;
+  }
+
+  function mdPrevPeriodMatcher() {
+    if (mdState.periodMode === "monthly") {
+      let m = mdState.month - 1, y = mdState.year;
+      if (m < 1) { m = 12; y--; }
+      const pfx = `${y}-${String(m).padStart(2, "0")}-`;
+      return ds => ds.startsWith(pfx);
+    }
+    if (mdState.periodMode === "quarterly") {
+      let q = mdState.quarter - 1, y = mdState.year;
+      if (q < 1) { q = 4; y--; }
+      return ds => { const di = parseDateInfo(ds); return di.year === y && di.quarter === q; };
+    }
+    if (mdState.periodMode === "yearly") {
+      const py = mdState.year - 1;
+      return ds => ds.startsWith(`${py}-`);
+    }
+    return null;
+  }
+
+  function mdFilterTxns(opts = {}) {
+    return Object.values(store.moneyTxns || {}).filter(t => {
+      if (!t || !t.date) return false;
+      if (!opts.ignorePeriod && !mdMatchesPeriod(t.date)) return false;
+      if (mdState.payMode !== "all" && t.paymentMode !== mdState.payMode) return false;
+      return true;
+    });
+  }
+
+  function calcMoneyTotals(txns, periodMatchFn) {
+    let inc = 0, exp = 0, inv = 0;
+    const expDays = new Set();
+    txns.forEach(t => {
+      const a = Number(t.amount) || 0;
+      if (t.type === "income") inc += a;
+      else if (t.type === "expense") { exp += a; expDays.add(t.date); }
+      else if (t.type === "investment") inv += a;
+    });
+    // Net lent out during period (lent in period minus returns received in period)
+    let lentInPeriod = 0, retInPeriod = 0;
+    (store.moneyReceivables || []).forEach(r => {
+      if (r.dateGiven && (!periodMatchFn || periodMatchFn(r.dateGiven))) {
+        lentInPeriod += Number(r.amount) || 0;
+      }
+      (r.returns || []).forEach(rt => {
+        if (rt.date && (!periodMatchFn || periodMatchFn(rt.date))) {
+          retInPeriod += Number(rt.amount) || 0;
+        }
+      });
+    });
+    const savings = inc - exp;
+    const savingsRate = inc > 0 ? (savings / inc * 100) : null;
+    const invRate = inc > 0 ? (inv / inc * 100) : null;
+    const netCash = inc - exp - inv - (lentInPeriod - retInPeriod);
+    return { inc, exp, inv, savings, savingsRate, invRate, lentInPeriod, retInPeriod, netCash, expDays: expDays.size };
+  }
+
+  function fmtMoneyDelta(cur, prev, invertGood) {
+    if (prev === null || prev === undefined || prev === 0) return "";
+    const pct = ((cur - prev) / Math.abs(prev)) * 100;
+    if (Math.abs(pct) < 0.5) return `<span class="delta-pill delta-flat">0%</span>`;
+    const isGood = invertGood ? (pct < 0) : (pct > 0);
+    return `<span class="delta-pill ${isGood ? "delta-up" : "delta-dn"}">${pct > 0 ? "▲ +" : "▼ "}${Math.round(pct)}%</span>`;
+  }
+
+  function renderMoneyDashboard() {
+    populateMoneyPeriodSelects();
+
+    // Sync controls
+    document.getElementById("mdPeriodMode").querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === mdState.periodMode));
+    document.getElementById("mdDonutType").querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === mdState.donutType));
+    document.getElementById("mdTrendGran").querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === mdState.trendGran));
+    document.getElementById("mdCmpTab").querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === mdState.cmpTab));
+
+    document.getElementById("mdNavMonthly").style.display = mdState.periodMode === "monthly" ? "flex" : "none";
+    document.getElementById("mdNavQuarterly").style.display = mdState.periodMode === "quarterly" ? "flex" : "none";
+    document.getElementById("mdNavYearly").style.display = mdState.periodMode === "yearly" ? "flex" : "none";
+
+    document.getElementById("mdMonthSel").value = String(mdState.month);
+    document.getElementById("mdYearSel").value = String(mdState.year);
+    document.getElementById("mdQtrSel").value = String(mdState.quarter);
+    document.getElementById("mdQtrYearSel").value = String(mdState.year);
+    document.getElementById("mdOnlyYearSel").value = String(mdState.year);
+    document.getElementById("mdModeFilter").value = mdState.payMode;
+
+    const txns = mdFilterTxns();
+    const cur = calcMoneyTotals(txns, ds => mdMatchesPeriod(ds));
+
+    const prevFn = mdPrevPeriodMatcher();
+    let prev = null;
+    if (prevFn) {
+      const prevTxns = Object.values(store.moneyTxns || {}).filter(t => t && t.date && prevFn(t.date) && (mdState.payMode === "all" || t.paymentMode === mdState.payMode));
+      if (prevTxns.length) prev = calcMoneyTotals(prevTxns, prevFn);
+    }
+
+    // Overall pending receivables across all time
+    const td = todayStr();
+    let pendTot = 0, pendPeople = 0, overduePeople = 0;
+    (store.moneyReceivables || []).forEach(r => {
+      const bal = Math.max(0, (Number(r.amount) || 0) - (Number(r.returnedAmount) || 0));
+      if (bal > 0) {
+        pendTot += bal; pendPeople++;
+        if (r.expectedReturnDate && r.expectedReturnDate < td) overduePeople++;
+      }
+    });
+
+    const pLbl = mdState.periodMode === "monthly" ? `${MONTH_NAMES[mdState.month - 1]} ${mdState.year}`
+      : (mdState.periodMode === "quarterly" ? `Q${mdState.quarter} ${mdState.year}`
+        : (mdState.periodMode === "yearly" ? String(mdState.year) : "All Time"));
+
+    const avgExpDay = cur.expDays ? (cur.exp / cur.expDays) : 0;
+    const kpis = [
+      {
+        lbl: `Income (${pLbl})`,
+        val: fmtMoney(cur.inc),
+        delta: prev ? fmtMoneyDelta(cur.inc, prev.inc, false) : "",
+        sub: "Salary & money received",
+        acc: "var(--prod)"
+      },
+      {
+        lbl: `Spendings (${pLbl})`,
+        val: fmtMoney(cur.exp),
+        delta: prev ? fmtMoneyDelta(cur.exp, prev.exp, true) : "",
+        sub: cur.inc > 0 ? `${fmtPct(cur.exp, cur.inc)} of income · Avg ${fmtMoney(avgExpDay)}/d` : `Avg ${fmtMoney(avgExpDay)}/spend day`,
+        acc: "var(--nprod)",
+        bar: cur.inc > 0 ? Math.min(100, cur.exp / cur.inc * 100) : 0
+      },
+      {
+        lbl: `Invested (${pLbl})`,
+        val: fmtMoney(cur.inv),
+        delta: prev ? fmtMoneyDelta(cur.inv, prev.inv, false) : "",
+        sub: cur.invRate !== null ? `${cur.invRate.toFixed(1)}% of income invested` : "SIP, Stocks, FD & more",
+        acc: "#2563eb",
+        bar: cur.invRate !== null ? Math.min(100, cur.invRate) : 0
+      },
+      {
+        lbl: "Savings (Inc − Spend)",
+        val: fmtMoney(cur.savings),
+        delta: prev ? fmtMoneyDelta(cur.savings, prev.savings, false) : "",
+        sub: cur.savingsRate !== null ? `${cur.savingsRate.toFixed(1)}% savings rate` : "Log income to see rate",
+        acc: cur.savings >= 0 ? "#10b981" : "var(--nprod)",
+        bar: cur.savingsRate !== null ? Math.max(0, Math.min(100, cur.savingsRate)) : 0
+      },
+      {
+        lbl: "Pending to Receive",
+        val: fmtMoney(pendTot),
+        delta: "",
+        sub: pendPeople ? `${pendPeople} person(s)${overduePeople ? " · " + overduePeople + " overdue" : ""}` : "All loans settled",
+        acc: overduePeople ? "var(--nprod)" : "#f59e0b"
+      },
+      {
+        lbl: "Net Liquid Cash",
+        val: fmtMoney(cur.netCash, true),
+        delta: "",
+        sub: "Income − Spend − Invest − Net Lent",
+        acc: cur.netCash >= 0 ? "var(--primary)" : "var(--nprod)"
+      }
+    ];
+    document.getElementById("mdKpiGrid").innerHTML = kpis.map(k => `
+      <div class="kpi" style="--kpi-accent:${k.acc}">
+        <div class="kpi-lbl">${k.lbl}</div>
+        <div class="kpi-val" style="font-size:1.22rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap">${k.val} ${k.delta || ""}</div>
+        <div class="kpi-sub">${k.sub}</div>
+        ${k.bar !== undefined ? `<div class="kpi-bar"><span style="width:${Math.min(100, k.bar)}%;background:${k.acc}"></span></div>` : ""}
+      </div>`).join("");
+
+    renderMdCategoryDonut(txns);
+    renderMdTrendChart();
+    renderMdReceivablesWidget();
+    renderMdPaymentModes(txns);
+    renderMdComparisonTable();
+  }
+
+  function renderMdCategoryDonut(txns) {
+    const tType = mdState.donutType;
+    const titleMap = { expense: "Spending by Category", investment: "Investments by Category", income: "Income by Source" };
+    document.getElementById("mdDonutTitle").textContent = titleMap[tType] || "Breakdown";
+
+    const filtered = txns.filter(t => t.type === tType);
+    const map = new Map();
+    let total = 0;
+    filtered.forEach(t => {
+      const a = Number(t.amount) || 0;
+      total += a;
+      const cn = (t.category || "Other").trim();
+      map.set(cn, (map.get(cn) || 0) + a);
+    });
+    const entries = [...map.entries()].sort((a, b) => b[1] - a[1]);
+
+    const R = 70, CX = 93, CY = 93, SW = 22, C = 2 * Math.PI * R;
+    let off = 0, arcs = total === 0 ? `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="var(--border)" stroke-width="${SW}"/>` : "";
+    entries.forEach(([cn, amt]) => {
+      const col = getMoneyCatColor(cn, tType);
+      const dash = (amt / total) * C;
+      arcs += `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="${col}" stroke-width="${SW}" stroke-dasharray="${dash} ${C - dash}" stroke-dashoffset="${-off}" transform="rotate(-90 ${CX} ${CY})" style="cursor:pointer" data-cat="${esc(cn)}"><title>${esc(cn)}: ${fmtMoney(amt)} (${fmtPct(amt, total)})</title></circle>`;
+      off += dash;
+    });
+
+    const donutEl = document.getElementById("mdCatDonut");
+    donutEl.innerHTML = `<svg viewBox="0 0 186 186" width="186" height="186">${arcs}</svg>
+      <div class="donut-center">
+        <div class="big" style="font-size:1.1rem">${fmtMoneyShort(total)}</div>
+        <div class="sm">${entries.length} categor${entries.length === 1 ? "y" : "ies"}</div>
+      </div>`;
+
+    const barsEl = document.getElementById("mdCatBars");
+    if (!entries.length) {
+      barsEl.innerHTML = `<div class="empty-state" style="padding:18px">No ${tType} entries logged for this period yet.</div>`;
+      return;
+    }
+    const maxA = Math.max(1, entries[0][1]);
+    barsEl.innerHTML = entries.map(([cn, amt]) => {
+      const col = getMoneyCatColor(cn, tType);
+      return `<div class="bar-row" data-cat="${esc(cn)}" title="Click to view ${esc(cn)} entries in Money Tracker">
+        <span style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:0.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+          <span class="cat-dot" style="background:${col}"></span>${esc(cn)}
+        </span>
+        <div class="bar-track"><span style="width:${(amt / maxA * 100).toFixed(1)}%;background:${col}"></span></div>
+        <span style="text-align:right;font-size:0.74rem;font-weight:700;white-space:nowrap">${fmtMoneyShort(amt)} <span style="color:var(--muted);font-weight:600">(${Math.round(amt / total * 100)}%)</span></span>
+      </div>`;
+    }).join("");
+
+    const jumpToCat = catName => {
+      moneyState.subView = "ledger";
+      moneyState.fType = tType;
+      moneyState.fCat = catName;
+      moneyState.fYear = mdState.periodMode === "all" ? "all" : String(mdState.year);
+      moneyState.fMonth = mdState.periodMode === "monthly" ? String(mdState.month) : "all";
+      ui.view = "money";
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.view === "money"));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-money"));
+      renderMoneyView();
+    };
+    donutEl.querySelectorAll("circle[data-cat]").forEach(el => el.addEventListener("click", () => jumpToCat(el.dataset.cat)));
+    barsEl.querySelectorAll(".bar-row").forEach(el => el.addEventListener("click", () => jumpToCat(el.dataset.cat)));
+  }
+
+  function renderMdTrendChart() {
+    const gran = mdState.trendGran;
+    const allTxns = mdFilterTxns({ ignorePeriod: true });
+    let buckets = [];
+
+    if (gran === "monthly") {
+      document.getElementById("mdTrendTitle").textContent = `Monthly Cash Flow (${mdState.year})`;
+      const map = new Map();
+      for (let m = 1; m <= 12; m++) {
+        const ym = `${mdState.year}-${String(m).padStart(2, "0")}`;
+        map.set(ym, { key: ym, lbl: MONTH_NAMES[m - 1], inc: 0, exp: 0, inv: 0, hl: mdState.periodMode === "monthly" && m === mdState.month });
+      }
+      allTxns.forEach(t => {
+        if (!t.date.startsWith(`${mdState.year}-`)) return;
+        const b = map.get(t.date.slice(0, 7));
+        if (!b) return;
+        const a = Number(t.amount) || 0;
+        if (t.type === "income") b.inc += a;
+        else if (t.type === "expense") b.exp += a;
+        else if (t.type === "investment") b.inv += a;
+      });
+      buckets = [...map.values()];
+    } else if (gran === "yearly") {
+      document.getElementById("mdTrendTitle").textContent = "Yearly Cash Flow Comparison";
+      const map = new Map();
+      allTxns.forEach(t => {
+        const yr = t.date.slice(0, 4);
+        if (!map.has(yr)) map.set(yr, { key: yr, lbl: yr, inc: 0, exp: 0, inv: 0, hl: mdState.periodMode === "yearly" && Number(yr) === mdState.year });
+        const b = map.get(yr), a = Number(t.amount) || 0;
+        if (t.type === "income") b.inc += a;
+        else if (t.type === "expense") b.exp += a;
+        else if (t.type === "investment") b.inv += a;
+      });
+      buckets = [...map.values()].sort((a, b) => a.key.localeCompare(b.key));
+    } else {
+      const daysInMo = new Date(Date.UTC(mdState.year, mdState.month, 0)).getUTCDate();
+      document.getElementById("mdTrendTitle").textContent = `Daily Spendings & Investments (${MONTH_NAMES[mdState.month - 1]} ${mdState.year})`;
+      const map = new Map();
+      for (let d = 1; d <= daysInMo; d++) {
+        const ds = `${mdState.year}-${String(mdState.month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        map.set(ds, { key: ds, lbl: String(d), inc: 0, exp: 0, inv: 0, hl: ds === todayStr() });
+      }
+      allTxns.forEach(t => {
+        if (!map.has(t.date)) return;
+        const b = map.get(t.date), a = Number(t.amount) || 0;
+        if (t.type === "income") b.inc += a;
+        else if (t.type === "expense") b.exp += a;
+        else if (t.type === "investment") b.inv += a;
+      });
+      buckets = [...map.values()];
+    }
+
+    document.getElementById("mdTrendLegend").innerHTML =
+      `<span><i class="dot" style="background:#10b981"></i>Income</span>`
+      + `<span><i class="dot" style="background:#ef4444"></i>Spendings</span>`
+      + `<span><i class="dot" style="background:#2563eb"></i>Investments</span>`;
+
+    const el = document.getElementById("mdTrendChart");
+    const hasAny = buckets.some(b => b.inc > 0 || b.exp > 0 || b.inv > 0);
+    if (!buckets.length || !hasAny) {
+      el.innerHTML = `<div class="empty-state">Log income, expenses, or investments to see your cash flow chart here.</div>`;
+      return;
+    }
+
+    const W = Math.max(540, buckets.length * (gran === "daily" ? 24 : 50) + 74);
+    const H = 225, ML = 54, MR = 14, MT = 18, MB = 32;
+    const PW = W - ML - MR, PH = H - MT - MB;
+    const maxY = Math.max(100, Math.max(...buckets.map(b => Math.max(b.inc, b.exp, b.inv))) * 1.15);
+
+    let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">`;
+    for (let i = 0; i <= 4; i++) {
+      const y = MT + PH - PH * i / 4;
+      svg += `<line x1="${ML}" y1="${y}" x2="${W - MR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3,3"/>`;
+      svg += `<text x="${ML - 6}" y="${y + 4}" text-anchor="end" font-size="9.5" fill="var(--muted)">${fmtMoneyShort(maxY * i / 4)}</text>`;
+    }
+
+    const step = PW / buckets.length;
+    const subW = Math.min(13, Math.max(4, (step * 0.72) / 3));
+    buckets.forEach((b, idx) => {
+      const cx = ML + step * idx + step / 2;
+      if (b.hl) svg += `<rect x="${cx - step * 0.45}" y="${MT}" width="${step * 0.9}" height="${PH}" fill="var(--primary-soft)" rx="4"/>`;
+      const series = [[b.inc, "#10b981", "Income"], [b.exp, "#ef4444", "Expenses"], [b.inv, "#2563eb", "Investments"]];
+      series.forEach(([v, col, nm], si) => {
+        if (v <= 0) return;
+        const bh = Math.max(2, (v / maxY) * PH);
+        const x = cx - (subW * 1.5) + si * subW;
+        const y = MT + PH - bh;
+        svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(subW - 1).toFixed(1)}" height="${bh.toFixed(1)}" fill="${col}" rx="2"><title>${b.lbl} · ${nm}: ${fmtMoney(v)}</title></rect>`;
+      });
+      const skip = buckets.length > 20 ? 2 : 1;
+      if (idx % skip === 0) {
+        svg += `<text x="${cx}" y="${H - MB + 16}" text-anchor="middle" font-size="9.5" fill="var(--muted)" font-weight="${b.hl ? "800" : "600"}">${b.lbl}</text>`;
+      }
+      if (gran === "monthly" || gran === "yearly") {
+        svg += `<rect class="md-bar-hit" data-g="${gran}" data-k="${b.key}" x="${ML + step * idx}" y="${MT}" width="${step}" height="${PH}" fill="transparent" style="cursor:pointer"><title>${b.lbl} · Inc ${fmtMoney(b.inc)} | Spend ${fmtMoney(b.exp)} | Inv ${fmtMoney(b.inv)} (click to drill in)</title></rect>`;
+      }
+    });
+    svg += `</svg>`;
+    el.innerHTML = svg;
+
+    el.querySelectorAll(".md-bar-hit").forEach(hit => {
+      hit.addEventListener("click", () => {
+        if (hit.dataset.g === "monthly") {
+          mdState.periodMode = "monthly";
+          mdState.year = Number(hit.dataset.k.slice(0, 4));
+          mdState.month = Number(hit.dataset.k.slice(5, 7));
+        } else {
+          mdState.periodMode = "yearly";
+          mdState.year = Number(hit.dataset.k);
+        }
+        renderMoneyDashboard();
+      });
+    });
+  }
+
+  function renderMdReceivablesWidget() {
+    const td = todayStr();
+    const box = document.getElementById("mdReceivablesBox");
+    const openRecs = (store.moneyReceivables || []).filter(r => ((Number(r.amount) || 0) - (Number(r.returnedAmount) || 0)) > 0)
+      .sort((a, b) => (a.expectedReturnDate || "9999").localeCompare(b.expectedReturnDate || "9999"));
+
+    if (!openRecs.length) {
+      box.innerHTML = `<div class="empty-state" style="padding:20px">No pending money to receive! Everything is settled.</div>`;
+      return;
+    }
+
+    box.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px">${openRecs.map(r => {
+      const bal = Math.max(0, (Number(r.amount) || 0) - (Number(r.returnedAmount) || 0));
+      const isOverdue = r.expectedReturnDate && r.expectedReturnDate < td;
+      return `<div class="dg-item" style="border-left:4px solid ${isOverdue ? "var(--nprod)" : "#f59e0b"}">
+        <div>
+          <div style="font-weight:800;font-size:0.86rem">${esc(r.person)} <span style="color:var(--nprod);margin-left:4px">${fmtMoney(bal)}</span></div>
+          <div style="font-size:0.72rem;color:var(--muted)">
+            Expected: ${r.expectedReturnDate ? daysLeftLabel(r.expectedReturnDate) : "No date"}
+            ${r.phone ? ` · <a href="tel:${esc(r.phone)}" style="color:var(--primary);text-decoration:none;font-weight:700">📞 ${esc(r.phone)}</a>` : ""}
+          </div>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn-xs primary md-rec-cal" data-id="${r.id}">📅 Add to Calendar</button>
+          <button class="btn-xs md-rec-ret" data-id="${r.id}">✓ Return</button>
+        </div>
+      </div>`;
+    }).join("")}</div>`;
+
+    box.querySelectorAll(".md-rec-cal").forEach(b => b.addEventListener("click", () => {
+      const r = store.moneyReceivables.find(x => x.id === b.dataset.id);
+      if (r) exportReceivablesToIcs([r], `Call_${r.person.replace(/[^a-z0-9]+/gi, "_")}_${r.expectedReturnDate || todayStr()}.ics`);
+    }));
+    box.querySelectorAll(".md-rec-ret").forEach(b => b.addEventListener("click", () => openRecReturnModal(b.dataset.id)));
+  }
+
+  function renderMdPaymentModes(txns) {
+    const box = document.getElementById("mdPaymentModesBox");
+    const expTxns = txns.filter(t => t.type === "expense");
+    const map = new Map();
+    let tot = 0;
+    expTxns.forEach(t => {
+      const m = t.paymentMode || "Other", a = Number(t.amount) || 0;
+      tot += a;
+      if (!map.has(m)) map.set(m, { mode: m, amt: 0, cnt: 0 });
+      const st = map.get(m); st.amt += a; st.cnt++;
+    });
+    const rows = [...map.values()].sort((a, b) => b.amt - a.amt);
+    if (!rows.length) {
+      box.innerHTML = `<div class="empty-state" style="padding:20px">No expenses logged in this period yet.</div>`;
+      return;
+    }
+    const maxA = Math.max(1, rows[0].amt);
+    box.innerHTML = `<div class="bar-list">${rows.map((r, i) => {
+      const col = COLOR_SWATCHES[i % COLOR_SWATCHES.length];
+      return `<div class="bar-row" style="cursor:default">
+        <span style="font-weight:700;font-size:0.78rem">${esc(r.mode)} <span style="color:var(--muted);font-weight:600">(${r.cnt})</span></span>
+        <div class="bar-track"><span style="width:${(r.amt / maxA * 100).toFixed(1)}%;background:${col}"></span></div>
+        <span style="text-align:right;font-size:0.75rem;font-weight:700">${fmtMoneyShort(r.amt)} <span style="color:var(--muted)">(${Math.round(r.amt / tot * 100)}%)</span></span>
+      </div>`;
+    }).join("")}</div>`;
+  }
+
+  function renderMdComparisonTable() {
+    const gran = mdState.cmpTab;
+    const body = document.getElementById("mdCmpBody");
+    const allTxns = mdFilterTxns({ ignorePeriod: true });
+    const map = new Map();
+
+    allTxns.forEach(t => {
+      const pk = gran === "yearly" ? t.date.slice(0, 4) : t.date.slice(0, 7);
+      if (!map.has(pk)) map.set(pk, []);
+      map.get(pk).push(t);
+    });
+    const keys = [...map.keys()].sort();
+    if (!keys.length) {
+      body.innerHTML = `<div class="empty-state">Log money transactions to see monthly &amp; yearly comparisons here.</div>`;
+      return;
+    }
+
+    const rows = keys.map(pk => {
+      const list = map.get(pk);
+      const st = calcMoneyTotals(list, ds => ds.startsWith(pk + "-"));
+      const lbl = gran === "yearly" ? pk : `${MONTH_NAMES[Number(pk.slice(5)) - 1]} ${pk.slice(0, 4)}`;
+      return { key: pk, lbl, st };
+    });
+    const ov = calcMoneyTotals(allTxns, null);
+    const rev = [...rows].reverse();
+
+    body.innerHTML = `<div class="cmp-wrap"><table class="cmp-tbl">
+      <thead><tr>
+        <th>${gran === "yearly" ? "Year" : "Month"}</th>
+        <th style="color:var(--prod)">Income</th>
+        <th style="color:var(--nprod)">Spendings</th>
+        <th style="color:#2563eb">Invested</th>
+        <th>Savings (Inc−Exp)</th>
+        <th>Savings Rate</th>
+        <th>Net Cash Flow</th>
+      </tr></thead>
+      <tbody>
+        ${rev.map(r => {
+          const s = r.st;
+          const isAct = (gran === "yearly" && mdState.periodMode === "yearly" && String(mdState.year) === r.key)
+            || (gran === "monthly" && mdState.periodMode === "monthly" && `${mdState.year}-${String(mdState.month).padStart(2, "0")}` === r.key);
+          const srCls = s.savingsRate === null ? "" : (s.savingsRate >= 40 ? "sc-hi" : (s.savingsRate >= 20 ? "sc-md" : "sc-lo"));
+          return `<tr data-g="${gran}" data-k="${r.key}" class="${isAct ? "active-row" : ""}" title="Click to filter Money Dashboard to ${r.lbl}">
+            <td><strong>${r.lbl}</strong></td>
+            <td style="color:var(--prod);font-weight:700">${fmtMoney(s.inc)}</td>
+            <td style="color:var(--nprod);font-weight:700">${fmtMoney(s.exp)}</td>
+            <td style="color:#2563eb;font-weight:700">${fmtMoney(s.inv)}</td>
+            <td><strong>${fmtMoney(s.savings)}</strong></td>
+            <td>${s.savingsRate !== null ? `<span class="score-badge ${srCls}">${s.savingsRate.toFixed(1)}%</span>` : "—"}</td>
+            <td style="font-weight:700;color:${s.netCash >= 0 ? "var(--prod)" : "var(--nprod)"}">${fmtMoney(s.netCash, true)}</td>
+          </tr>`;
+        }).join("")}
+      </tbody>
+      <tfoot><tr>
+        <td>Total (${rows.length} ${gran === "yearly" ? "yr" : "mo"})</td>
+        <td>${fmtMoney(ov.inc)}</td>
+        <td>${fmtMoney(ov.exp)}</td>
+        <td>${fmtMoney(ov.inv)}</td>
+        <td>${fmtMoney(ov.savings)}</td>
+        <td>${ov.savingsRate !== null ? ov.savingsRate.toFixed(1) + "%" : "—"}</td>
+        <td>${fmtMoney(ov.netCash, true)}</td>
+      </tr></tfoot>
+    </table></div>`;
+
+    body.querySelectorAll("tbody tr").forEach(tr => tr.addEventListener("click", () => {
+      const g = tr.dataset.g, k = tr.dataset.k;
+      if (g === "yearly") { mdState.periodMode = "yearly"; mdState.year = Number(k); }
+      else { mdState.periodMode = "monthly"; mdState.year = Number(k.slice(0, 4)); mdState.month = Number(k.slice(5, 7)); }
+      renderMoneyDashboard();
+    }));
+  }
+
+  // ==================== MONEY EVENT BINDINGS ====================
+  document.getElementById("mnSubView").querySelectorAll(".pill").forEach(b => {
+    b.addEventListener("click", () => { moneyState.subView = b.dataset.val; renderMoneyView(); });
+  });
+  document.getElementById("mnSearch").addEventListener("input", e => { moneyState.search = e.target.value.trim(); renderMoneyLedger(); });
+  document.getElementById("mnFType").addEventListener("change", e => { moneyState.fType = e.target.value; moneyState.fCat = "all"; refreshMoneyCategoryDropdowns(); renderMoneyLedger(); });
+  document.getElementById("mnFCat").addEventListener("change", e => { moneyState.fCat = e.target.value; renderMoneyLedger(); });
+  document.getElementById("mnFMonth").addEventListener("change", e => { moneyState.fMonth = e.target.value; renderMoneyLedger(); });
+  document.getElementById("mnFYear").addEventListener("change", e => { moneyState.fYear = e.target.value; renderMoneyLedger(); });
+  document.getElementById("mnResetFilters").addEventListener("click", () => {
+    Object.assign(moneyState, { search: "", fType: "all", fCat: "all", fMonth: "all", fYear: "all" });
+    document.getElementById("mnSearch").value = "";
+    renderMoneyView();
+  });
+  document.getElementById("mnRecStatusF").addEventListener("change", e => { moneyState.recStatus = e.target.value; renderMoneyReceivables(); });
+
+  document.getElementById("btnExportAllRecIcs").addEventListener("click", () => exportReceivablesToIcs(store.moneyReceivables, "All_Money_Call_Reminders.ics"));
+  document.getElementById("btnMdExportRecIcs").addEventListener("click", () => exportReceivablesToIcs(store.moneyReceivables, "All_Money_Call_Reminders.ics"));
+
+  document.getElementById("btnMnExportCsv").addEventListener("click", () => {
+    const txns = getFilteredMoneyTxns();
+    const lines = ["Date,Type,Category,Description,Amount (INR),Payment Mode,Notes"];
+    const q = v => '"' + String(v || "").replace(/"/g, '""') + '"';
+    txns.forEach(t => lines.push([t.date, t.type, q(t.category), q(t.title), t.amount, q(t.paymentMode), q(t.notes)].join(",")));
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Money_Tracker_Export.csv"; a.click(); URL.revokeObjectURL(a.href);
+  });
+
+  // Money Dashboard bindings
+  document.getElementById("mdPeriodMode").querySelectorAll(".pill").forEach(b => {
+    b.addEventListener("click", () => { mdState.periodMode = b.dataset.val; renderMoneyDashboard(); });
+  });
+  document.getElementById("mdDonutType").querySelectorAll(".pill").forEach(b => {
+    b.addEventListener("click", () => { mdState.donutType = b.dataset.val; renderMoneyDashboard(); });
+  });
+  document.getElementById("mdTrendGran").querySelectorAll(".pill").forEach(b => {
+    b.addEventListener("click", () => { mdState.trendGran = b.dataset.val; renderMoneyDashboard(); });
+  });
+  document.getElementById("mdCmpTab").querySelectorAll(".pill").forEach(b => {
+    b.addEventListener("click", () => { mdState.cmpTab = b.dataset.val; renderMoneyDashboard(); });
+  });
+
+  document.getElementById("mdPrevMonth").addEventListener("click", () => { mdState.month--; if (mdState.month < 1) { mdState.month = 12; mdState.year--; } renderMoneyDashboard(); });
+  document.getElementById("mdNextMonth").addEventListener("click", () => { mdState.month++; if (mdState.month > 12) { mdState.month = 1; mdState.year++; } renderMoneyDashboard(); });
+  document.getElementById("mdThisMonthBtn").addEventListener("click", () => { const n = new Date(); mdState.month = n.getMonth() + 1; mdState.year = n.getFullYear(); renderMoneyDashboard(); });
+  document.getElementById("mdMonthSel").addEventListener("change", e => { mdState.month = Number(e.target.value); renderMoneyDashboard(); });
+  document.getElementById("mdYearSel").addEventListener("change", e => { mdState.year = Number(e.target.value); renderMoneyDashboard(); });
+  document.getElementById("mdQtrSel").addEventListener("change", e => { mdState.quarter = Number(e.target.value); renderMoneyDashboard(); });
+  document.getElementById("mdQtrYearSel").addEventListener("change", e => { mdState.year = Number(e.target.value); renderMoneyDashboard(); });
+  document.getElementById("mdOnlyYearSel").addEventListener("change", e => { mdState.year = Number(e.target.value); renderMoneyDashboard(); });
+  document.getElementById("mdModeFilter").addEventListener("change", e => { mdState.payMode = e.target.value; renderMoneyDashboard(); });
+
+  document.getElementById("btnMdQuickAdd").addEventListener("click", () => {
+    ui.view = "money";
+    document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.view === "money"));
+    document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-money"));
+    renderMoneyView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
   // ==================== ONE-CLICK CALENDAR SYNC (.ICS) ====================
