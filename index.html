@@ -1075,6 +1075,31 @@
   .acct-inline-grid label { display: block; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
   .acct-inline-grid input { width: 100%; padding: 6px 8px; font-size: 0.82rem; font-weight: 700; }
 
+
+  /* Shared / Combined Credit Limit Pool Banner */
+  .cc-pool-wrap { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+  .cc-pool-card {
+    background: var(--primary-soft);
+    border: 1.5px solid var(--primary);
+    border-radius: 12px;
+    padding: 12px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cc-pool-top {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .cc-pool-stats {
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 0.78rem;
+  }
+  .shared-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary);
+    white-space: nowrap;
+  }
+
 </style>
 </head>
 <body>
@@ -1879,6 +1904,7 @@
         <span style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)">Credit Cards</span>
         <span id="mdOverallUtilBadge" style="font-size:0.74rem;font-weight:700;color:var(--muted)"></span>
       </div>
+      <div class="cc-pool-wrap" id="mdCardPools"></div>
       <div class="cc-grid" id="mdCardsGrid"></div>
     </div>
 
@@ -2025,13 +2051,18 @@
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div class="field">
-        <label for="inpCardLimit">Total Credit Limit (₹)</label>
+        <label for="inpCardLimit">Total / Shared Credit Limit (₹)</label>
         <input type="text" inputmode="decimal" id="inpCardLimit" placeholder="e.g., 200000">
       </div>
       <div class="field">
-        <label for="inpCardUtil">Limit Utilized / Current Due (₹)</label>
-        <input type="text" inputmode="decimal" id="inpCardUtil" placeholder="e.g., 18500">
+        <label for="inpCardUtil">Limit Utilized (₹, − for credit)</label>
+        <input type="text" id="inpCardUtil" placeholder="e.g., 18500 or -1500">
       </div>
+    </div>
+    <div class="field">
+      <label for="inpCardGroup">Shared / Combined Limit Group (Optional)</label>
+      <input type="text" id="inpCardGroup" placeholder="e.g., SBI Combined (leave blank for standalone limit)">
+      <div style="font-size:0.7rem;color:var(--muted);margin-top:3px">Cards with the same group name share one combined credit limit (counted once in totals).</div>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
       <div class="field">
@@ -2527,11 +2558,11 @@
       { id: "bank_icici", name: "ICICI Bank Account", balance: 0, last4: "", notes: "Bank Account", color: "#ea580c", updatedAt: "" }
     ],
     cards: [
-      { id: "cc_sbi_octane", name: "SBI Octane", issuer: "SBI Card", limit: 0, utilized: 0, billDay: "", dueDay: "", notes: "Fuel & Rewards", color: "#1e3a8a", updatedAt: "" },
-      { id: "cc_icici_amazon", name: "ICICI Amazon Pay", issuer: "ICICI Bank", limit: 0, utilized: 0, billDay: "", dueDay: "", notes: "Amazon Cashback", color: "#f59e0b", updatedAt: "" },
-      { id: "cc_flipkart_axis", name: "Flipkart Axis Bank", issuer: "Axis Bank", limit: 0, utilized: 0, billDay: "", dueDay: "", notes: "Flipkart Cashback", color: "#9333ea", updatedAt: "" },
-      { id: "cc_sbi_simplyclick", name: "SBI SimplyCLICK", issuer: "SBI Card", limit: 0, utilized: 0, billDay: "", dueDay: "", notes: "Online Shopping", color: "#0284c7", updatedAt: "" },
-      { id: "cc_sbi_pulse", name: "SBI Pulse", issuer: "SBI Card", limit: 0, utilized: 0, billDay: "", dueDay: "", notes: "Health & Fitness", color: "#10b981", updatedAt: "" }
+      { id: "cc_sbi_octane", name: "SBI Octane", issuer: "SBI Card", limitGroup: "SBI Combined", limit: 0, utilized: 0, billDay: "", dueDay: "", notes: "Fuel & Rewards", color: "#1e3a8a", updatedAt: "" },
+      { id: "cc_sbi_simplyclick", name: "SBI SimplyCLICK", issuer: "SBI Card", limitGroup: "SBI Combined", limit: 0, utilized: 0, billDay: "", dueDay: "", notes: "Online Shopping", color: "#0284c7", updatedAt: "" },
+      { id: "cc_sbi_pulse", name: "SBI Pulse", issuer: "SBI Card", limitGroup: "SBI Combined", limit: 0, utilized: 0, billDay: "", dueDay: "", notes: "Health & Fitness", color: "#10b981", updatedAt: "" },
+      { id: "cc_icici_amazon", name: "ICICI Amazon Pay", issuer: "ICICI Bank", limitGroup: "", limit: 0, utilized: 0, billDay: "", dueDay: "", notes: "Amazon Cashback", color: "#f59e0b", updatedAt: "" },
+      { id: "cc_flipkart_axis", name: "Flipkart Axis Bank", issuer: "Axis Bank", limitGroup: "", limit: 0, utilized: 0, billDay: "", dueDay: "", notes: "Flipkart Cashback", color: "#9333ea", updatedAt: "" }
     ]
   };
   function cloneDefaultAccounts() {
@@ -2539,6 +2570,45 @@
       banks: DEFAULT_MONEY_ACCOUNTS.banks.map(b => Object.assign({}, b)),
       cards: DEFAULT_MONEY_ACCOUNTS.cards.map(c => Object.assign({}, c))
     };
+  }
+  const DEFAULT_SBI_CARD_IDS = new Set(["cc_sbi_octane", "cc_sbi_simplyclick", "cc_sbi_pulse"]);
+  function normalizeMoneyAccounts(accts) {
+    if (!accts) return cloneDefaultAccounts();
+    const banks = Array.isArray(accts.banks) ? accts.banks : [];
+    const cards = Array.isArray(accts.cards) ? accts.cards : [];
+    // Auto-migrate previously saved default SBI cards to shared "SBI Combined" limit group
+    const groupMaxLimit = {};
+    cards.forEach(c => {
+      if (c.limitGroup === undefined) {
+        c.limitGroup = DEFAULT_SBI_CARD_IDS.has(c.id) ? "SBI Combined" : "";
+      } else {
+        c.limitGroup = String(c.limitGroup || "").trim();
+      }
+      if (c.limitGroup) {
+        const gk = c.limitGroup.toLowerCase();
+        const l = Number(c.limit) || 0;
+        if (!(gk in groupMaxLimit) || l > groupMaxLimit[gk]) groupMaxLimit[gk] = l;
+      }
+    });
+    // Ensure cards in the same shared group hold the unified combined limit
+    cards.forEach(c => {
+      if (c.limitGroup) {
+        const gk = c.limitGroup.toLowerCase();
+        if (groupMaxLimit[gk] > 0) c.limit = groupMaxLimit[gk];
+      }
+    });
+    return { banks, cards };
+  }
+  function syncSharedCardLimit(groupName, newLimit, updDate) {
+    const gk = String(groupName || "").trim().toLowerCase();
+    if (!gk) return;
+    const lim = Math.max(0, Math.round((Number(newLimit) || 0) * 100) / 100);
+    (store.moneyAccounts.cards || []).forEach(c => {
+      if (String(c.limitGroup || "").trim().toLowerCase() === gk) {
+        c.limit = lim;
+        if (updDate) c.updatedAt = updDate;
+      }
+    });
   }
   function fmtMoney(val, showSign) {
     const n = Number(val) || 0;
@@ -3176,7 +3246,7 @@
       try {
         const remoteAccts = await fetchRemoteMoneyAccounts();
         if (remoteAccts.exists && remoteAccts.accounts && (remoteAccts.accounts.banks.length || remoteAccts.accounts.cards.length)) {
-          store.moneyAccounts = remoteAccts.accounts;
+          store.moneyAccounts = normalizeMoneyAccounts(remoteAccts.accounts);
         }
       } catch (e) {}
       if (moneyYearFiles.length > 0) {
@@ -3327,10 +3397,7 @@
         store.moneyReceivables = saved.moneyReceivables;
       }
       if (saved.moneyAccounts && (Array.isArray(saved.moneyAccounts.banks) || Array.isArray(saved.moneyAccounts.cards))) {
-        store.moneyAccounts = {
-          banks: Array.isArray(saved.moneyAccounts.banks) ? saved.moneyAccounts.banks : [],
-          cards: Array.isArray(saved.moneyAccounts.cards) ? saved.moneyAccounts.cards : []
-        };
+        store.moneyAccounts = normalizeMoneyAccounts(saved.moneyAccounts);
       }
     } else {
       const td = todayStr();
@@ -5993,10 +6060,7 @@
         store.moneyReceivables = parsed.moneyReceivables;
       }
       if (parsed.moneyAccounts && (Array.isArray(parsed.moneyAccounts.banks) || Array.isArray(parsed.moneyAccounts.cards))) {
-        store.moneyAccounts = {
-          banks: Array.isArray(parsed.moneyAccounts.banks) ? parsed.moneyAccounts.banks : [],
-          cards: Array.isArray(parsed.moneyAccounts.cards) ? parsed.moneyAccounts.cards : []
-        };
+        store.moneyAccounts = normalizeMoneyAccounts(parsed.moneyAccounts);
       }
       if (Array.isArray(parsed.logs)) {
         parsed.logs.forEach(item => {
@@ -6992,16 +7056,22 @@
     }
 
     // 3. Bank Account & Credit Card selectors in Entry Forms
-    const banks = (store.moneyAccounts && store.moneyAccounts.banks) || [];
-    const cards = (store.moneyAccounts && store.moneyAccounts.cards) || [];
+    const acctSummary = computeAccountsSummary();
+    const banks = acctSummary.banks;
+    const cards = acctSummary.cards;
     const acctSel = document.getElementById("mnAcctRef");
     if (acctSel) {
       const prev = acctSel.value;
       const bankOpts = banks.map(b => `<option value="bank:${esc(b.id)}">🏦 ${esc(b.name)} (${fmtMoney(b.balance)})</option>`).join("");
-      const cardOpts = cards.map(c => `<option value="card:${esc(c.id)}">💳 ${esc(c.name)} (Avail ${fmtMoney(Math.max(0, (Number(c.limit)||0) - (Number(c.utilized)||0)))})</option>`).join("");
+      const cardOpts = cards.map(c => {
+        const st = acctSummary.cardStats[c.id];
+        const av = st ? st.available : Math.max(0, (Number(c.limit) || 0) - (Number(c.utilized) || 0));
+        const tag = c.limitGroup ? "Shared Avail" : "Avail";
+        return `<option value="card:${esc(c.id)}">💳 ${esc(c.name)} (${tag} ${fmtMoney(av)})</option>`;
+      }).join("");
       acctSel.innerHTML = `<option value="">None / Manual</option>`
         + (bankOpts ? `<optgroup label="Bank Accounts">${bankOpts}</optgroup>` : "")
-        + (cardOpts && moneyState.entryType !== "income" ? `<optgroup label="Credit Cards">${cardOpts}</optgroup>` : "");
+        + (cardOpts ? `<optgroup label="Credit Cards">${cardOpts}</optgroup>` : "");
       if (prev && [...acctSel.options].some(o => o.value === prev)) acctSel.value = prev;
     }
     const recBankSel = document.getElementById("mnRecBankRef");
@@ -8370,7 +8440,8 @@
       const c = (store.moneyAccounts.cards || []).find(x => x.id === ref.slice(5));
       if (!c) return false;
       const cur = Number(c.utilized) || 0;
-      c.utilized = Math.max(0, Math.round((txType === "income" ? (cur - amt) : (cur + amt)) * 100) / 100);
+      // Negative utilized allowed (e.g. cashback / refund / overpayment credit balance)
+      c.utilized = Math.round((txType === "income" ? (cur - amt) : (cur + amt)) * 100) / 100;
       c.updatedAt = td;
       return true;
     }
@@ -8381,14 +8452,92 @@
     const banks = (store.moneyAccounts && store.moneyAccounts.banks) || [];
     const cards = (store.moneyAccounts && store.moneyAccounts.cards) || [];
     const totalBank = banks.reduce((s, b) => s + (Number(b.balance) || 0), 0);
-    const totalLimit = cards.reduce((s, c) => s + (Number(c.limit) || 0), 0);
-    const totalUtil = cards.reduce((s, c) => s + (Number(c.utilized) || 0), 0);
-    const totalAvail = Math.max(0, totalLimit - totalUtil);
-    const utilPct = totalLimit > 0 ? (totalUtil / totalLimit * 100) : 0;
-    return { banks, cards, bankCount: banks.length, cardCount: cards.length, totalBank, totalLimit, totalUtil, totalAvail, utilPct };
+
+    // Build shared/combined credit limit groups (e.g. "SBI Combined" counted ONCE in totalLimit)
+    const groupMap = new Map(); // lowerKey -> { key, name, limit, utilized, available, utilPct, cards: [] }
+    const standaloneCards = [];
+
+    cards.forEach(c => {
+      const gName = String(c.limitGroup || "").trim();
+      const lim = Math.max(0, Number(c.limit) || 0);
+      const util = Number(c.utilized) || 0; // may be negative (credit balance)
+      if (gName) {
+        const gk = gName.toLowerCase();
+        if (!groupMap.has(gk)) {
+          groupMap.set(gk, { key: gk, name: gName, limit: lim, utilized: 0, available: 0, utilPct: 0, cards: [] });
+        }
+        const g = groupMap.get(gk);
+        if (lim > g.limit) g.limit = lim;
+        g.utilized = Math.round((g.utilized + util) * 100) / 100;
+        g.cards.push(c);
+      } else {
+        standaloneCards.push(c);
+      }
+    });
+
+    let totalLimit = 0;
+    let totalUtil = 0;
+    let totalAvail = 0;
+    const cardStats = {};
+
+    const groups = [...groupMap.values()];
+    groups.forEach(g => {
+      g.available = Math.max(0, Math.round((g.limit - g.utilized) * 100) / 100);
+      g.utilPct = g.limit > 0 ? Math.max(0, (g.utilized / g.limit) * 100) : 0;
+      totalLimit += g.limit;
+      totalUtil += g.utilized;
+      totalAvail += g.available;
+      g.cards.forEach(c => {
+        const u = Number(c.utilized) || 0;
+        cardStats[c.id] = {
+          isShared: true,
+          groupKey: g.key,
+          groupName: g.name,
+          limit: g.limit,
+          utilized: u,
+          groupUtilized: g.utilized,
+          available: g.available,
+          cardPct: g.limit > 0 ? Math.max(0, (u / g.limit) * 100) : 0,
+          groupPct: g.utilPct
+        };
+      });
+    });
+
+    standaloneCards.forEach(c => {
+      const lim = Math.max(0, Number(c.limit) || 0);
+      const u = Number(c.utilized) || 0;
+      const avail = Math.max(0, Math.round((lim - u) * 100) / 100);
+      const pct = lim > 0 ? Math.max(0, (u / lim) * 100) : 0;
+      totalLimit += lim;
+      totalUtil += u;
+      totalAvail += avail;
+      cardStats[c.id] = {
+        isShared: false,
+        groupKey: "",
+        groupName: "",
+        limit: lim,
+        utilized: u,
+        groupUtilized: u,
+        available: avail,
+        cardPct: pct,
+        groupPct: pct
+      };
+    });
+
+    totalLimit = Math.round(totalLimit * 100) / 100;
+    totalUtil = Math.round(totalUtil * 100) / 100;
+    totalAvail = Math.round(totalAvail * 100) / 100;
+    const utilPct = totalLimit > 0 ? Math.max(0, (totalUtil / totalLimit) * 100) : 0;
+
+    return {
+      banks, cards, groups, cardStats,
+      bankCount: banks.length, cardCount: cards.length,
+      totalBank, totalLimit, totalUtil, totalAvail, utilPct
+    };
   }
 
-  function utilColor(pct) {
+  function utilColor(pct, rawUtil) {
+    if (rawUtil !== undefined && rawUtil < 0) return "#10b981";
     if (pct >= 60) return "#ef4444";
     if (pct >= 30) return "#f59e0b";
     return "#10b981";
@@ -8431,11 +8580,15 @@
       const dtEnd = icsLocalStamp(dueDate, 10 * 60 + 30);
       const util = Number(c.utilized) || 0;
       const summary = `Pay ${c.name} Bill${util > 0 ? " (" + fmtMoney(util) + ")" : ""}`;
+      const balLine = util < 0
+        ? `Credit Balance: ${fmtMoney(Math.abs(util))} (Utilized: ${fmtMoney(util)}) / Limit: ${fmtMoney(c.limit || 0)}`
+        : `Current Utilized: ${fmtMoney(util)} / Limit: ${fmtMoney(c.limit || 0)}`;
       const desc = [
         `Credit Card Bill Due Reminder for ${c.name} (${c.issuer || "Card"}).`,
-        `Current Utilized: ${fmtMoney(util)} / Limit: ${fmtMoney(c.limit || 0)}`,
+        balLine,
+        c.limitGroup ? `Combined Limit Group: ${c.limitGroup}` : "",
         `Bill Day: ${c.billDay || "—"} | Due Day: ${c.dueDay}`
-      ];
+      ].filter(Boolean);
       lines.push("BEGIN:VEVENT");
       lines.push(`UID:cc-due-${c.id}-${dueDate}@timetracker.local`);
       lines.push("DTSTAMP:" + dtStamp);
@@ -8472,9 +8625,40 @@
   function renderMoneyAccountsTab() {
     const s = computeAccountsSummary();
     document.getElementById("mnListMeta").textContent =
-      `Bank Total: ${fmtMoney(s.totalBank)} (${s.bankCount} accounts) · Cards Utilized: ${fmtMoney(s.totalUtil)} of ${fmtMoney(s.totalLimit)} (${s.utilPct.toFixed(1)}% used · Available: ${fmtMoney(s.totalAvail)})`;
+      `Bank Total: ${fmtMoney(s.totalBank)} (${s.bankCount} accounts) · Net Cards Utilized: ${fmtMoney(s.totalUtil)} of ${fmtMoney(s.totalLimit)} (${s.utilPct.toFixed(1)}% used · Available: ${fmtMoney(s.totalAvail)})`;
 
     const body = document.getElementById("mnListBody");
+    const poolsHtml = s.groups.length ? `
+      <div class="cc-pool-wrap">
+        ${s.groups.map(g => {
+          const gCol = utilColor(g.utilPct, g.utilized);
+          const barW = Math.min(100, Math.max(0, g.utilPct));
+          const cardNames = g.cards.map(c => c.name).join(" · ");
+          return `<div class="cc-pool-card" data-gkey="${esc(g.key)}">
+            <div class="cc-pool-top">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <strong style="font-size:0.94rem;color:var(--text)">${esc(g.name)} Limit Pool</strong>
+                  <span class="badge" style="background:${gCol}22;color:${gCol}">${g.utilized < 0 ? "Credit Balance" : (g.limit > 0 ? g.utilPct.toFixed(1) + "% used" : "Set Combined Limit")}</span>
+                </div>
+                <div style="font-size:0.72rem;color:var(--muted);margin-top:2px">Shared across ${g.cards.length} cards: <strong>${esc(cardNames)}</strong></div>
+              </div>
+              <div class="controls" style="gap:6px">
+                <label style="font-size:0.68rem;font-weight:800;text-transform:uppercase;color:var(--muted)">Combined Limit (₹)</label>
+                <input type="text" inputmode="decimal" class="inp-pool-lim" data-gname="${esc(g.name)}" data-gkey="${esc(g.key)}" value="${g.limit}" style="width:130px;padding:5px 8px;font-weight:800">
+                <button class="btn btn-primary btn-save-pool" data-gname="${esc(g.name)}" data-gkey="${esc(g.key)}" style="padding:5px 11px">Save</button>
+              </div>
+            </div>
+            <div class="bar-track" style="height:8px;background:var(--surface)"><span style="width:${barW.toFixed(1)}%;background:${gCol}"></span></div>
+            <div class="cc-pool-stats">
+              <span>Combined Utilized: <strong style="color:${g.utilized < 0 ? "var(--prod)" : gCol}">${fmtMoney(g.utilized)}</strong></span>
+              <span>Shared Available: <strong style="color:var(--prod)">${fmtMoney(g.available)}</strong></span>
+              <span>Combined Limit: <strong>${fmtMoney(g.limit)}</strong></span>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>` : "";
+
     body.innerHTML = `
       <div style="font-size:0.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:8px">
         Bank Accounts (Enter Remaining Balance &amp; Click Save)
@@ -8495,7 +8679,7 @@
             <div class="acct-inline-grid" style="grid-template-columns:1fr auto">
               <div>
                 <label>Remaining Balance (₹)</label>
-                <input type="text" inputmode="decimal" class="inp-bk-bal" data-id="${b.id}" value="${Number(b.balance) || 0}">
+                <input type="text" class="inp-bk-bal" data-id="${b.id}" value="${Number(b.balance) || 0}">
               </div>
               <button class="btn btn-primary btn-save-one-bk" data-id="${b.id}" style="padding:6px 12px">Save</button>
             </div>
@@ -8504,43 +8688,60 @@
 
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:6px 0 8px">
         <span style="font-size:0.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)">
-          Credit Cards (Enter Limit Utilized &amp; Total Limit)
+          Credit Cards (Negative Utilized Allowed for Refunds / Overpayments)
         </span>
-        <span style="font-size:0.74rem;font-weight:700;color:${utilColor(s.utilPct)}">
+        <span style="font-size:0.74rem;font-weight:700;color:${utilColor(s.utilPct, s.totalUtil)}">
           Overall Utilization: ${s.utilPct.toFixed(1)}% (${fmtMoney(s.totalUtil)} / ${fmtMoney(s.totalLimit)})
         </span>
       </div>
+      ${poolsHtml}
       <div class="cc-grid">
         ${s.cards.map(c => {
-          const lim = Number(c.limit) || 0;
-          const util = Number(c.utilized) || 0;
-          const avail = Math.max(0, lim - util);
-          const pct = lim > 0 ? Math.min(100, (util / lim * 100)) : 0;
-          const uCol = utilColor(pct);
+          const st = s.cardStats[c.id];
+          const lim = st.limit;
+          const util = st.utilized;
+          const avail = st.available;
+          const pct = st.cardPct;
+          const barW = Math.min(100, Math.max(0, pct));
+          const uCol = utilColor(st.isShared ? st.groupPct : pct, util);
+          const badgeTxt = util < 0 ? "Credit Bal" : (lim > 0 ? pct.toFixed(0) + "% used" : "Set Limit");
+
+          const inputsHtml = st.isShared
+            ? `<div class="acct-inline-grid" style="grid-template-columns:1fr">
+                <div>
+                  <label>Card Limit Utilized (₹, − for credit)</label>
+                  <input type="text" class="inp-cc-util" data-id="${c.id}" value="${util}" placeholder="e.g., 12000 or -500">
+                </div>
+              </div>`
+            : `<div class="acct-inline-grid">
+                <div>
+                  <label>Utilized (₹, − = credit)</label>
+                  <input type="text" class="inp-cc-util" data-id="${c.id}" value="${util}" placeholder="e.g., 12000 or -500">
+                </div>
+                <div>
+                  <label>Total Limit (₹)</label>
+                  <input type="text" inputmode="decimal" class="inp-cc-lim" data-id="${c.id}" value="${lim}">
+                </div>
+              </div>`;
+
           return `<div class="cc-tile" data-cid="${c.id}" style="border-top:4px solid ${esc(c.color || "#1e3a8a")}">
             <div class="cc-top">
               <div>
                 <div class="cc-issuer">${esc(c.issuer || "Credit Card")}${c.dueDay ? ` · Due ${c.dueDay}th` : ""}</div>
-                <div class="cc-name">${esc(c.name)}</div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <span class="cc-name">${esc(c.name)}</span>
+                  ${st.isShared ? `<span class="shared-tag">Shared: ${esc(st.groupName)}</span>` : ""}
+                </div>
               </div>
-              <span class="score-badge" style="background:${uCol}22;color:${uCol}">${lim > 0 ? pct.toFixed(0) + "% used" : "Set Limit"}</span>
+              <span class="score-badge" style="background:${uCol}22;color:${uCol}">${badgeTxt}</span>
             </div>
 
-            <div class="acct-inline-grid">
-              <div>
-                <label>Limit Utilized (₹)</label>
-                <input type="text" inputmode="decimal" class="inp-cc-util" data-id="${c.id}" value="${util}">
-              </div>
-              <div>
-                <label>Total Limit (₹)</label>
-                <input type="text" inputmode="decimal" class="inp-cc-lim" data-id="${c.id}" value="${lim}">
-              </div>
-            </div>
+            ${inputsHtml}
 
-            <div class="bar-track" style="height:7px"><span style="width:${pct.toFixed(1)}%;background:${uCol}"></span></div>
-            <div style="display:flex;justify-content:space-between;font-size:0.73rem;color:var(--muted);font-weight:700">
-              <span>Available: <strong style="color:var(--prod)">${fmtMoney(avail)}</strong></span>
-              <span>${c.updatedAt ? "Upd " + c.updatedAt : ""}</span>
+            <div class="bar-track" style="height:7px"><span style="width:${barW.toFixed(1)}%;background:${uCol}"></span></div>
+            <div style="display:flex;justify-content:space-between;font-size:0.73rem;color:var(--muted);font-weight:700;flex-wrap:wrap;gap:4px">
+              <span>${st.isShared ? "Shared Avail" : "Available"}: <strong style="color:var(--prod)">${fmtMoney(avail)}</strong></span>
+              <span>${st.isShared ? `Pool: ${fmtMoneyShort(lim)}` : (c.updatedAt ? "Upd " + c.updatedAt : "")}</span>
             </div>
 
             <div class="controls" style="justify-content:space-between;padding-top:6px;border-top:1px dashed var(--border)">
@@ -8557,6 +8758,19 @@
           </div>`;
         }).join("")}
       </div>`;
+
+    // Bind Shared Limit Pool inline save
+    body.querySelectorAll(".btn-save-pool").forEach(btn => btn.addEventListener("click", async () => {
+      const gKey = btn.dataset.gkey, gName = btn.dataset.gname;
+      const inp = [...body.querySelectorAll(".inp-pool-lim")].find(x => x.dataset.gkey === gKey);
+      const val = parseFloat(String((inp && inp.value) || "0").replace(/,/g, ""));
+      if (isNaN(val) || val < 0) { toast("Enter a valid combined credit limit (0 or positive)."); return; }
+      syncSharedCardLimit(gName, val, todayStr());
+      await saveMoneyAccountsToGitHub(`Update ${gName} combined limit (${fmtMoney(val)})`);
+      refreshMoneyCategoryDropdowns();
+      renderMoneyView();
+      toast(`Saved ${gName} Combined Limit: ${fmtMoney(val)}!`);
+    }));
 
     // Bind inline saves & actions
     body.querySelectorAll(".btn-save-one-bk").forEach(btn => btn.addEventListener("click", async () => {
@@ -8577,15 +8791,19 @@
       const c = store.moneyAccounts.cards.find(x => x.id === btn.dataset.id);
       if (!c) return;
       const uVal = parseFloat(String(body.querySelector(`.inp-cc-util[data-id="${c.id}"]`).value || "0").replace(/,/g, ""));
-      const lVal = parseFloat(String(body.querySelector(`.inp-cc-lim[data-id="${c.id}"]`).value || "0").replace(/,/g, ""));
-      if (isNaN(uVal) || isNaN(lVal) || uVal < 0 || lVal < 0) { toast("Enter valid positive amounts."); return; }
+      if (isNaN(uVal)) { toast("Enter a valid utilized amount (positive, 0, or negative)."); return; }
       c.utilized = Math.round(uVal * 100) / 100;
-      c.limit = Math.round(lVal * 100) / 100;
+      const lInp = body.querySelector(`.inp-cc-lim[data-id="${c.id}"]`);
+      if (lInp) {
+        const lVal = parseFloat(String(lInp.value || "0").replace(/,/g, ""));
+        if (isNaN(lVal) || lVal < 0) { toast("Enter a valid total limit (0 or positive)."); return; }
+        c.limit = Math.round(lVal * 100) / 100;
+      }
       c.updatedAt = todayStr();
-      await saveMoneyAccountsToGitHub(`Update ${c.name}: ${fmtMoney(c.utilized)} / ${fmtMoney(c.limit)}`);
+      await saveMoneyAccountsToGitHub(`Update ${c.name}: utilized ${fmtMoney(c.utilized)}`);
       refreshMoneyCategoryDropdowns();
       renderMoneyView();
-      toast(`Saved ${c.name} (${fmtMoney(c.utilized)} / ${fmtMoney(c.limit)})!`);
+      toast(`Saved ${c.name} (Utilized: ${fmtMoney(c.utilized)})!`);
     }));
 
     body.querySelectorAll(".bk-edit").forEach(b => b.addEventListener("click", () => openBankModal(b.dataset.id)));
@@ -8616,7 +8834,7 @@
     }));
   }
 
-  // Save ALL Bank Balances & Card Limits in one click
+  // Save ALL Bank Balances, Shared Pool Limits & Card Utilized in one click
   document.getElementById("btnSaveAllAccts").addEventListener("click", async () => {
     const body = document.getElementById("mnListBody");
     const td = todayStr();
@@ -8626,14 +8844,23 @@
       const v = parseFloat(String(inp.value || "0").replace(/,/g, ""));
       if (!isNaN(v)) { b.balance = Math.round(v * 100) / 100; b.updatedAt = td; }
     });
+    // Save shared pool combined limits first
+    body.querySelectorAll(".inp-pool-lim").forEach(pInp => {
+      const lim = parseFloat(String(pInp.value || "0").replace(/,/g, ""));
+      if (!isNaN(lim) && lim >= 0) syncSharedCardLimit(pInp.dataset.gname, lim, td);
+    });
+    // Save individual cards (negative utilized allowed!)
     (store.moneyAccounts.cards || []).forEach(c => {
       const uInp = body.querySelector(`.inp-cc-util[data-id="${c.id}"]`);
+      if (uInp) {
+        const u = parseFloat(String(uInp.value || "0").replace(/,/g, ""));
+        if (!isNaN(u)) { c.utilized = Math.round(u * 100) / 100; c.updatedAt = td; }
+      }
       const lInp = body.querySelector(`.inp-cc-lim[data-id="${c.id}"]`);
-      if (!uInp || !lInp) return;
-      const u = parseFloat(String(uInp.value || "0").replace(/,/g, ""));
-      const l = parseFloat(String(lInp.value || "0").replace(/,/g, ""));
-      if (!isNaN(u) && u >= 0) { c.utilized = Math.round(u * 100) / 100; c.updatedAt = td; }
-      if (!isNaN(l) && l >= 0) { c.limit = Math.round(l * 100) / 100; c.updatedAt = td; }
+      if (lInp) {
+        const l = parseFloat(String(lInp.value || "0").replace(/,/g, ""));
+        if (!isNaN(l) && l >= 0) { c.limit = Math.round(l * 100) / 100; c.updatedAt = td; }
+      }
     });
     await saveMoneyAccountsToGitHub("Update all bank balances & credit card limits");
     refreshMoneyCategoryDropdowns();
@@ -8656,15 +8883,15 @@
       if (bal > 0) { totalReceivables += bal; pendPeople++; }
     });
 
-    const netLiquid = s.totalBank - s.totalUtil;
-    const netWealth = s.totalBank + totalInvestedAll + totalReceivables - s.totalUtil;
+    const netLiquid = Math.round((s.totalBank - s.totalUtil) * 100) / 100;
+    const netWealth = Math.round((s.totalBank + totalInvestedAll + totalReceivables - s.totalUtil) * 100) / 100;
 
     // 1. Hero Financial Snapshot Grid
     const heroStats = [
       { lbl: "Total Bank Balance", val: fmtMoney(s.totalBank), sub: `${s.bankCount} account(s)` },
-      { lbl: "Credit Cards Utilized", val: fmtMoney(s.totalUtil), sub: s.totalLimit > 0 ? `${s.utilPct.toFixed(1)}% of ${fmtMoneyShort(s.totalLimit)}` : `${s.cardCount} cards` },
+      { lbl: "Net Cards Utilized", val: fmtMoney(s.totalUtil), sub: s.totalUtil < 0 ? `Net credit balance in your favor` : (s.totalLimit > 0 ? `${s.utilPct.toFixed(1)}% of ${fmtMoneyShort(s.totalLimit)} (combined)` : `${s.cardCount} cards`) },
       { lbl: "Available Credit Limit", val: fmtMoney(s.totalAvail), sub: `Total Limit: ${fmtMoneyShort(s.totalLimit)}` },
-      { lbl: "Net Liquid (Bank − Cards)", val: fmtMoney(netLiquid), sub: netLiquid >= 0 ? "After paying all card dues" : "Card dues exceed bank cash" },
+      { lbl: "Net Liquid (Bank − Cards)", val: fmtMoney(netLiquid), sub: netLiquid >= 0 ? "After settling all card dues" : "Card dues exceed bank cash" },
       { lbl: "Total Invested + To Receive", val: fmtMoney(totalInvestedAll + totalReceivables), sub: `Inv ${fmtMoneyShort(totalInvestedAll)} · Rec ${fmtMoneyShort(totalReceivables)}` },
       { lbl: "Est. Net Worth", val: fmtMoney(netWealth), sub: "Banks + Inv + Rec − Cards" }
     ];
@@ -8677,7 +8904,7 @@
 
     // 2. Bank Accounts Visual Grid
     document.getElementById("mdPortfolioSub").textContent =
-      `Total Cash in Banks: ${fmtMoney(s.totalBank)} · Total Credit Utilized: ${fmtMoney(s.totalUtil)} / ${fmtMoney(s.totalLimit)} (${s.utilPct.toFixed(1)}%)`;
+      `Total Cash in Banks: ${fmtMoney(s.totalBank)} · Net Credit Utilized: ${fmtMoney(s.totalUtil)} / ${fmtMoney(s.totalLimit)} (${s.utilPct.toFixed(1)}%)`;
 
     const banksEl = document.getElementById("mdBanksGrid");
     if (!s.banks.length) {
@@ -8704,47 +8931,83 @@
       banksEl.querySelectorAll(".md-upd-bk").forEach(btn => btn.addEventListener("click", () => openBankModal(btn.dataset.id)));
     }
 
-    // 3. Credit Cards Visual Grid
+    // 3. Shared Credit Limit Pool Banner(s) + Credit Cards Visual Grid
     const uBadge = document.getElementById("mdOverallUtilBadge");
     uBadge.innerHTML = s.totalLimit > 0
-      ? `Overall Utilization: <span style="color:${utilColor(s.utilPct)}">${s.utilPct.toFixed(1)}%</span> · Available: <strong style="color:var(--prod)">${fmtMoney(s.totalAvail)}</strong>`
+      ? `Overall Utilization: <span style="color:${utilColor(s.utilPct, s.totalUtil)}">${s.utilPct.toFixed(1)}%</span> · Available: <strong style="color:var(--prod)">${fmtMoney(s.totalAvail)}</strong>`
       : `Click Update on any card to enter its Credit Limit &amp; Utilized amount`;
+
+    const poolsEl = document.getElementById("mdCardPools");
+    if (poolsEl) {
+      poolsEl.innerHTML = s.groups.map(g => {
+        const gCol = utilColor(g.utilPct, g.utilized);
+        const barW = Math.min(100, Math.max(0, g.utilPct));
+        const firstCardId = g.cards[0] ? g.cards[0].id : "";
+        return `<div class="cc-pool-card">
+          <div class="cc-pool-top">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <strong style="font-size:0.9rem;color:var(--text)">${esc(g.name)} Limit Pool</strong>
+                <span class="badge" style="background:${gCol}22;color:${gCol}">${g.utilized < 0 ? "Credit Balance" : (g.limit > 0 ? g.utilPct.toFixed(1) + "% used" : "Set Limit")}</span>
+              </div>
+              <div style="font-size:0.71rem;color:var(--muted);margin-top:2px">Shared by: <strong>${esc(g.cards.map(c => c.name).join(" · "))}</strong></div>
+            </div>
+            <div class="cc-pool-stats">
+              <span>Combined Utilized: <strong style="color:${g.utilized < 0 ? "var(--prod)" : gCol}">${fmtMoney(g.utilized)}</strong></span>
+              <span>Shared Avail: <strong style="color:var(--prod)">${fmtMoney(g.available)}</strong></span>
+              <span>Combined Limit: <strong>${fmtMoney(g.limit)}</strong></span>
+              ${firstCardId ? `<button class="btn-xs primary md-upd-pool" data-cid="${firstCardId}">Update Limit</button>` : ""}
+            </div>
+          </div>
+          <div class="bar-track" style="height:7px;background:var(--surface)"><span style="width:${barW.toFixed(1)}%;background:${gCol}"></span></div>
+        </div>`;
+      }).join("");
+      poolsEl.querySelectorAll(".md-upd-pool").forEach(btn => btn.addEventListener("click", () => openCardModal(btn.dataset.cid)));
+    }
 
     const cardsEl = document.getElementById("mdCardsGrid");
     if (!s.cards.length) {
       cardsEl.innerHTML = `<div class="empty-state" style="padding:14px">No credit cards added yet.</div>`;
     } else {
       cardsEl.innerHTML = s.cards.map(c => {
-        const lim = Number(c.limit) || 0;
-        const util = Number(c.utilized) || 0;
-        const avail = Math.max(0, lim - util);
-        const pct = lim > 0 ? Math.min(100, (util / lim * 100)) : 0;
-        const uCol = utilColor(pct);
+        const st = s.cardStats[c.id];
+        const lim = st.limit;
+        const util = st.utilized;
+        const avail = st.available;
+        const pct = st.cardPct;
+        const barW = Math.min(100, Math.max(0, pct));
+        const uCol = utilColor(st.isShared ? st.groupPct : pct, util);
+        const badgeTxt = util < 0 ? "Credit" : (lim > 0 ? pct.toFixed(1) + "%" : "—");
+        const utilValColor = util < 0 ? "var(--prod)" : (util > 0 ? uCol : "var(--text)");
+
         return `<div class="cc-tile" style="border-top:4px solid ${esc(c.color || "#1e3a8a")}">
           <div class="cc-top">
             <div>
               <div class="cc-issuer">${esc(c.issuer || "Credit Card")}${c.dueDay ? ` · Due ${c.dueDay}th` : ""}</div>
-              <div class="cc-name">${esc(c.name)}</div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                <span class="cc-name">${esc(c.name)}</span>
+                ${st.isShared ? `<span class="shared-tag">${esc(st.groupName)}</span>` : ""}
+              </div>
             </div>
-            <span class="score-badge" style="background:${uCol}22;color:${uCol}">${lim > 0 ? pct.toFixed(1) + "%" : "—"}</span>
+            <span class="score-badge" style="background:${uCol}22;color:${uCol}">${badgeTxt}</span>
           </div>
 
           <div class="cc-nums">
             <div>
-              <div class="cc-num-lbl">Utilized</div>
-              <div class="cc-num-val" style="color:${util > 0 ? uCol : "var(--text)"}">${fmtMoney(util)}</div>
+              <div class="cc-num-lbl">${util < 0 ? "Credit Bal" : "Utilized"}</div>
+              <div class="cc-num-val" style="color:${utilValColor}">${fmtMoney(util)}</div>
             </div>
             <div>
-              <div class="cc-num-lbl">Available</div>
+              <div class="cc-num-lbl">${st.isShared ? "Shared Avail" : "Available"}</div>
               <div class="cc-num-val" style="color:var(--prod)">${fmtMoney(avail)}</div>
             </div>
             <div>
-              <div class="cc-num-lbl">Total Limit</div>
+              <div class="cc-num-lbl">${st.isShared ? "Shared Limit" : "Total Limit"}</div>
               <div class="cc-num-val">${fmtMoney(lim)}</div>
             </div>
           </div>
 
-          <div class="bar-track" style="height:7px"><span style="width:${pct.toFixed(1)}%;background:${uCol}"></span></div>
+          <div class="bar-track" style="height:7px"><span style="width:${barW.toFixed(1)}%;background:${uCol}"></span></div>
 
           <div class="controls" style="justify-content:space-between;font-size:0.71rem;color:var(--muted)">
             <span>${esc(c.notes || "")}</span>
@@ -8822,6 +9085,7 @@
     document.getElementById("inpCardIssuer").value = c ? (c.issuer || "") : "";
     document.getElementById("inpCardLimit").value = c ? String(Number(c.limit) || 0) : "";
     document.getElementById("inpCardUtil").value = c ? String(Number(c.utilized) || 0) : "0";
+    document.getElementById("inpCardGroup").value = c ? (c.limitGroup || "") : "";
     document.getElementById("inpCardBillDay").value = c ? (c.billDay || "") : "";
     document.getElementById("inpCardDueDay").value = c ? (c.dueDay || "") : "";
     document.getElementById("inpCardColor").value = c ? (c.color || "#1e3a8a") : "#1e3a8a";
@@ -8839,18 +9103,22 @@
     const name = document.getElementById("inpCardName").value.trim();
     const limit = parseFloat(String(document.getElementById("inpCardLimit").value || "0").replace(/,/g, ""));
     const utilized = parseFloat(String(document.getElementById("inpCardUtil").value || "0").replace(/,/g, ""));
+    const limitGroup = document.getElementById("inpCardGroup").value.trim();
     if (!name) { toast("Enter a credit card name."); return; }
-    if (isNaN(limit) || limit < 0 || isNaN(utilized) || utilized < 0) { toast("Enter valid positive amounts."); return; }
+    if (isNaN(limit) || limit < 0) { toast("Enter a valid credit limit (0 or positive)."); return; }
+    if (isNaN(utilized)) { toast("Enter a valid utilized amount (positive, 0, or negative)."); return; }
+    const td = todayStr();
     const payload = {
       name,
       issuer: document.getElementById("inpCardIssuer").value.trim(),
+      limitGroup,
       limit: Math.round(limit * 100) / 100,
       utilized: Math.round(utilized * 100) / 100,
       billDay: document.getElementById("inpCardBillDay").value.trim(),
       dueDay: document.getElementById("inpCardDueDay").value.trim(),
       color: document.getElementById("inpCardColor").value || "#1e3a8a",
       notes: document.getElementById("inpCardNotes").value.trim(),
-      updatedAt: todayStr()
+      updatedAt: td
     };
     if (id) {
       const c = store.moneyAccounts.cards.find(x => x.id === id);
@@ -8858,11 +9126,14 @@
     } else {
       store.moneyAccounts.cards.push(Object.assign({ id: makeId("cc") }, payload));
     }
+    // Sync combined limit across all cards in the same shared group
+    if (limitGroup) syncSharedCardLimit(limitGroup, payload.limit, td);
+
     cardModal.classList.remove("open");
     await saveMoneyAccountsToGitHub(`${id ? "Update" : "Add"} credit card: ${name}`);
     refreshMoneyCategoryDropdowns();
     renderCurrentView();
-    toast(`Saved ${name} (${fmtMoney(payload.utilized)} / ${fmtMoney(payload.limit)})!`);
+    toast(`Saved ${name} (${fmtMoney(payload.utilized)} / ${fmtMoney(payload.limit)}${limitGroup ? " · " + limitGroup : ""})!`);
   });
 
   function openPayCardModal(cardId) {
@@ -8870,7 +9141,7 @@
     if (!c) return;
     const util = Number(c.utilized) || 0;
     document.getElementById("payCardId").value = c.id;
-    document.getElementById("payCardSub").textContent = `${c.name} — Current Utilized: ${fmtMoney(util)} (Limit: ${fmtMoney(c.limit || 0)})`;
+    document.getElementById("payCardSub").textContent = `${c.name} — Current Utilized: ${fmtMoney(util)} (${c.limitGroup ? c.limitGroup + " Limit" : "Limit"}: ${fmtMoney(c.limit || 0)})`;
     document.getElementById("payCardAmt").value = String(util);
     const sel = document.getElementById("payCardBank");
     const banks = store.moneyAccounts.banks || [];
@@ -8891,7 +9162,8 @@
     const bid = document.getElementById("payCardBank").value;
     const td = todayStr();
 
-    c.utilized = Math.max(0, Math.round(((Number(c.utilized) || 0) - amt) * 100) / 100);
+    // Allow negative utilized if overpaid (credit balance)
+    c.utilized = Math.round(((Number(c.utilized) || 0) - amt) * 100) / 100;
     c.updatedAt = td;
     let fromName = "";
     if (bid) {
