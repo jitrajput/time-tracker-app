@@ -1832,6 +1832,32 @@
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 14px 36px rgba(0, 0, 0, 0.32);
   }
 
+
+  /* Data Vault & Storage Health Monitor */
+  .vault-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px;
+  }
+  @media (max-width: 480px) { .vault-grid { grid-template-columns: 1fr; } }
+  .vault-stat {
+    background: var(--glass-bg-subtle);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 9px 11px;
+  }
+  .vault-lbl { font-size: 0.64rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .vault-val { font-size: 0.92rem; font-weight: 800; margin-top: 2px; color: var(--text); }
+  .vault-sub { font-size: 0.69rem; color: var(--muted); margin-top: 1px; font-weight: 600; }
+  .vault-pill-warn {
+    display: inline-block; padding: 1px 7px; border-radius: 999px;
+    background: rgba(245, 158, 11, 0.18); color: #b45309; font-size: 0.68rem; font-weight: 800;
+  }
+  [data-theme="dark"] .vault-pill-warn { color: #fbbf24; }
+  .vault-pill-ok {
+    display: inline-block; padding: 1px 7px; border-radius: 999px;
+    background: rgba(16, 185, 129, 0.16); color: #059669; font-size: 0.68rem; font-weight: 800;
+  }
+  [data-theme="dark"] .vault-pill-ok { color: #34d399; }
+
 </style>
 </head>
 <body>
@@ -3628,6 +3654,24 @@
         Every <strong>Save Day</strong> or <strong>Save Week Plan</strong> automatically merges with the latest commit on GitHub so your phone and laptop never overwrite each other.
       </p>
     </div>
+
+    <hr class="divider">
+
+    <div id="vaultHealthSection">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+        <strong style="font-size:0.84rem">Data Vault &amp; Long-Term Health</strong>
+        <span class="vault-pill-ok" id="vaultStatusBadge">IndexedDB Active</span>
+      </div>
+      <div class="vault-grid" id="vaultHealthGrid"></div>
+      <div class="controls">
+        <button class="btn btn-primary" id="btnRetryPending" style="display:none">Retry Pending Sync</button>
+        <button class="btn" id="btnLoadAllYears">Load All Archived Years</button>
+        <button class="btn" id="btnVaultBackup">Download Full Archive (.json)</button>
+      </div>
+      <p style="font-size:0.71rem;color:var(--muted);margin-top:8px">
+        <strong>80-Year Performance Mode:</strong> Offline data is stored in high-capacity <strong>IndexedDB</strong> (sharded by year). Startup loads only the latest 2 years for instant speed; older years auto-load on demand whenever you view them.
+      </p>
+    </div>
   </div>
 </div>
 
@@ -4029,8 +4073,10 @@
         body: JSON.stringify(body)
       });
       if (!res.ok) throw new Error((res.data && res.data.message) || `Settings HTTP ${res.status}`);
+      clearPendingSync("categories");
     } catch (err) {
-      toast("Category sync warning: " + err.message);
+      markPendingSync("categories");
+      toast("Category saved offline (will retry sync): " + err.message);
     }
   }
 
@@ -4120,8 +4166,10 @@
       });
       if (res.status === 409 && tries > 0) return saveReceivablesToGitHub(commitMsg, tries - 1);
       if (!res.ok) throw new Error((res.data && res.data.message) || `Receivables HTTP ${res.status}`);
+      clearPendingSync("receivables");
     } catch (err) {
-      toast("Receivables sync warning: " + err.message);
+      markPendingSync("receivables");
+      toast("Receivables saved offline (will retry sync): " + err.message);
     }
   }
 
@@ -4174,8 +4222,10 @@
       });
       if (res.status === 409 && tries > 0) return saveMoneyAccountsToGitHub(commitMsg, tries - 1);
       if (!res.ok) throw new Error((res.data && res.data.message) || `Accounts HTTP ${res.status}`);
+      clearPendingSync("accounts");
     } catch (err) {
-      toast("Accounts sync warning: " + err.message);
+      markPendingSync("accounts");
+      toast("Accounts saved offline (will retry sync): " + err.message);
     }
   }
 
@@ -4218,8 +4268,10 @@
       });
       if (res.status === 409 && tries > 0) return saveMoneyInvestmentsToGitHub(commitMsg, tries - 1);
       if (!res.ok) throw new Error((res.data && res.data.message) || `Investments HTTP ${res.status}`);
+      clearPendingSync("investments");
     } catch (err) {
-      toast("Investments sync warning: " + err.message);
+      markPendingSync("investments");
+      toast("Investments saved offline (will retry sync): " + err.message);
     }
   }
 
@@ -4285,8 +4337,10 @@
       if (res.data && res.data.content && res.data.content.sha) {
         goalsFileSha = res.data.content.sha;
       }
+      clearPendingSync("goals");
     } catch (err) {
-      toast("Goals sync warning: " + err.message);
+      markPendingSync("goals");
+      toast("Goals saved offline (will retry sync): " + err.message);
     }
   }
 
@@ -4459,11 +4513,17 @@
     const histLink = document.getElementById("repoHistoryLink");
     const cnt = Object.keys(store.logsMap).length;
 
+    const pendCnt = typeof getPendingSyncCount === "function" ? getPendingSyncCount() : 0;
+    const archivedCnt = typeof vaultState !== "undefined"
+      ? [...vaultState.availableLogYears].filter(y => !vaultState.loadedLogYears.has(y)).length
+      : 0;
     if (ghCfg && ghConnected) {
       const slug = `${ghCfg.owner}/${ghCfg.repo}`;
-      dot.className = "status-dot cloud";
-      meta.textContent = `GitHub Synced (${slug}) · ${cnt} slots`;
-      btnCloud.textContent = "GitHub ✓";
+      dot.className = pendCnt > 0 ? "status-dot" : "status-dot cloud";
+      meta.textContent = pendCnt > 0
+        ? `⚠ ${pendCnt} unsynced offline change(s) — click Sync Now · ${cnt} slots`
+        : `GitHub Synced (${slug}) · ${cnt} slots${archivedCnt > 0 ? " (+" + archivedCnt + " archived yr)" : ""}`;
+      btnCloud.textContent = pendCnt > 0 ? `Sync (${pendCnt})` : "GitHub ✓";
       connBox.style.display = "block";
       document.getElementById("lblRepoSlug").textContent = `${slug} (${ghCfg.branch})`;
       histLink.href = `https://github.com/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/commits/${encodeURIComponent(ghCfg.branch)}`;
@@ -4477,10 +4537,374 @@
     }
   }
 
+  // ==================== FUTURE-SAFE INDEXEDDB VAULT + LAZY YEAR LOADER ====================
+  const VAULT_DB_NAME = "TimeTrackerVaultDB_v1";
+  const VAULT_STORE_NAME = "vault";
+  let _vaultDbPromise = null;
+
+  const vaultState = {
+    engine: "IndexedDB",
+    availableLogYears: new Set(),
+    loadedLogYears: new Set(),
+    availableMoneyYears: new Set(),
+    loadedMoneyYears: new Set(),
+    loadingYears: new Set(),
+    lastBackupAt: "",
+    pendingSync: {
+      logYears: [],
+      moneyYears: [],
+      goals: false,
+      accounts: false,
+      investments: false,
+      receivables: false,
+      categories: false
+    }
+  };
+
+  function openVaultDB() {
+    if (_vaultDbPromise) return _vaultDbPromise;
+    _vaultDbPromise = new Promise((resolve, reject) => {
+      if (typeof indexedDB === "undefined") {
+        vaultState.engine = "localStorage (fallback)";
+        resolve(null);
+        return;
+      }
+      try {
+        const req = indexedDB.open(VAULT_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(VAULT_STORE_NAME)) {
+            db.createObjectStore(VAULT_STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => {
+          vaultState.engine = "localStorage (fallback)";
+          resolve(null);
+        };
+      } catch (e) {
+        vaultState.engine = "localStorage (fallback)";
+        resolve(null);
+      }
+    });
+    return _vaultDbPromise;
+  }
+
+  async function idbGet(key) {
+    const db = await openVaultDB();
+    if (!db) return null;
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(VAULT_STORE_NAME, "readonly");
+      const req = tx.objectStore(VAULT_STORE_NAME).get(key);
+      req.onsuccess = () => resolve(req.result === undefined ? null : req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbPutMany(entries) {
+    const db = await openVaultDB();
+    if (!db) return false;
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(VAULT_STORE_NAME, "readwrite");
+      const os = tx.objectStore(VAULT_STORE_NAME);
+      entries.forEach(([k, v]) => os.put(v, k));
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function idbKeys() {
+    const db = await openVaultDB();
+    if (!db) return [];
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(VAULT_STORE_NAME, "readonly");
+      const req = tx.objectStore(VAULT_STORE_NAME).getAllKeys();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function getRecentStartupYears(allYearsList) {
+    const curYr = new Date().getFullYear();
+    const keep = new Set([String(curYr), String(curYr - 1)]);
+    const sorted = [...new Set(allYearsList.map(String))].filter(y => /^\d{4}$/.test(y)).sort();
+    // Always keep at least the latest 2 years that actually exist
+    sorted.slice(-2).forEach(y => keep.add(y));
+    return sorted.filter(y => keep.has(y));
+  }
+
+  function markPendingSync(scope, yr) {
+    const p = vaultState.pendingSync;
+    if (scope === "logYear" && yr) {
+      const s = String(yr);
+      if (!p.logYears.includes(s)) p.logYears.push(s);
+    } else if (scope === "moneyYear" && yr) {
+      const s = String(yr);
+      if (!p.moneyYears.includes(s)) p.moneyYears.push(s);
+    } else if (scope in p && typeof p[scope] === "boolean") {
+      p[scope] = true;
+    }
+    idbPutMany([["pending_sync", p]]).catch(() => {});
+    updateCloudUI();
+  }
+
+  function clearPendingSync(scope, yr) {
+    const p = vaultState.pendingSync;
+    if (scope === "logYear" && yr) {
+      p.logYears = p.logYears.filter(x => x !== String(yr));
+    } else if (scope === "moneyYear" && yr) {
+      p.moneyYears = p.moneyYears.filter(x => x !== String(yr));
+    } else if (scope === "all") {
+      vaultState.pendingSync = { logYears: [], moneyYears: [], goals: false, accounts: false, investments: false, receivables: false, categories: false };
+    } else if (scope in p && typeof p[scope] === "boolean") {
+      p[scope] = false;
+    }
+    idbPutMany([["pending_sync", vaultState.pendingSync]]).catch(() => {});
+    updateCloudUI();
+  }
+
+  function getPendingSyncCount() {
+    const p = vaultState.pendingSync;
+    let n = (p.logYears ? p.logYears.length : 0) + (p.moneyYears ? p.moneyYears.length : 0);
+    ["goals", "accounts", "investments", "receivables", "categories"].forEach(k => { if (p[k]) n++; });
+    return n;
+  }
+
+  async function retryPendingSync() {
+    if (!ghCfg || !ghConnected) return 0;
+    const p = vaultState.pendingSync;
+    let synced = 0;
+    const logYrs = [...(p.logYears || [])];
+    for (const yr of logYrs) {
+      try {
+        await commitYearPatch(yr, merged => {
+          Object.entries(store.logsMap).forEach(([k, v]) => {
+            if (v && v.date && v.date.startsWith(yr + "-")) merged.logs[k] = v;
+          });
+          Object.entries(store.reflections).forEach(([d, r]) => {
+            if (d.startsWith(yr + "-")) merged.reflections[d] = r;
+          });
+          Object.entries(store.weeklyGoals).forEach(([wk, g]) => {
+            if (wk.startsWith(yr + "-")) merged.weeklyGoals[wk] = g;
+          });
+        }, `Sync offline daily logs (${yr})`);
+        clearPendingSync("logYear", yr);
+        synced++;
+      } catch (e) {}
+    }
+    const mYrs = [...(p.moneyYears || [])];
+    for (const yr of mYrs) {
+      try {
+        await commitMoneyYearPatch(yr, merged => {
+          Object.entries(store.moneyTxns).forEach(([id, tx]) => {
+            if (tx && tx.date && tx.date.startsWith(yr + "-")) merged[id] = tx;
+          });
+        }, `Sync offline money entries (${yr})`);
+        clearPendingSync("moneyYear", yr);
+        synced++;
+      } catch (e) {}
+    }
+    if (p.categories) { await saveCategoriesToGitHub("Sync offline categories"); synced++; }
+    if (p.goals) { await saveGoalsToGitHub("Sync offline goals & chunks", 1, true); synced++; }
+    if (p.accounts) { await saveMoneyAccountsToGitHub("Sync offline bank/cash/cards"); synced++; }
+    if (p.investments) { await saveMoneyInvestmentsToGitHub("Sync offline investments"); synced++; }
+    if (p.receivables) { await saveReceivablesToGitHub("Sync offline receivables"); synced++; }
+    updateCloudUI();
+    renderVaultHealthUI();
+    return synced;
+  }
+
+  // Transparent on-demand lazy loader for historical Time Log years
+  async function ensureLogYearLoaded(year) {
+    const yr = String(year || "").slice(0, 4);
+    if (!/^\d{4}$/.test(yr)) return false;
+    if (vaultState.loadedLogYears.has(yr)) return false;
+    if (!vaultState.availableLogYears.has(yr)) {
+      // Check if IndexedDB happens to have it locally
+      const localShard = await idbGet("logs_" + yr).catch(() => null);
+      if (localShard) {
+        mergeYearIntoStore(localShard);
+        vaultState.availableLogYears.add(yr);
+        vaultState.loadedLogYears.add(yr);
+        return true;
+      }
+      if (!ghCfg || !ghConnected) return false;
+    }
+    const lockKey = "log:" + yr;
+    if (vaultState.loadingYears.has(lockKey)) return false;
+    vaultState.loadingYears.add(lockKey);
+    try {
+      // 1) Try IndexedDB first (instant <15ms)
+      let loaded = false;
+      const cached = await idbGet("logs_" + yr).catch(() => null);
+      if (cached) {
+        mergeYearIntoStore(cached);
+        loaded = true;
+      }
+      // 2) If not cached locally (or online and not yet fetched from GitHub this session), fetch from GitHub
+      if (!loaded && ghCfg && ghConnected) {
+        toast(`Loading archived year ${yr}...`);
+        const remote = await fetchRemoteYearFile(yr);
+        if (remote.exists) {
+          yearShas[yr] = remote.sha;
+          mergeYearIntoStore(remote.content);
+          await idbPutMany([["logs_" + yr, remote.content]]).catch(() => {});
+          loaded = true;
+        }
+      }
+      vaultState.loadedLogYears.add(yr);
+      if (loaded) {
+        populateYearFilter();
+        refreshCategoryDropdowns();
+        updateCloudUI();
+      }
+      return loaded;
+    } catch (err) {
+      toast(`Could not load year ${yr}: ${err.message}`);
+      return false;
+    } finally {
+      vaultState.loadingYears.delete(lockKey);
+    }
+  }
+
+  // Transparent on-demand lazy loader for historical Money years
+  async function ensureMoneyYearLoaded(year) {
+    const yr = String(year || "").slice(0, 4);
+    if (!/^\d{4}$/.test(yr)) return false;
+    if (vaultState.loadedMoneyYears.has(yr)) return false;
+    if (!vaultState.availableMoneyYears.has(yr)) {
+      const localShard = await idbGet("money_" + yr).catch(() => null);
+      if (localShard && localShard.transactions) {
+        Object.entries(localShard.transactions).forEach(([id, tx]) => { store.moneyTxns[id] = tx; });
+        vaultState.availableMoneyYears.add(yr);
+        vaultState.loadedMoneyYears.add(yr);
+        return true;
+      }
+      if (!ghCfg || !ghConnected) return false;
+    }
+    const lockKey = "money:" + yr;
+    if (vaultState.loadingYears.has(lockKey)) return false;
+    vaultState.loadingYears.add(lockKey);
+    try {
+      let loaded = false;
+      const cached = await idbGet("money_" + yr).catch(() => null);
+      if (cached && cached.transactions) {
+        Object.entries(cached.transactions).forEach(([id, tx]) => { store.moneyTxns[id] = tx; });
+        loaded = true;
+      }
+      if (!loaded && ghCfg && ghConnected) {
+        toast(`Loading money records for ${yr}...`);
+        const remote = await fetchRemoteMoneyYearFile(yr);
+        if (remote.exists) {
+          Object.entries(remote.transactions || {}).forEach(([id, tx]) => { store.moneyTxns[id] = tx; });
+          await idbPutMany([["money_" + yr, { year: Number(yr), transactions: remote.transactions || {} }]]).catch(() => {});
+          loaded = true;
+        }
+      }
+      vaultState.loadedMoneyYears.add(yr);
+      if (loaded) {
+        populateMoneyPeriodSelects();
+        refreshMoneyCategoryDropdowns();
+      }
+      return loaded;
+    } catch (err) {
+      toast(`Could not load money year ${yr}: ${err.message}`);
+      return false;
+    } finally {
+      vaultState.loadingYears.delete(lockKey);
+    }
+  }
+
+  async function loadAllArchivedYears(silent) {
+    const missingLogs = [...vaultState.availableLogYears].filter(y => !vaultState.loadedLogYears.has(y)).sort();
+    const missingMoney = [...vaultState.availableMoneyYears].filter(y => !vaultState.loadedMoneyYears.has(y)).sort();
+    if (!missingLogs.length && !missingMoney.length) {
+      if (!silent) toast("All available years are already loaded!");
+      return 0;
+    }
+    if (!silent) toast(`Loading ${missingLogs.length + missingMoney.length} archived year file(s)...`);
+    await Promise.all([
+      ...missingLogs.map(y => ensureLogYearLoaded(y)),
+      ...missingMoney.map(y => ensureMoneyYearLoaded(y))
+    ]);
+    populateYearFilter();
+    populateMoneyPeriodSelects();
+    renderCurrentView();
+    renderVaultHealthUI();
+    if (!silent) toast("All archived years loaded!");
+    return missingLogs.length + missingMoney.length;
+  }
+
+  async function renderVaultHealthUI() {
+    const grid = document.getElementById("vaultHealthGrid");
+    const badge = document.getElementById("vaultStatusBadge");
+    const retryBtn = document.getElementById("btnRetryPending");
+    if (!grid) return;
+
+    let quotaTxt = "High-capacity browser vault";
+    if (navigator.storage && navigator.storage.estimate) {
+      try {
+        const est = await navigator.storage.estimate();
+        const usedMb = ((est.usage || 0) / (1024 * 1024)).toFixed(2);
+        const quotaGb = ((est.quota || 0) / (1024 * 1024 * 1024)).toFixed(1);
+        quotaTxt = `${usedMb} MB used of ~${quotaGb} GB quota`;
+      } catch (e) {}
+    }
+
+    const totalLogYrs = Math.max(vaultState.availableLogYears.size, vaultState.loadedLogYears.size);
+    const totalMonYrs = Math.max(vaultState.availableMoneyYears.size, vaultState.loadedMoneyYears.size);
+    const pendCnt = getPendingSyncCount();
+    const slotsCnt = Object.keys(store.logsMap).length;
+    const txCnt = Object.keys(store.moneyTxns || {}).length;
+
+    if (badge) {
+      if (pendCnt > 0) {
+        badge.className = "vault-pill-warn";
+        badge.textContent = `${pendCnt} Pending Cloud Sync`;
+      } else {
+        badge.className = "vault-pill-ok";
+        badge.textContent = vaultState.engine === "IndexedDB" ? "IndexedDB Vault OK" : "Fallback Cache";
+      }
+    }
+    if (retryBtn) retryBtn.style.display = (pendCnt > 0 && ghCfg && ghConnected) ? "inline-block" : "none";
+
+    const loadAllBtn = document.getElementById("btnLoadAllYears");
+    const unloadedCnt = [...vaultState.availableLogYears].filter(y => !vaultState.loadedLogYears.has(y)).length
+      + [...vaultState.availableMoneyYears].filter(y => !vaultState.loadedMoneyYears.has(y)).length;
+    if (loadAllBtn) {
+      loadAllBtn.textContent = unloadedCnt > 0 ? `Load ${unloadedCnt} Archived Year(s)` : "All Years Loaded ✓";
+    }
+
+    grid.innerHTML = `
+      <div class="vault-stat">
+        <div class="vault-lbl">Offline Storage Engine</div>
+        <div class="vault-val">${esc(vaultState.engine)}</div>
+        <div class="vault-sub">${esc(quotaTxt)}</div>
+      </div>
+      <div class="vault-stat">
+        <div class="vault-lbl">Loaded in Memory (Fast Mode)</div>
+        <div class="vault-val">${vaultState.loadedLogYears.size}/${totalLogYrs || 1} Log · ${vaultState.loadedMoneyYears.size}/${totalMonYrs || 1} Money yrs</div>
+        <div class="vault-sub">${slotsCnt.toLocaleString()} slots · ${txCnt.toLocaleString()} txns in RAM</div>
+      </div>
+      <div class="vault-stat">
+        <div class="vault-lbl">Cloud Sync Safety Queue</div>
+        <div class="vault-val" style="color:${pendCnt > 0 ? "#d97706" : "var(--prod)"}">${pendCnt > 0 ? pendCnt + " unsynced item(s)" : "All Changes Synced ✓"}</div>
+        <div class="vault-sub">${pendCnt > 0 ? "Safely held in IndexedDB until synced" : "Zero pending offline writes"}</div>
+      </div>
+      <div class="vault-stat">
+        <div class="vault-lbl">Last Local Archive Backup</div>
+        <div class="vault-val">${vaultState.lastBackupAt || "Not downloaded yet"}</div>
+        <div class="vault-sub">Recommended: 1×/month local JSON copy</div>
+      </div>`;
+  }
+
   async function loadFromGitHub() {
-    if (!ghCfg) { loadFromLocal(); return; }
+    if (!ghCfg) { await loadFromLocal(); return; }
     document.getElementById("syncMeta").textContent = "Syncing from GitHub...";
     try {
+      // Load local IndexedDB first so the UI is instant & any pending offline edits are preserved
+      await loadFromLocal(true);
+
       // Verify repo access first
       const repoCheck = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}`);
       if (!repoCheck.ok) {
@@ -4488,7 +4912,15 @@
         throw new Error(msg);
       }
 
-      // List data/ folder for yearly YYYY.json files
+      ghConnected = true;
+
+      // Flush any unsynced offline changes safely BEFORE pulling latest so offline edits are never lost
+      if (getPendingSyncCount() > 0) {
+        document.getElementById("syncMeta").textContent = "Uploading offline changes to GitHub...";
+        await retryPendingSync();
+      }
+
+      // List data/ folder for yearly YYYY.json & money_YYYY.json files (1 tiny API call)
       const dirRes = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data?ref=${encodeURIComponent(ghCfg.branch)}`);
       const yearFiles = [];
       const moneyYearFiles = [];
@@ -4505,11 +4937,20 @@
         }
       }
 
-      ghConnected = true;
+      // Register ALL available remote years (so year dropdowns show all decades, while RAM stays lean!)
+      yearFiles.forEach(y => vaultState.availableLogYears.add(y));
+      moneyYearFiles.forEach(y => vaultState.availableMoneyYears.add(y));
 
-      // Load synced categories (task + money) from data/settings.json if present
-      try {
-        const remoteSettings = await fetchRemoteSettings();
+      // Fetch core lightweight metadata files concurrently
+      const [remoteSettings, remoteGoals, remoteRecs, remoteAccts, remoteInvs] = await Promise.all([
+        fetchRemoteSettings().catch(() => null),
+        fetchRemoteGoals().catch(() => null),
+        fetchRemoteReceivables().catch(() => null),
+        fetchRemoteMoneyAccounts().catch(() => null),
+        fetchRemoteMoneyInvestments().catch(() => null)
+      ]);
+
+      if (remoteSettings) {
         if (remoteSettings.categories && remoteSettings.categories.length) {
           store.categories = remoteSettings.categories;
         } else if (!store.categories || !store.categories.length) {
@@ -4521,73 +4962,81 @@
           store.moneyCategories = DEFAULT_MONEY_CATEGORIES.map(c => Object.assign({}, c));
         }
         ensureMoneyLentCategory();
-      } catch (e) {}
+      }
+      if (remoteGoals && remoteGoals.exists && Array.isArray(remoteGoals.goals)) {
+        store.goals = remoteGoals.goals;
+      }
+      if (remoteRecs && remoteRecs.exists && Array.isArray(remoteRecs.receivables)) {
+        store.moneyReceivables = remoteRecs.receivables;
+      }
+      if (remoteAccts && remoteAccts.exists && remoteAccts.accounts && (remoteAccts.accounts.banks.length || remoteAccts.accounts.cards.length)) {
+        store.moneyAccounts = normalizeMoneyAccounts(remoteAccts.accounts);
+      }
+      if (remoteInvs && remoteInvs.exists && Array.isArray(remoteInvs.investments)) {
+        store.moneyInvestments = remoteInvs.investments;
+      }
 
-      // Load synced goals from data/goals.json if present
-      try {
-        const remoteGoals = await fetchRemoteGoals();
-        if (remoteGoals.exists && Array.isArray(remoteGoals.goals)) {
-          store.goals = remoteGoals.goals;
-        }
-      } catch (e) {}
+      if (yearFiles.length === 0 && moneyYearFiles.length === 0) {
+        // Brand-new empty private repo — keep any local entries ready to save/push
+        refreshCategoryDropdowns();
+        refreshMoneyCategoryDropdowns();
+        updateCloudUI();
+        renderCurrentView();
+        return;
+      }
 
-      // Load synced money receivables & yearly money files
-      try {
-        const remoteRecs = await fetchRemoteReceivables();
-        if (remoteRecs.exists && Array.isArray(remoteRecs.receivables)) {
-          store.moneyReceivables = remoteRecs.receivables;
-        }
-      } catch (e) {}
-      try {
-        const remoteAccts = await fetchRemoteMoneyAccounts();
-        if (remoteAccts.exists && remoteAccts.accounts && (remoteAccts.accounts.banks.length || remoteAccts.accounts.cards.length)) {
-          store.moneyAccounts = normalizeMoneyAccounts(remoteAccts.accounts);
-        }
-      } catch (e) {}
-      try {
-        const remoteInvs = await fetchRemoteMoneyInvestments();
-        if (remoteInvs.exists && Array.isArray(remoteInvs.investments)) {
-          store.moneyInvestments = remoteInvs.investments;
-        }
-      } catch (e) {}
-      if (moneyYearFiles.length > 0) {
+      // 80-Year Performance Strategy: At startup, fetch ONLY the latest 2 years (+ any year currently active in UI)
+      const recentMoneyYears = getRecentStartupYears(moneyYearFiles);
+      const recentLogYears = getRecentStartupYears(yearFiles);
+
+      if (recentMoneyYears.length > 0) {
         try {
-          const loadedMoney = await Promise.all(moneyYearFiles.sort().map(yr => fetchRemoteMoneyYearFile(yr)));
-          store.moneyTxns = {};
-          loadedMoney.forEach(res => {
+          const loadedMoney = await Promise.all(recentMoneyYears.map(yr => fetchRemoteMoneyYearFile(yr).then(res => ({ yr, res }))));
+          // Replace entries for fetched years while preserving any other loaded historical years
+          const fetchedMonSet = new Set(recentMoneyYears);
+          Object.keys(store.moneyTxns || {}).forEach(id => {
+            const tx = store.moneyTxns[id];
+            if (tx && tx.date && fetchedMonSet.has(tx.date.slice(0, 4))) delete store.moneyTxns[id];
+          });
+          loadedMoney.forEach(({ yr, res }) => {
+            vaultState.loadedMoneyYears.add(yr);
             Object.entries(res.transactions || {}).forEach(([id, tx]) => { store.moneyTxns[id] = tx; });
           });
         } catch (e) {}
       }
 
-      if (yearFiles.length === 0 && moneyYearFiles.length === 0) {
-        // Brand-new empty private repo — keep any local entries ready to save/push
-        loadFromLocal();
-        refreshCategoryDropdowns();
-        refreshMoneyCategoryDropdowns();
-        updateCloudUI();
-        return;
+      if (recentLogYears.length > 0) {
+        const loadedYears = await Promise.all(recentLogYears.map(yr => fetchRemoteYearFile(yr).then(res => ({ yr, res }))));
+        const fetchedLogSet = new Set(recentLogYears);
+        Object.keys(store.logsMap).forEach(k => {
+          const v = store.logsMap[k];
+          if (v && v.date && fetchedLogSet.has(v.date.slice(0, 4))) delete store.logsMap[k];
+        });
+        Object.keys(store.reflections).forEach(d => {
+          if (fetchedLogSet.has(d.slice(0, 4))) delete store.reflections[d];
+        });
+        Object.keys(store.weeklyGoals).forEach(wk => {
+          if (fetchedLogSet.has(wk.slice(0, 4))) delete store.weeklyGoals[wk];
+        });
+        loadedYears.forEach(({ yr, res }) => {
+          yearShas[yr] = res.sha;
+          vaultState.loadedLogYears.add(yr);
+          mergeYearIntoStore(res.content);
+        });
       }
 
-      const loadedYears = await Promise.all(yearFiles.sort().map(yr => fetchRemoteYearFile(yr).then(res => ({ yr, res }))));
-      store.logsMap = {};
-      store.reflections = {};
-      store.weeklyGoals = {};
-      loadedYears.forEach(({ yr, res }) => {
-        yearShas[yr] = res.sha;
-        mergeYearIntoStore(res.content);
-      });
-
-      persistLocal();
+      persistLocal({ allLoaded: true });
       populateYearFilter();
+      populateMoneyPeriodSelects();
       refreshCategoryDropdowns();
       refreshMoneyCategoryDropdowns();
       updateCloudUI();
       renderCurrentView();
+      renderVaultHealthUI();
     } catch (err) {
       ghConnected = false;
-      toast("GitHub sync error: " + err.message);
-      loadFromLocal();
+      toast("Offline / GitHub sync error: " + err.message);
+      await loadFromLocal();
       updateCloudUI();
     }
   }
@@ -4635,7 +5084,8 @@
     if (store.moneyReceivables && store.moneyReceivables.length) await saveReceivablesToGitHub("Sync money receivables");
     await saveMoneyAccountsToGitHub("Sync bank accounts & credit cards");
     if (store.moneyInvestments && store.moneyInvestments.length) await saveMoneyInvestmentsToGitHub("Sync investment portfolio");
-    persistLocal();
+    clearPendingSync("all");
+    persistLocal({ allLoaded: true });
     populateYearFilter();
     refreshCategoryDropdowns();
     updateCloudUI();
@@ -4652,12 +5102,12 @@
       document.getElementById("inpGhToken").value = ghCfg.token;
       await loadFromGitHub();
     } else {
-      loadFromLocal();
+      await loadFromLocal();
       updateCloudUI();
     }
   }
 
-  // ==================== LOCAL STORE ====================
+  // ==================== LOCAL STORE (SHARDED INDEXEDDB VAULT) ====================
   const store = {
     logsMap: {},
     reflections: {},
@@ -4671,58 +5121,234 @@
     moneyInvestments: []
   };
 
-  function loadFromLocal() {
-    let saved = null;
-    try { saved = JSON.parse(localStorage.getItem(LOCAL_DATA_KEY) || "null"); } catch (e) {}
-    store.logsMap = {};
-    if (saved) {
-      (saved.logs || []).forEach(item => {
-        if (item.category === undefined) item.category = "";
-        store.logsMap[item.date + "|" + item.slot] = item;
-      });
-      store.reflections = saved.reflections || {};
-      store.weeklyGoals = saved.weeklyGoals || {};
-      if (Array.isArray(saved.categories) && saved.categories.length) {
-        store.categories = saved.categories;
+  async function loadFromLocal(skipRender) {
+    const db = await openVaultDB();
+    let loadedFromVault = false;
+
+    if (db) {
+      try {
+        const meta = await idbGet("meta");
+        const pend = await idbGet("pending_sync");
+        if (pend && typeof pend === "object") {
+          vaultState.pendingSync = Object.assign(
+            { logYears: [], moneyYears: [], goals: false, accounts: false, investments: false, receivables: false, categories: false },
+            pend
+          );
+        }
+        if (meta && typeof meta === "object") {
+          loadedFromVault = true;
+          if (Array.isArray(meta.categories) && meta.categories.length) store.categories = meta.categories;
+          if (Array.isArray(meta.goals)) store.goals = meta.goals;
+          if (Array.isArray(meta.moneyCategories) && meta.moneyCategories.length) store.moneyCategories = meta.moneyCategories;
+          ensureMoneyLentCategory();
+          if (Array.isArray(meta.moneyReceivables)) store.moneyReceivables = meta.moneyReceivables;
+          if (meta.moneyAccounts && (Array.isArray(meta.moneyAccounts.banks) || Array.isArray(meta.moneyAccounts.cards))) {
+            store.moneyAccounts = normalizeMoneyAccounts(meta.moneyAccounts);
+          }
+          if (Array.isArray(meta.moneyInvestments)) store.moneyInvestments = meta.moneyInvestments;
+          if (meta.lastBackupAt) vaultState.lastBackupAt = meta.lastBackupAt;
+          (meta.availableLogYears || []).forEach(y => vaultState.availableLogYears.add(String(y)));
+          (meta.availableMoneyYears || []).forEach(y => vaultState.availableMoneyYears.add(String(y)));
+
+          // Discover all locally stored year shards in IndexedDB
+          const keys = await idbKeys();
+          const localLogYrs = [];
+          const localMonYrs = [];
+          keys.forEach(k => {
+            const ks = String(k);
+            const ml = ks.match(/^logs_(\d{4})$/);
+            if (ml) { localLogYrs.push(ml[1]); vaultState.availableLogYears.add(ml[1]); }
+            const mm = ks.match(/^money_(\d{4})$/);
+            if (mm) { localMonYrs.push(mm[1]); vaultState.availableMoneyYears.add(mm[1]); }
+          });
+
+          // Load only the latest 2 years (+ any years with pending offline sync) into RAM at startup!
+          const toLoadLogs = new Set(getRecentStartupYears(localLogYrs));
+          (vaultState.pendingSync.logYears || []).forEach(y => toLoadLogs.add(y));
+          const toLoadMoney = new Set(getRecentStartupYears(localMonYrs));
+          (vaultState.pendingSync.moneyYears || []).forEach(y => toLoadMoney.add(y));
+
+          store.logsMap = {};
+          store.reflections = {};
+          store.weeklyGoals = {};
+          store.moneyTxns = {};
+          vaultState.loadedLogYears.clear();
+          vaultState.loadedMoneyYears.clear();
+
+          await Promise.all([
+            ...[...toLoadLogs].map(async yr => {
+              const shard = await idbGet("logs_" + yr);
+              if (shard) {
+                mergeYearIntoStore(shard);
+                vaultState.loadedLogYears.add(yr);
+              }
+            }),
+            ...[...toLoadMoney].map(async yr => {
+              const shard = await idbGet("money_" + yr);
+              if (shard && shard.transactions) {
+                Object.entries(shard.transactions).forEach(([id, tx]) => { store.moneyTxns[id] = tx; });
+                vaultState.loadedMoneyYears.add(yr);
+              }
+            })
+          ]);
+        }
+      } catch (e) {
+        loadedFromVault = false;
       }
-      if (Array.isArray(saved.goals)) {
-        store.goals = saved.goals;
-      }
-      if (Array.isArray(saved.moneyCategories) && saved.moneyCategories.length) {
-        store.moneyCategories = saved.moneyCategories;
-      }
-      ensureMoneyLentCategory();
-      if (saved.moneyTxns && typeof saved.moneyTxns === "object") {
-        store.moneyTxns = Array.isArray(saved.moneyTxns)
-          ? saved.moneyTxns.reduce((acc, t) => { if (t && t.id) acc[t.id] = t; return acc; }, {})
-          : saved.moneyTxns;
-      }
-      if (Array.isArray(saved.moneyReceivables)) {
-        store.moneyReceivables = saved.moneyReceivables;
-      }
-      if (saved.moneyAccounts && (Array.isArray(saved.moneyAccounts.banks) || Array.isArray(saved.moneyAccounts.cards))) {
-        store.moneyAccounts = normalizeMoneyAccounts(saved.moneyAccounts);
-      }
-      if (Array.isArray(saved.moneyInvestments)) {
-        store.moneyInvestments = saved.moneyInvestments;
-      }
-    } else {
-      const td = todayStr();
-      [
-        { date: td, slot: SLOTS[12], planned: "Deep Work / Planning", actual: "", category: "Work", urgent: "N", important: "Y", energy: "High", prod: "Productive", hours: 0.5 },
-        { date: td, slot: SLOTS[13], planned: "Deep Work / Planning", actual: "", category: "Work", urgent: "N", important: "Y", energy: "High", prod: "Productive", hours: 0.5 },
-        { date: td, slot: SLOTS[24], planned: "Exercise", actual: "", category: "Health & Fitness", urgent: "N", important: "Y", energy: "High", prod: "Productive", hours: 0.5 }
-      ].forEach(it => { store.logsMap[it.date + "|" + it.slot] = it; });
-      store.reflections = { [td]: { happy: "Yes", takeaway: "Sample entry — click GitHub Sync to connect your private repo." } };
-      store.weeklyGoals = { [isoWeekKey(td)]: "Stay consistent with 30-min tracking" };
     }
+
+    // One-time seamless migration from legacy localStorage cache (or fallback if IndexedDB unavailable)
+    if (!loadedFromVault) {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(LOCAL_DATA_KEY) || "null"); } catch (e) {}
+      store.logsMap = {};
+      if (saved) {
+        (saved.logs || []).forEach(item => {
+          if (item.category === undefined) item.category = "";
+          store.logsMap[item.date + "|" + item.slot] = item;
+          if (item.date) {
+            const yr = item.date.slice(0, 4);
+            vaultState.availableLogYears.add(yr);
+            vaultState.loadedLogYears.add(yr);
+          }
+        });
+        store.reflections = saved.reflections || {};
+        store.weeklyGoals = saved.weeklyGoals || {};
+        if (Array.isArray(saved.categories) && saved.categories.length) store.categories = saved.categories;
+        if (Array.isArray(saved.goals)) store.goals = saved.goals;
+        if (Array.isArray(saved.moneyCategories) && saved.moneyCategories.length) store.moneyCategories = saved.moneyCategories;
+        ensureMoneyLentCategory();
+        if (saved.moneyTxns && typeof saved.moneyTxns === "object") {
+          store.moneyTxns = Array.isArray(saved.moneyTxns)
+            ? saved.moneyTxns.reduce((acc, t) => { if (t && t.id) acc[t.id] = t; return acc; }, {})
+            : saved.moneyTxns;
+          Object.values(store.moneyTxns).forEach(t => {
+            if (t && t.date) {
+              const yr = t.date.slice(0, 4);
+              vaultState.availableMoneyYears.add(yr);
+              vaultState.loadedMoneyYears.add(yr);
+            }
+          });
+        }
+        if (Array.isArray(saved.moneyReceivables)) store.moneyReceivables = saved.moneyReceivables;
+        if (saved.moneyAccounts && (Array.isArray(saved.moneyAccounts.banks) || Array.isArray(saved.moneyAccounts.cards))) {
+          store.moneyAccounts = normalizeMoneyAccounts(saved.moneyAccounts);
+        }
+        if (Array.isArray(saved.moneyInvestments)) store.moneyInvestments = saved.moneyInvestments;
+
+        // Migrate migrated data into IndexedDB and free up legacy 5 MB localStorage key
+        if (db) {
+          await flushPersistLocal({ allLoaded: true });
+          try { localStorage.removeItem(LOCAL_DATA_KEY); } catch (e) {}
+        }
+      } else {
+        const td = todayStr();
+        const curYr = td.slice(0, 4);
+        vaultState.availableLogYears.add(curYr);
+        vaultState.loadedLogYears.add(curYr);
+        [
+          { date: td, slot: SLOTS[12], planned: "Deep Work / Planning", actual: "", category: "Work", urgent: "N", important: "Y", energy: "High", prod: "Productive", hours: 0.5 },
+          { date: td, slot: SLOTS[13], planned: "Deep Work / Planning", actual: "", category: "Work", urgent: "N", important: "Y", energy: "High", prod: "Productive", hours: 0.5 },
+          { date: td, slot: SLOTS[24], planned: "Exercise", actual: "", category: "Health & Fitness", urgent: "N", important: "Y", energy: "High", prod: "Productive", hours: 0.5 }
+        ].forEach(it => { store.logsMap[it.date + "|" + it.slot] = it; });
+        store.reflections = { [td]: { happy: "Yes", takeaway: "Sample entry — click GitHub Sync to connect your private repo." } };
+        store.weeklyGoals = { [isoWeekKey(td)]: "Stay consistent with 30-min tracking" };
+      }
+    }
+
     populateYearFilter();
+    populateMoneyPeriodSelects();
     refreshCategoryDropdowns();
     refreshMoneyCategoryDropdowns();
-    renderCurrentView();
+    if (!skipRender) renderCurrentView();
   }
 
-  function persistLocal() {
+  let _persistTimer = null;
+  let _persistDirtyAll = false;
+  let _persistLogYrs = new Set();
+  let _persistMonYrs = new Set();
+
+  async function flushPersistLocal(opts) {
+    if (opts && opts.allLoaded) _persistDirtyAll = true;
+    const writeAll = _persistDirtyAll;
+    const logYrsToWrite = new Set(_persistLogYrs);
+    const monYrsToWrite = new Set(_persistMonYrs);
+    _persistDirtyAll = false;
+    _persistLogYrs.clear();
+    _persistMonYrs.clear();
+
+    // Always track years present in current RAM
+    Object.values(store.logsMap).forEach(r => {
+      if (r && r.date) {
+        const y = r.date.slice(0, 4);
+        vaultState.availableLogYears.add(y);
+        vaultState.loadedLogYears.add(y);
+        if (writeAll) logYrsToWrite.add(y);
+      }
+    });
+    Object.values(store.moneyTxns || {}).forEach(t => {
+      if (t && t.date) {
+        const y = t.date.slice(0, 4);
+        vaultState.availableMoneyYears.add(y);
+        vaultState.loadedMoneyYears.add(y);
+        if (writeAll) monYrsToWrite.add(y);
+      }
+    });
+    if (writeAll) {
+      vaultState.loadedLogYears.forEach(y => logYrsToWrite.add(y));
+      vaultState.loadedMoneyYears.forEach(y => monYrsToWrite.add(y));
+    }
+
+    const db = await openVaultDB();
+    if (db) {
+      try {
+        const entries = [
+          ["meta", {
+            schemaVersion: 2,
+            updatedAt: new Date().toISOString(),
+            categories: store.categories,
+            goals: store.goals,
+            moneyCategories: store.moneyCategories,
+            moneyReceivables: store.moneyReceivables,
+            moneyAccounts: store.moneyAccounts,
+            moneyInvestments: store.moneyInvestments,
+            availableLogYears: [...vaultState.availableLogYears].sort(),
+            availableMoneyYears: [...vaultState.availableMoneyYears].sort(),
+            lastBackupAt: vaultState.lastBackupAt || ""
+          }],
+          ["pending_sync", vaultState.pendingSync]
+        ];
+
+        logYrsToWrite.forEach(yr => {
+          const logs = {}, reflections = {}, weeklyGoals = {};
+          Object.entries(store.logsMap).forEach(([k, v]) => {
+            if (v && v.date && v.date.startsWith(yr + "-")) logs[k] = v;
+          });
+          Object.entries(store.reflections).forEach(([d, r]) => {
+            if (d.startsWith(yr + "-")) reflections[d] = r;
+          });
+          Object.entries(store.weeklyGoals).forEach(([wk, g]) => {
+            if (wk.startsWith(yr + "-")) weeklyGoals[wk] = g;
+          });
+          entries.push(["logs_" + yr, { year: Number(yr), logs, reflections, weeklyGoals }]);
+        });
+
+        monYrsToWrite.forEach(yr => {
+          const transactions = {};
+          Object.entries(store.moneyTxns || {}).forEach(([id, tx]) => {
+            if (tx && tx.date && tx.date.startsWith(yr + "-")) transactions[id] = tx;
+          });
+          entries.push(["money_" + yr, { year: Number(yr), transactions }]);
+        });
+
+        await idbPutMany(entries);
+        return;
+      } catch (err) {
+        toast("Offline Vault write warning: " + (err && err.message ? err.message : "storage error"));
+      }
+    }
+
+    // Fallback to localStorage only if IndexedDB is blocked (e.g. private browsing)
     try {
       localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify({
         logs: Object.values(store.logsMap),
@@ -4736,7 +5362,21 @@
         moneyAccounts: store.moneyAccounts,
         moneyInvestments: store.moneyInvestments
       }));
-    } catch (e) {}
+    } catch (err) {
+      toast("Local storage quota reached — please sync to GitHub or export JSON backup!");
+    }
+  }
+
+  function persistLocal(opts) {
+    if (opts && opts.logYear) _persistLogYrs.add(String(opts.logYear));
+    else if (opts && opts.moneyYear) _persistMonYrs.add(String(opts.moneyYear));
+    else _persistDirtyAll = true;
+
+    clearTimeout(_persistTimer);
+    _persistTimer = setTimeout(() => {
+      _persistTimer = null;
+      flushPersistLocal();
+    }, 90);
   }
 
   // ==================== UI STATE ====================
@@ -4839,7 +5479,7 @@
 
   // Modal Events
   const modal = document.getElementById("cloudModal");
-  document.getElementById("btnCloudModal").addEventListener("click", () => { showModalMsg("", ""); modal.classList.add("open"); });
+  document.getElementById("btnCloudModal").addEventListener("click", () => { showModalMsg("", ""); renderVaultHealthUI(); modal.classList.add("open"); });
   document.getElementById("btnCloseModal").addEventListener("click", () => modal.classList.remove("open"));
   modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
 
@@ -4902,8 +5542,33 @@
   });
 
   document.getElementById("btnRefresh").addEventListener("click", async () => {
-    if (ghCfg) { await loadFromGitHub(); toast("Synced with GitHub!"); }
-    else { loadFromLocal(); toast("Refreshed local view"); }
+    if (ghCfg) {
+      await loadFromGitHub();
+      toast(getPendingSyncCount() > 0 ? "Sync finished with pending items — check GitHub Sync." : "Synced with GitHub!");
+    } else {
+      await loadFromLocal();
+      toast("Refreshed local Vault view");
+    }
+  });
+
+  document.getElementById("btnRetryPending").addEventListener("click", async () => {
+    showModalMsg("Retrying pending offline changes...", "ok");
+    const n = await retryPendingSync();
+    showModalMsg(n > 0 ? `Synced ${n} pending item(s) to GitHub!` : "No pending items remained.", "ok");
+    toast(n > 0 ? `Synced ${n} pending item(s)!` : "All synced!");
+  });
+
+  document.getElementById("btnLoadAllYears").addEventListener("click", async () => {
+    const n = await loadAllArchivedYears(false);
+    if (n > 0) showModalMsg(`Loaded ${n} archived year file(s) into memory.`, "ok");
+  });
+
+  // Protect against closing tab while unsaved edits or background syncs are active
+  window.addEventListener("beforeunload", e => {
+    if (ui.dailyDirty || ui.weekDirty || goalsSyncInFlight || goalsSyncPendingMsg) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
   });
 
   // Populate static selects
@@ -5097,10 +5762,16 @@
     });
   }
 
-  document.getElementById("btnPrevDay").addEventListener("click", () => { ui.dailyDate = addDays(ui.dailyDate, -1); markDailyDirty(false); renderDaily(); });
-  document.getElementById("btnNextDay").addEventListener("click", () => { ui.dailyDate = addDays(ui.dailyDate, 1); markDailyDirty(false); renderDaily(); });
-  document.getElementById("btnToday").addEventListener("click", () => { ui.dailyDate = todayStr(); markDailyDirty(false); renderDaily(); });
-  document.getElementById("dailyDate").addEventListener("change", e => { if (e.target.value) { ui.dailyDate = e.target.value; markDailyDirty(false); renderDaily(); } });
+  async function setDailyDateSafe(nextDate) {
+    ui.dailyDate = nextDate;
+    markDailyDirty(false);
+    renderDaily();
+    if (await ensureLogYearLoaded(nextDate.slice(0, 4))) renderDaily();
+  }
+  document.getElementById("btnPrevDay").addEventListener("click", () => setDailyDateSafe(addDays(ui.dailyDate, -1)));
+  document.getElementById("btnNextDay").addEventListener("click", () => setDailyDateSafe(addDays(ui.dailyDate, 1)));
+  document.getElementById("btnToday").addEventListener("click", () => setDailyDateSafe(todayStr()));
+  document.getElementById("dailyDate").addEventListener("change", e => { if (e.target.value) setDailyDateSafe(e.target.value); });
   document.getElementById("dailyRangeToggle").querySelectorAll(".pill").forEach(b => {
     b.addEventListener("click", () => {
       ui.dailyRange = b.dataset.val;
@@ -5182,9 +5853,11 @@
         markDailyDirty(false);
         updateCloudUI();
         toast(`Saved ${dayDate} to GitHub (data/${yr}.json)!`);
+        clearPendingSync("logYear", yr);
       } catch (err) {
-        markDailyDirty(true);
-        toast("GitHub save error: " + err.message);
+        markPendingSync("logYear", yr);
+        markDailyDirty(false);
+        toast("Saved safely offline in Vault (click Sync Now later): " + err.message);
       }
     } else {
       markDailyDirty(false);
@@ -5267,9 +5940,17 @@
     });
   }
 
-  document.getElementById("btnPrevWeek").addEventListener("click", () => { ui.weekMonday = addDays(ui.weekMonday, -7); renderWeekly(); });
-  document.getElementById("btnNextWeek").addEventListener("click", () => { ui.weekMonday = addDays(ui.weekMonday, 7); renderWeekly(); });
-  document.getElementById("btnThisWeek").addEventListener("click", () => { ui.weekMonday = mondayOf(todayStr()); renderWeekly(); });
+  async function setWeekMondaySafe(nextMon) {
+    ui.weekMonday = nextMon;
+    renderWeekly();
+    const y1 = nextMon.slice(0, 4), y2 = addDays(nextMon, 6).slice(0, 4);
+    const r1 = await ensureLogYearLoaded(y1);
+    const r2 = y2 !== y1 ? await ensureLogYearLoaded(y2) : false;
+    if (r1 || r2) renderWeekly();
+  }
+  document.getElementById("btnPrevWeek").addEventListener("click", () => setWeekMondaySafe(addDays(ui.weekMonday, -7)));
+  document.getElementById("btnNextWeek").addEventListener("click", () => setWeekMondaySafe(addDays(ui.weekMonday, 7)));
+  document.getElementById("btnThisWeek").addEventListener("click", () => setWeekMondaySafe(mondayOf(todayStr())));
   document.getElementById("wkRangeToggle").querySelectorAll(".pill").forEach(b => {
     b.addEventListener("click", () => {
       ui.weekRange = b.dataset.val;
@@ -5329,9 +6010,11 @@
         markWeekDirty(false);
         updateCloudUI();
         toast(`Week ${wkKey} saved to GitHub & synced to Daily Log!`);
+        [...touchedYears].forEach(y => clearPendingSync("logYear", y));
       } catch (err) {
-        markWeekDirty(true);
-        toast("GitHub save error: " + err.message);
+        [...touchedYears].forEach(y => markPendingSync("logYear", y));
+        markWeekDirty(false);
+        toast("Saved week safely offline in Vault (click Sync Now later): " + err.message);
       }
     } else {
       markWeekDirty(false);
@@ -5342,7 +6025,10 @@
 
   // ==================== VIEW 3 & 4: DASHBOARD + TASK EXPLORER ====================
   function populateYearFilter() {
-    const yrs = [...new Set(Object.values(store.logsMap).map(r => Number(r.date.slice(0, 4))).filter(Boolean))].sort();
+    const yrsSet = new Set();
+    vaultState.availableLogYears.forEach(y => yrsSet.add(Number(y)));
+    Object.values(store.logsMap).forEach(r => { if (r && r.date) yrsSet.add(Number(r.date.slice(0, 4))); });
+    const yrs = [...yrsSet].filter(Boolean).sort((a, b) => a - b);
     const sel = document.getElementById("fYear");
     const cur = sel.value;
     sel.innerHTML = `<option value="all">All Years</option>` + yrs.map(y => `<option value="${y}">${y}</option>`).join("");
@@ -6265,7 +6951,8 @@
 
   function populateTdYearSelectors() {
     const yrsSet = new Set([new Date().getFullYear(), tdState.year]);
-    Object.values(store.logsMap).forEach(r => { if (r.date) yrsSet.add(Number(r.date.slice(0, 4))); });
+    vaultState.availableLogYears.forEach(y => yrsSet.add(Number(y)));
+    Object.values(store.logsMap).forEach(r => { if (r && r.date) yrsSet.add(Number(r.date.slice(0, 4))); });
     const yrs = [...yrsSet].filter(Boolean).sort((a, b) => a - b);
 
     const tdYr = document.getElementById("tdYearSel");
@@ -7267,7 +7954,11 @@
 
   document.getElementById("fSearch").addEventListener("input", e => { ui.search = e.target.value.trim(); renderDashboard(); });
   document.getElementById("fCategory").addEventListener("change", e => { ui.category = e.target.value; renderDashboard(); });
-  document.getElementById("fYear").addEventListener("change", e => { ui.year = e.target.value; renderDashboard(); });
+  document.getElementById("fYear").addEventListener("change", async e => {
+    ui.year = e.target.value;
+    if (ui.year !== "all") await ensureLogYearLoaded(ui.year);
+    renderDashboard();
+  });
   document.getElementById("fQuarter").addEventListener("change", e => { ui.quarter = e.target.value; renderDashboard(); });
   document.getElementById("fMonth").addEventListener("change", e => { ui.month = e.target.value; renderDashboard(); });
   document.getElementById("btnResetFilters").addEventListener("click", () => {
@@ -7314,8 +8005,16 @@
     renderTasksView();
   });
   document.getElementById("tdMonthSel").addEventListener("change", e => { tdState.month = Number(e.target.value); renderTasksView(); });
-  document.getElementById("tdYearSel").addEventListener("change", e => { tdState.year = Number(e.target.value); renderTasksView(); });
-  document.getElementById("tdAllYearSel").addEventListener("change", e => { tdState.allYear = e.target.value; renderTasksView(); });
+  document.getElementById("tdYearSel").addEventListener("change", async e => {
+    tdState.year = Number(e.target.value);
+    await ensureLogYearLoaded(tdState.year);
+    renderTasksView();
+  });
+  document.getElementById("tdAllYearSel").addEventListener("change", async e => {
+    tdState.allYear = e.target.value;
+    if (tdState.allYear !== "all") await ensureLogYearLoaded(tdState.allYear);
+    renderTasksView();
+  });
 
   document.getElementById("tvSearch").addEventListener("input", e => { tdState.search = e.target.value.trim(); renderTasksView(); });
   document.getElementById("tdCatSelect").addEventListener("change", e => { tdState.category = e.target.value; renderTasksView(); });
@@ -7340,9 +8039,11 @@
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Time_Tracker_Tasks.csv"; a.click(); URL.revokeObjectURL(a.href);
   });
 
-  // Export Full Backup JSON (includes Categories!)
-  document.getElementById("btnExportJson").addEventListener("click", () => {
+  // Export 100% Complete Archive Backup JSON (auto-loads any archived years first!)
+  async function exportFullArchiveJson() {
+    await loadAllArchivedYears(true);
     const data = {
+      schemaVersion: 2,
       exportedAt: new Date().toISOString(),
       categories: store.categories,
       goals: store.goals,
@@ -7356,8 +8057,18 @@
       weeklyGoals: store.weeklyGoals
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Time_Tracker_Backup.json"; a.click(); URL.revokeObjectURL(a.href);
-  });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `Time_Tracker_Full_Archive_${todayStr()}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    vaultState.lastBackupAt = todayStr();
+    persistLocal();
+    renderVaultHealthUI();
+    toast(`Downloaded complete archive (${data.logs.length} slots, ${data.moneyTxns.length} txns)!`);
+  }
+  document.getElementById("btnExportJson").addEventListener("click", exportFullArchiveJson);
+  document.getElementById("btnVaultBackup").addEventListener("click", exportFullArchiveJson);
 
   document.getElementById("btnRestoreJson").addEventListener("click", () => {
     document.getElementById("inpRestoreFile").value = "";
@@ -8582,6 +9293,7 @@
 
   function populateMoneyPeriodSelects() {
     const yrsSet = new Set([new Date().getFullYear(), mdState.year]);
+    vaultState.availableMoneyYears.forEach(y => yrsSet.add(Number(y)));
     Object.values(store.moneyTxns || {}).forEach(t => { if (t && t.date) yrsSet.add(Number(t.date.slice(0, 4))); });
     (store.moneyReceivables || []).forEach(r => { if (r && r.dateGiven) yrsSet.add(Number(r.dateGiven.slice(0, 4))); });
     const yrs = [...yrsSet].filter(Boolean).sort((a, b) => a - b);
@@ -10610,7 +11322,11 @@
   document.getElementById("mnFCat").addEventListener("change", e => { moneyState.fCat = e.target.value; renderMoneyLedger(); });
   document.getElementById("mnFPayMethod").addEventListener("change", e => { moneyState.fPayMethod = e.target.value; renderMoneyLedger(); });
   document.getElementById("mnFMonth").addEventListener("change", e => { moneyState.fMonth = e.target.value; renderMoneyLedger(); });
-  document.getElementById("mnFYear").addEventListener("change", e => { moneyState.fYear = e.target.value; renderMoneyLedger(); });
+  document.getElementById("mnFYear").addEventListener("change", async e => {
+    moneyState.fYear = e.target.value;
+    if (moneyState.fYear !== "all") await ensureMoneyYearLoaded(moneyState.fYear);
+    renderMoneyLedger();
+  });
   document.getElementById("mnResetFilters").addEventListener("click", () => {
     Object.assign(moneyState, { search: "", fType: "all", fCat: "all", fPayMethod: "all", fMonth: "all", fYear: "all" });
     document.getElementById("mnSearch").value = "";
@@ -10648,10 +11364,10 @@
   document.getElementById("mdNextMonth").addEventListener("click", () => { mdState.month++; if (mdState.month > 12) { mdState.month = 1; mdState.year++; } renderMoneyDashboard(); });
   document.getElementById("mdThisMonthBtn").addEventListener("click", () => { const n = new Date(); mdState.month = n.getMonth() + 1; mdState.year = n.getFullYear(); renderMoneyDashboard(); });
   document.getElementById("mdMonthSel").addEventListener("change", e => { mdState.month = Number(e.target.value); renderMoneyDashboard(); });
-  document.getElementById("mdYearSel").addEventListener("change", e => { mdState.year = Number(e.target.value); renderMoneyDashboard(); });
+  document.getElementById("mdYearSel").addEventListener("change", async e => { mdState.year = Number(e.target.value); await ensureMoneyYearLoaded(mdState.year); renderMoneyDashboard(); });
   document.getElementById("mdQtrSel").addEventListener("change", e => { mdState.quarter = Number(e.target.value); renderMoneyDashboard(); });
-  document.getElementById("mdQtrYearSel").addEventListener("change", e => { mdState.year = Number(e.target.value); renderMoneyDashboard(); });
-  document.getElementById("mdOnlyYearSel").addEventListener("change", e => { mdState.year = Number(e.target.value); renderMoneyDashboard(); });
+  document.getElementById("mdQtrYearSel").addEventListener("change", async e => { mdState.year = Number(e.target.value); await ensureMoneyYearLoaded(mdState.year); renderMoneyDashboard(); });
+  document.getElementById("mdOnlyYearSel").addEventListener("change", async e => { mdState.year = Number(e.target.value); await ensureMoneyYearLoaded(mdState.year); renderMoneyDashboard(); });
   document.getElementById("mdModeFilter").addEventListener("change", e => { mdState.payMode = e.target.value; renderMoneyDashboard(); });
 
   document.getElementById("btnMdQuickAdd").addEventListener("click", () => {
