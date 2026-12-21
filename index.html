@@ -3653,11 +3653,20 @@
     }
   }
 
-  // Fetch & commit Goals & Chunking tree (data/goals.json)
+  // Fetch & commit Goals & Chunking tree (data/goals.json) — SHA-cached & non-blocking
+  let goalsFileSha = undefined; // undefined = unknown, null = doesn't exist yet, string = latest sha
+  let goalsSyncTimer = null;
+  let goalsSyncInFlight = false;
+  let goalsSyncPendingMsg = null;
+
   async function fetchRemoteGoals() {
     const r = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/goals.json?ref=${encodeURIComponent(ghCfg.branch)}`);
-    if (r.status === 404) return { exists: false, sha: null, goals: null };
+    if (r.status === 404) {
+      goalsFileSha = null;
+      return { exists: false, sha: null, goals: null };
+    }
     if (!r.ok) throw new Error((r.data && r.data.message) || `Goals HTTP ${r.status}`);
+    goalsFileSha = r.data.sha || null;
     let raw = "";
     if (r.data.content) raw = base64ToUtf8(r.data.content);
     else if (r.data.sha) {
@@ -3673,12 +3682,16 @@
     };
   }
 
-  async function saveGoalsToGitHub(commitMsg, retryLeft) {
+  async function saveGoalsToGitHub(commitMsg, retryLeft, forceFreshSha) {
     const tries = retryLeft === undefined ? 1 : retryLeft;
     persistLocal();
     if (!ghCfg || !ghConnected) return;
     try {
-      const remote = await fetchRemoteGoals();
+      let sha = goalsFileSha;
+      if (forceFreshSha || sha === undefined) {
+        const remote = await fetchRemoteGoals();
+        sha = remote.sha;
+      }
       const outObj = {
         schemaVersion: 1,
         updatedAt: new Date().toISOString(),
@@ -3689,18 +3702,52 @@
         content: utf8ToBase64(JSON.stringify(outObj, null, 2) + "\n"),
         branch: ghCfg.branch
       };
-      if (remote.sha) body.sha = remote.sha;
+      if (sha) body.sha = sha;
       const res = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/goals.json`, {
         method: "PUT",
         body: JSON.stringify(body)
       });
-      if (res.status === 409 && tries > 0) {
-        return saveGoalsToGitHub(commitMsg, tries - 1);
+      if ((res.status === 409 || res.status === 422) && tries > 0) {
+        goalsFileSha = undefined;
+        return saveGoalsToGitHub(commitMsg, tries - 1, true);
       }
       if (!res.ok) throw new Error((res.data && res.data.message) || `Goals HTTP ${res.status}`);
+      if (res.data && res.data.content && res.data.content.sha) {
+        goalsFileSha = res.data.content.sha;
+      }
     } catch (err) {
       toast("Goals sync warning: " + err.message);
     }
+  }
+
+  async function drainGoalsSyncQueue() {
+    if (goalsSyncInFlight || !goalsSyncPendingMsg) return;
+    if (!ghCfg || !ghConnected) { goalsSyncPendingMsg = null; return; }
+    goalsSyncInFlight = true;
+    const metaEl = document.getElementById("syncMeta");
+    try {
+      while (goalsSyncPendingMsg) {
+        const msg = goalsSyncPendingMsg;
+        goalsSyncPendingMsg = null;
+        if (metaEl) metaEl.textContent = "Syncing goals to GitHub...";
+        await saveGoalsToGitHub(msg, 1, false);
+      }
+    } finally {
+      goalsSyncInFlight = false;
+      updateCloudUI();
+    }
+  }
+
+  // Non-blocking save: writes localStorage immediately and batches rapid edits into 1 background GitHub commit
+  function queueGoalsSync(commitMsg) {
+    persistLocal();
+    if (!ghCfg || !ghConnected) return;
+    goalsSyncPendingMsg = commitMsg || "Update goals & chunks";
+    clearTimeout(goalsSyncTimer);
+    goalsSyncTimer = setTimeout(() => {
+      goalsSyncTimer = null;
+      drainGoalsSyncQueue();
+    }, 650);
   }
 
   function getCategoryColor(name) {
@@ -4260,7 +4307,7 @@
 
   document.getElementById("btnClearCfg").addEventListener("click", () => {
     localStorage.removeItem(LOCAL_CFG_KEY);
-    ghCfg = null; ghConnected = false;
+    ghCfg = null; ghConnected = false; goalsFileSha = undefined;
     document.getElementById("inpGhToken").value = "";
     showModalMsg("Disconnected. App is now in Offline Local Mode.", "ok");
     updateCloudUI();
@@ -6827,8 +6874,29 @@
   function findWeekChunk(g, wid) { return g && g.weeklyChunks ? g.weeklyChunks.find(w => w.id === wid) || null : null; }
   function findDailyChunk(w, did) { return w && w.dailyChunks ? w.dailyChunks.find(d => d.id === did) || null : null; }
 
-  // Progress & logged hours calculator for a Goal (Goal -> Weekly Chunks -> Daily Tasks)
-  function computeGoalStats(g) {
+  // Build a single-pass O(N) lookup of logged hours by goalId & task title
+  function buildGoalLogIndex() {
+    const byGoalId = new Map();
+    const byTitle = new Map();
+    const vals = Object.values(store.logsMap);
+    for (let i = 0; i < vals.length; i++) {
+      const r = vals[i];
+      if (!r) continue;
+      const h = r.hours || 0.5;
+      if (r.goalId) {
+        byGoalId.set(r.goalId, (byGoalId.get(r.goalId) || 0) + h);
+      } else {
+        const tn = (r.actual || r.planned || "").trim().toLowerCase();
+        if (tn) byTitle.set(tn, (byTitle.get(tn) || 0) + h);
+      }
+    }
+    return { byGoalId, byTitle };
+  }
+
+  let _lastGoalStatsMap = new Map();
+
+  // Progress & logged hours calculator for a Goal (uses prebuilt O(1) log index)
+  function computeGoalStats(g, logIndex) {
     const weeks = g.weeklyChunks || [];
     let totalWeeks = weeks.length, doneWeeks = 0;
     let totalDaily = 0, doneDaily = 0, plannedHrs = 0;
@@ -6855,18 +6923,11 @@
 
     const pct = totalWeeks > 0 ? Math.round((weekProgressSum / totalWeeks) * 100) : (g.status === "Completed" ? 100 : 0);
 
-    // Auto-calculate actual hours logged in Daily Log linked to this goal (via goalId or matching task name)
-    let loggedHrs = 0;
-    Object.values(store.logsMap).forEach(r => {
-      if (!r) return;
-      if (r.goalId && r.goalId === g.id) {
-        loggedHrs += (r.hours || 0.5);
-        return;
-      }
-      const tn = (r.actual || r.planned || "").trim().toLowerCase();
-      if (tn && chunkTitles.has(tn)) {
-        loggedHrs += (r.hours || 0.5);
-      }
+    const idx = logIndex || buildGoalLogIndex();
+    let loggedHrs = idx.byGoalId.get(g.id) || 0;
+    chunkTitles.forEach(t => {
+      const th = idx.byTitle.get(t);
+      if (th) loggedHrs += th;
     });
 
     return { totalWeeks, doneWeeks, totalDaily, doneDaily, plannedHrs, loggedHrs, pct };
@@ -6884,27 +6945,27 @@
     return `<span style="color:var(--q1);font-weight:800">${Math.abs(diff)}d overdue (${targetDate})</span>`;
   }
 
-  // Toggle Daily Chunk Done & auto-update parent Weekly Chunk done flag
-  async function toggleDailyChunkDone(gid, wid, did, checked) {
+  // Toggle Daily Chunk Done & auto-update parent Weekly Chunk done flag (Instant UI + background sync)
+  function toggleDailyChunkDone(gid, wid, did, checked) {
     const g = findGoal(gid), w = findWeekChunk(g, wid), d = findDailyChunk(w, did);
     if (!d) return;
     d.done = Boolean(checked);
     if (w.dailyChunks && w.dailyChunks.length > 0) {
       w.done = w.dailyChunks.every(x => x.done);
     }
-    await saveGoalsToGitHub(`${d.done ? "Complete" : "Reopen"} daily chunk: ${d.title}`);
     renderCurrentView();
+    queueGoalsSync(`${d.done ? "Complete" : "Reopen"} daily chunk: ${d.title}`);
   }
 
-  async function toggleWeekChunkDone(gid, wid, checked) {
+  function toggleWeekChunkDone(gid, wid, checked) {
     const g = findGoal(gid), w = findWeekChunk(g, wid);
     if (!w) return;
     w.done = Boolean(checked);
     if (w.dailyChunks && w.dailyChunks.length > 0) {
       w.dailyChunks.forEach(d => { d.done = w.done; });
     }
-    await saveGoalsToGitHub(`${w.done ? "Complete" : "Reopen"} weekly chunk: ${w.title}`);
     renderGoalsView();
+    queueGoalsSync(`${w.done ? "Complete" : "Reopen"} weekly chunk: ${w.title}`);
   }
 
   // ==================== DAILY LOG GOAL BANNER ====================
@@ -6971,7 +7032,8 @@
 
   // ==================== GOALS VIEW RENDERER ====================
   function syncGoalControls() {
-    refreshCategoryDropdowns();
+    const gCat = document.getElementById("gCatFilter");
+    if (gCat && gCat.options.length <= 1) refreshCategoryDropdowns();
     document.getElementById("goalSubView").querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === goalState.subView));
     document.getElementById("goalNavWeek").style.display = goalState.subView === "week" ? "flex" : "none";
     document.getElementById("goalNavDay").style.display = goalState.subView === "today" ? "flex" : "none";
@@ -7018,8 +7080,11 @@
     let wkDailyTot = 0, wkDailyDone = 0, wkChunkTot = 0, wkChunkDone = 0;
     let tdDailyTot = 0, tdDailyDone = 0, tdPlannedHrs = 0;
 
+    const logIndex = buildGoalLogIndex();
+    _lastGoalStatsMap = new Map();
     allGoals.forEach(g => {
-      const st = computeGoalStats(g);
+      const st = computeGoalStats(g, logIndex);
+      _lastGoalStatsMap.set(g.id, st);
       if (g.status === "Active") avgProgSum += st.pct;
       totalGoalLoggedHrs += st.loggedHrs;
       if (g.status !== "Active") return;
@@ -7084,8 +7149,9 @@
     const prioCls = p => p === "High" ? "prio-hi" : (p === "Low" ? "prio-lo" : "prio-md");
     const td = todayStr();
 
+    const fallbackIdx = _lastGoalStatsMap.size ? null : buildGoalLogIndex();
     body.innerHTML = goals.map(g => {
-      const st = computeGoalStats(g);
+      const st = _lastGoalStatsMap.get(g.id) || computeGoalStats(g, fallbackIdx);
       const col = getCategoryColor(g.category);
       const isCollapsed = Boolean(goalState.collapsedGoals[g.id]);
       const sortedWeeks = [...(g.weeklyChunks || [])].sort((a, b) => (a.weekKey || "").localeCompare(b.weekKey || ""));
@@ -7203,12 +7269,12 @@
       renderGoalsTreeView();
     }));
     body.querySelectorAll(".g-edit").forEach(b => b.addEventListener("click", () => openGoalModal(b.dataset.gid)));
-    body.querySelectorAll(".g-del").forEach(b => b.addEventListener("click", async () => {
+    body.querySelectorAll(".g-del").forEach(b => b.addEventListener("click", () => {
       const g = findGoal(b.dataset.gid);
       if (!g || !confirm(`Delete goal "${g.title}" and all its weekly/daily chunks?`)) return;
       store.goals = store.goals.filter(x => x.id !== g.id);
-      await saveGoalsToGitHub(`Delete goal: ${g.title}`);
       renderGoalsView();
+      queueGoalsSync(`Delete goal: ${g.title}`);
       toast("Goal deleted.");
     }));
     body.querySelectorAll(".g-autowk").forEach(b => b.addEventListener("click", () => openAutoWeekModal(b.dataset.gid)));
@@ -7218,59 +7284,82 @@
     body.querySelectorAll(".dy-chk").forEach(c => c.addEventListener("change", () => toggleDailyChunkDone(c.dataset.g, c.dataset.w, c.dataset.d, c.checked)));
     body.querySelectorAll(".dy-sched").forEach(b => b.addEventListener("click", () => openSchedChunkModal(b.dataset.g, b.dataset.w, b.dataset.d)));
 
-    body.querySelectorAll(".wk-del").forEach(b => b.addEventListener("click", async () => {
+    body.querySelectorAll(".wk-del").forEach(b => b.addEventListener("click", () => {
       const g = findGoal(b.dataset.g);
       if (!g) return;
       g.weeklyChunks = (g.weeklyChunks || []).filter(w => w.id !== b.dataset.w);
-      await saveGoalsToGitHub(`Remove weekly chunk from ${g.title}`);
       renderGoalsView();
+      queueGoalsSync(`Remove weekly chunk from ${g.title}`);
     }));
-    body.querySelectorAll(".dy-del").forEach(b => b.addEventListener("click", async () => {
+    body.querySelectorAll(".dy-del").forEach(b => b.addEventListener("click", () => {
       const g = findGoal(b.dataset.g), w = findWeekChunk(g, b.dataset.w);
       if (!w) return;
       w.dailyChunks = (w.dailyChunks || []).filter(d => d.id !== b.dataset.d);
       if (w.dailyChunks.length > 0) w.done = w.dailyChunks.every(x => x.done);
-      await saveGoalsToGitHub(`Remove daily chunk from ${g.title}`);
       renderGoalsView();
+      queueGoalsSync(`Remove daily chunk from ${g.title}`);
     }));
 
     body.querySelectorAll(".btn-add-wk").forEach(b => {
       const bar = b.closest(".inline-add-bar");
-      const addWk = async () => {
+      const addWk = () => {
         const g = findGoal(b.dataset.g);
         if (!g) return;
         const title = bar.querySelector(".add-wk-title").value.trim();
         const dtVal = bar.querySelector(".add-wk-date").value || todayStr();
-        const hrs = parseFloat(bar.querySelector(".add-wk-hrs").value) || 0;
+        const hrsRaw = bar.querySelector(".add-wk-hrs").value;
+        const hrs = parseFloat(hrsRaw) || 0;
         if (!title) { toast("Enter a weekly milestone title first."); return; }
         if (!g.weeklyChunks) g.weeklyChunks = [];
         g.weeklyChunks.push({ id: makeId("w"), weekKey: isoWeekKey(dtVal), title, targetHours: hrs, done: false, dailyChunks: [] });
-        await saveGoalsToGitHub(`Add weekly chunk to ${g.title}`);
         renderGoalsView();
+        queueGoalsSync(`Add weekly chunk to ${g.title}`);
+        // Keep focus & preserve date/hours so user can rapidly enter multiple weekly chunks with zero lag
+        const card = document.querySelector(`.goal-card[data-gid="${g.id}"]`);
+        if (card) {
+          const nextDate = card.querySelector(".add-wk-date");
+          const nextHrs = card.querySelector(".add-wk-hrs");
+          const nextInp = card.querySelector(".add-wk-title");
+          if (nextDate) nextDate.value = dtVal;
+          if (nextHrs && hrsRaw) nextHrs.value = hrsRaw;
+          if (nextInp) nextInp.focus({ preventScroll: true });
+        }
         toast("Weekly chunk added!");
       };
       b.addEventListener("click", addWk);
-      bar.querySelector(".add-wk-title").addEventListener("keydown", e => { if (e.key === "Enter") addWk(); });
+      bar.querySelector(".add-wk-title").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addWk(); } });
     });
 
     body.querySelectorAll(".btn-add-dy").forEach(b => {
       const bar = b.closest(".inline-add-bar");
-      const addDy = async () => {
+      const addDy = () => {
         const g = findGoal(b.dataset.g), w = findWeekChunk(g, b.dataset.w);
         if (!w) return;
         const title = bar.querySelector(".add-dy-title").value.trim();
         const dtVal = bar.querySelector(".add-dy-date").value || mondayFromIsoWeek(w.weekKey);
-        const estHours = parseFloat(bar.querySelector(".add-dy-hrs").value) || 1;
+        const estVal = bar.querySelector(".add-dy-hrs").value;
+        const estHours = parseFloat(estVal) || 1;
         if (!title) { toast("Enter a daily task title first."); return; }
         if (!w.dailyChunks) w.dailyChunks = [];
         w.dailyChunks.push({ id: makeId("d"), date: dtVal, title, estHours, startSlotIdx: "", done: false, scheduledSlot: "" });
         w.done = false;
-        await saveGoalsToGitHub(`Add daily chunk to ${g.title}`);
         renderGoalsView();
+        queueGoalsSync(`Add daily chunk to ${g.title}`);
+        // Re-focus daily input inside same weekly chunk for rapid entry
+        const nextBtn = document.querySelector(`.btn-add-dy[data-g="${g.id}"][data-w="${w.id}"]`);
+        if (nextBtn) {
+          const nBar = nextBtn.closest(".inline-add-bar");
+          const nDate = nBar && nBar.querySelector(".add-dy-date");
+          const nHrs = nBar && nBar.querySelector(".add-dy-hrs");
+          const nInp = nBar && nBar.querySelector(".add-dy-title");
+          if (nDate) nDate.value = dtVal;
+          if (nHrs) nHrs.value = estVal;
+          if (nInp) nInp.focus({ preventScroll: true });
+        }
         toast("Daily task chunk added!");
       };
       b.addEventListener("click", addDy);
-      bar.querySelector(".add-dy-title").addEventListener("keydown", e => { if (e.key === "Enter") addDy(); });
+      bar.querySelector(".add-dy-title").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addDy(); } });
     });
   }
 
@@ -7500,8 +7589,8 @@
       store.goals.unshift(Object.assign({ id: makeId("g"), createdAt: new Date().toISOString(), weeklyChunks: [] }, payload));
     }
     goalModal.classList.remove("open");
-    await saveGoalsToGitHub(`${gid ? "Update" : "Create"} goal: ${title}`);
     renderGoalsView();
+    queueGoalsSync(`${gid ? "Update" : "Create"} goal: ${title}`);
     toast(gid ? "Goal updated!" : "Goal created! Now chunk it into weekly & daily tasks.");
   });
 
@@ -7542,8 +7631,8 @@
       });
     }
     autoWeekModal.classList.remove("open");
-    await saveGoalsToGitHub(`Auto-split ${g.title} into ${nWeeks} weekly chunks`);
     renderGoalsView();
+    queueGoalsSync(`Auto-split ${g.title} into ${nWeeks} weekly chunks`);
     toast(`Generated ${nWeeks} weekly milestones!`);
   });
 
@@ -7599,8 +7688,8 @@
     });
     w.done = false;
     autoDailyModal.classList.remove("open");
-    await saveGoalsToGitHub(`Chunk ${w.weekKey} into ${dows.length} daily tasks`);
     renderGoalsView();
+    queueGoalsSync(`Chunk ${w.weekKey} into ${dows.length} daily tasks`);
     toast(`Created ${dows.length} daily task chunks for ${w.weekKey}!`);
   });
 
@@ -7660,25 +7749,23 @@
 
     persistLocal();
     populateYearFilter();
-    await saveGoalsToGitHub(`Schedule goal task: ${taskName} (${ds})`);
+    renderCurrentView();
+    toast(`Scheduled "${taskName}" on ${ds} at ${d.scheduledSlot} (${durHrs.toFixed(1)}h)!`);
+    queueGoalsSync(`Schedule goal task: ${taskName} (${ds})`);
 
     if (ghCfg && ghConnected) {
       const yr = ds.slice(0, 4);
-      try {
-        await commitYearPatch(yr, merged => {
-          scheduledKeys.forEach(k => {
-            if (store.logsMap[k]) merged.logs[k] = Object.assign({}, store.logsMap[k]);
-          });
-        }, `Schedule goal chunk "${taskName}" on ${ds}`);
+      commitYearPatch(yr, merged => {
+        scheduledKeys.forEach(k => {
+          if (store.logsMap[k]) merged.logs[k] = Object.assign({}, store.logsMap[k]);
+        });
+      }, `Schedule goal chunk "${taskName}" on ${ds}`).then(() => {
         persistLocal();
         updateCloudUI();
-      } catch (err) {
+      }).catch(err => {
         toast("Scheduled locally; GitHub log sync warning: " + err.message);
-      }
+      });
     }
-
-    renderCurrentView();
-    toast(`Scheduled "${taskName}" on ${ds} at ${d.scheduledSlot} (${durHrs.toFixed(1)}h)!`);
   });
 
   // Goal Page Navigation & Filter Bindings
@@ -7693,7 +7780,12 @@
   document.getElementById("gTodayBtn").addEventListener("click", () => { goalState.dayDate = todayStr(); renderGoalsView(); });
   document.getElementById("gDayInput").addEventListener("change", e => { if (e.target.value) { goalState.dayDate = e.target.value; renderGoalsView(); } });
 
-  document.getElementById("gSearch").addEventListener("input", e => { goalState.search = e.target.value.trim(); renderGoalsView(); });
+  let _gSearchTimer = null;
+  document.getElementById("gSearch").addEventListener("input", e => {
+    goalState.search = e.target.value.trim();
+    clearTimeout(_gSearchTimer);
+    _gSearchTimer = setTimeout(() => renderGoalsView(), 140);
+  });
   document.getElementById("gStatusFilter").addEventListener("change", e => { goalState.status = e.target.value; renderGoalsView(); });
   document.getElementById("gCatFilter").addEventListener("change", e => { goalState.category = e.target.value; renderGoalsView(); });
   document.getElementById("gHorizonFilter").addEventListener("change", e => { goalState.horizon = e.target.value; renderGoalsView(); });
