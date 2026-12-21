@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
-<title>Time, Energy &amp; Productivity Tracker</title>
+<title>Time, Energy &amp; Productivity Tracker (Neon Cloud Postgres)</title>
 <style>
   :root {
     --bg: #f3f6fb;
@@ -1872,7 +1872,7 @@
       <div class="hdr-actions">
         <button class="btn-hdr" id="btnCatModal" title="Define and manage your custom task categories">Categories</button>
         <a class="btn-hdr" id="repoHistoryLink" href="#" target="_blank" rel="noopener" style="display:none" title="View your private GitHub data files & commit history">History</a>
-        <button class="btn-hdr highlight" id="btnCloudModal">GitHub Sync</button>
+        <button class="btn-hdr highlight" id="btnCloudModal">Neon Login</button>
         <button class="btn-hdr" id="btnRefresh">Sync Now</button>
         <button class="btn-hdr" id="btnGlassMode" title="Switch between Clear Liquid Glass and Tinted Frosted Glass">Glass: Clear</button>
         <button class="btn-hdr" id="btnTheme">Dark Mode</button>
@@ -3606,52 +3606,60 @@
   </div>
 </div>
 
-<!-- ==================== GITHUB SYNC MODAL ==================== -->
+<!-- ==================== NEON CLOUD POSTGRESQL AUTH & SYNC MODAL ==================== -->
 <div class="modal-backdrop" id="cloudModal">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-      <h2>GitHub Private Repo Sync</h2>
+      <h2>Neon Cloud PostgreSQL (Multi-User)</h2>
       <button class="btn" id="btnCloseModal" style="padding:3px 9px">✕</button>
     </div>
-    <p class="sub">Connect your private GitHub data repository to sync yearly files (<code>data/2026.json</code>, <code>data/2027.json</code>…) across your laptop and phone with automatic Git history.</p>
+    <p class="sub">Sign in with your email &amp; password via Neon Auth (Managed Better Auth). Every user&rsquo;s data is isolated in PostgreSQL via Row-Level Security (<code>auth.user_id()</code>) and cached in its own IndexedDB vault.</p>
     <div class="modal-msg" id="modalMsg"></div>
 
     <div id="cfgSection">
       <div class="field">
-        <label for="inpGhOwner">GitHub Username</label>
-        <input type="text" id="inpGhOwner" placeholder="e.g., jitendrarajput" autocomplete="username">
+        <label for="inpNeonAuthUrl">Neon Auth URL</label>
+        <input type="url" id="inpNeonAuthUrl" placeholder="https://ep-xxxx.neonauth.ap-southeast-1.aws.neon.tech/neondb/auth" autocomplete="off">
       </div>
       <div class="field">
-        <label for="inpGhRepo">Private Data Repository Name</label>
-        <input type="text" id="inpGhRepo" placeholder="time-tracker-data" value="time-tracker-data">
+        <label for="inpNeonDataUrl">Neon Data API URL</label>
+        <input type="url" id="inpNeonDataUrl" placeholder="https://ep-xxxx.apirest.ap-southeast-1.aws.neon.tech/neondb/rest/v1" autocomplete="off">
       </div>
-      <div class="field">
-        <label for="inpGhBranch">Branch Name</label>
-        <input type="text" id="inpGhBranch" placeholder="main" value="main">
-      </div>
-      <div class="field">
-        <label for="inpGhToken">Fine-Grained Personal Access Token (Contents: Read &amp; Write)</label>
-        <input type="password" id="inpGhToken" placeholder="github_pat_..." autocomplete="off">
-      </div>
-      <p style="font-size:0.72rem;color:var(--muted);margin-bottom:12px">
-        Your token stays strictly inside this browser&rsquo;s local storage and is never saved to any public file.
-      </p>
-      <div class="controls" style="justify-content:space-between">
-        <button class="btn btn-primary" id="btnSaveCfg">Test &amp; Connect</button>
-        <button class="btn btn-danger" id="btnClearCfg">Disconnect</button>
+
+      <div id="authFieldsWrap">
+        <div class="field">
+          <label for="inpNeonName">Your Name (for new account)</label>
+          <input type="text" id="inpNeonName" placeholder="e.g., Jitendra" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="inpNeonEmail">Email</label>
+          <input type="email" id="inpNeonEmail" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="inpNeonPass">Password (min 8 chars)</label>
+          <input type="password" id="inpNeonPass" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <div class="controls" style="justify-content:space-between">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-primary" id="btnNeonSignIn">Sign In</button>
+            <button class="btn" id="btnNeonSignUp">Create Account</button>
+          </div>
+          <button class="btn btn-danger" id="btnClearCfg" title="Clear saved Neon URLs">Reset URLs</button>
+        </div>
       </div>
     </div>
 
     <hr class="divider">
 
     <div id="connectedActions" style="display:none">
-      <p style="font-size:0.82rem;margin-bottom:10px">Connected to: <strong id="lblRepoSlug"></strong></p>
+      <p style="font-size:0.82rem;margin-bottom:10px">Signed in as: <strong id="lblRepoSlug"></strong></p>
       <div class="controls">
-        <button class="btn btn-primary" id="btnPushLocal">Push All Local Data to GitHub</button>
-        <button class="btn" id="btnPullCloud">Pull Latest from GitHub</button>
+        <button class="btn btn-primary" id="btnPushLocal">Push All Local Data to Neon</button>
+        <button class="btn" id="btnPullCloud">Pull Latest</button>
+        <button class="btn btn-danger" id="btnNeonSignOut">Sign Out</button>
       </div>
       <p style="font-size:0.72rem;color:var(--muted);margin-top:8px">
-        Every <strong>Save Day</strong> or <strong>Save Week Plan</strong> automatically merges with the latest commit on GitHub so your phone and laptop never overwrite each other.
+        Tip: To migrate your existing GitHub history, export <strong>Download Full Archive (.json)</strong> from your GitHub app, then click <strong>Task Dashboard → Restore JSON</strong> here!
       </p>
     </div>
 
@@ -3669,7 +3677,7 @@
         <button class="btn" id="btnVaultBackup">Download Full Archive (.json)</button>
       </div>
       <p style="font-size:0.71rem;color:var(--muted);margin-top:8px">
-        <strong>80-Year Performance Mode:</strong> Offline data is stored in high-capacity <strong>IndexedDB</strong> (sharded by year). Startup loads only the latest 2 years for instant speed; older years auto-load on demand whenever you view them.
+        <strong>2-Layer Hybrid Architecture:</strong> Neon Cloud PostgreSQL (1 GB free, never pauses for 7-day inactivity) + Per-user IndexedDB cache + Laptop SQLite mirror via <code>neon_to_sqlite_sync.py</code>.
       </p>
     </div>
   </div>
@@ -3681,8 +3689,8 @@
 (function () {
   const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   const DOW_NAMES = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-  const LOCAL_DATA_KEY = "tm_github_local_cache_v1";
-  const LOCAL_CFG_KEY = "tm_github_cfg_v1";
+  const LOCAL_DATA_KEY = "tm_neon_local_cache_v1";
+  const LOCAL_CFG_KEY = "tm_neon_cfg_v1";
   const DEFAULT_CATEGORIES = [
     { name: "Work", color: "#2563eb" },
     { name: "Learning & Skills", color: "#8b5cf6" },
@@ -3949,105 +3957,268 @@
     toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
   }
 
-  // ==================== 100% GITHUB YEARLY-JSON SYNC ENGINE ====================
-  const GH_API = "https://api.github.com";
-  let ghCfg = null;         // { owner, repo, branch, token }
+  // ==================== NEON AUTH (MANAGED BETTER AUTH) + NEON DATA API ENGINE ====================
+  let ghCfg = null;         // { authUrl, dataApiUrl, jwt, sessionToken, expiresAt, userId, email, name }
   let ghConnected = false;
-  const yearShas = {};      // "2026" -> git blob sha for data/2026.json
+  const yearShas = {};      // kept for compatibility
 
-  function utf8ToBase64(str) {
-    const bytes = new TextEncoder().encode(str);
-    let bin = "";
-    const chunk = 0x8000;
-    for (let i = 0; i < bytes.length; i += chunk) {
-      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-    }
-    return btoa(bin);
-  }
-
-  function base64ToUtf8(b64) {
-    const bin = atob(String(b64 || "").replace(/\s/g, ""));
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new TextDecoder().decode(bytes);
+  function parseJwtPayload(jwt) {
+    try {
+      const parts = String(jwt || "").split(".");
+      if (parts.length < 2) return null;
+      let b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      return JSON.parse(atob(b64));
+    } catch (e) { return null; }
   }
 
   function getSavedConfig() {
     try {
       const ls = JSON.parse(localStorage.getItem(LOCAL_CFG_KEY) || "null");
-      if (ls && ls.owner && ls.repo && ls.token) {
+      if (ls && ls.authUrl && ls.dataApiUrl) {
         return {
-          owner: ls.owner.trim(),
-          repo: ls.repo.trim(),
-          branch: (ls.branch || "main").trim(),
-          token: ls.token.trim()
+          authUrl: String(ls.authUrl).trim().replace(/\/+$/, ""),
+          dataApiUrl: String(ls.dataApiUrl).trim().replace(/\/+$/, ""),
+          jwt: ls.jwt || "",
+          sessionToken: ls.sessionToken || "",
+          expiresAt: Number(ls.expiresAt || 0),
+          userId: ls.userId || "",
+          email: ls.email || "",
+          name: ls.name || ""
         };
       }
     } catch (e) {}
     return null;
   }
 
-  function ghHeaders(hasBody) {
-    const h = {
-      "Accept": "application/vnd.github+json",
-      "Authorization": "Bearer " + ghCfg.token,
-      "X-GitHub-Api-Version": "2022-11-28"
-    };
-    if (hasBody) h["Content-Type"] = "application/json";
-    return h;
+  function saveNeonConfig() {
+    if (!ghCfg) return;
+    try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(ghCfg)); } catch (e) {}
   }
 
-  async function ghRequest(path, options) {
-    const opts = Object.assign({ cache: "no-store" }, options || {});
-    opts.headers = Object.assign(ghHeaders(Boolean(opts.body)), opts.headers || {});
-    const res = await fetch(GH_API + path, opts);
-    if (res.status === 404) return { status: 404, data: null };
+  function currentUserId() {
+    return (ghCfg && ghCfg.userId) ? ghCfg.userId : "guest";
+  }
+
+  function applyNeonJwt(jwt) {
+    if (!jwt || !ghCfg) return false;
+    const payload = parseJwtPayload(jwt);
+    if (!payload) return false;
+    ghCfg.jwt = jwt;
+    ghCfg.expiresAt = Number(payload.exp || (Math.floor(Date.now() / 1000) + 840));
+    if (payload.sub) ghCfg.userId = String(payload.sub);
+    if (payload.email && !ghCfg.email) ghCfg.email = String(payload.email);
+    saveNeonConfig();
+    return true;
+  }
+
+  async function neonAuthFetch(endpoint, method, payload) {
+    if (!ghCfg || !ghCfg.authUrl) throw new Error("Enter your Neon Auth URL first.");
+    const headers = { "Accept": "application/json" };
+    if (payload !== undefined && payload !== null) headers["Content-Type"] = "application/json";
+    if (ghCfg.sessionToken) headers["Authorization"] = "Bearer " + ghCfg.sessionToken;
+    const res = await fetch(`${ghCfg.authUrl}/${endpoint}`, {
+      method: method || "GET",
+      credentials: "include",
+      cache: "no-store",
+      headers,
+      body: payload !== undefined && payload !== null ? JSON.stringify(payload) : undefined
+    });
+    const text = await res.text();
+    let data = {};
+    try { data = text ? JSON.parse(text) : {}; } catch (e) { data = { message: text }; }
+    const headerJwt = res.headers.get("set-auth-jwt") || "";
+    const headerSessTok = res.headers.get("set-auth-token") || "";
+    if (!res.ok) {
+      const code = data.code || "";
+      let msg = data.message || data.error || data.error_description || `Neon Auth HTTP ${res.status}`;
+      if (String(code).includes("INVALID_ORIGIN") || String(msg).toLowerCase().includes("origin")) {
+        msg += ` — Add ${window.location.origin} to Neon Console -> Auth -> Configuration -> Domains!`;
+      }
+      throw new Error(msg);
+    }
+    return { data, headerJwt, headerSessTok, status: res.status };
+  }
+
+  // Fetches or refreshes a 15-min EdDSA JWT from Neon Managed Better Auth
+  async function ensureValidAccessToken(forceRefresh) {
+    if (!ghCfg || !ghCfg.authUrl) throw new Error("Not signed in.");
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (!forceRefresh && ghCfg.jwt && ghCfg.expiresAt && nowSec < ghCfg.expiresAt - 60) {
+      return ghCfg.jwt;
+    }
+    // 1) Try GET /get-session (returns fresh JWT in set-auth-jwt header)
+    try {
+      const r = await neonAuthFetch("get-session", "GET");
+      if (r.headerSessTok) { ghCfg.sessionToken = r.headerSessTok; saveNeonConfig(); }
+      if (r.data && r.data.user) {
+        if (r.data.user.id) ghCfg.userId = String(r.data.user.id);
+        if (r.data.user.email) ghCfg.email = String(r.data.user.email);
+        if (r.data.user.name) ghCfg.name = String(r.data.user.name);
+        saveNeonConfig();
+      }
+      const candJwt = r.headerJwt || (r.data && r.data.session && r.data.session.access_token) || "";
+      if (candJwt && applyNeonJwt(candJwt)) return ghCfg.jwt;
+    } catch (e) {}
+
+    // 2) Fallback: Better Auth JWT plugin GET /token -> { token: "eyJ..." }
+    try {
+      const r2 = await neonAuthFetch("token", "GET");
+      const candJwt2 = (r2.data && r2.data.token) || r2.headerJwt || "";
+      if (candJwt2 && applyNeonJwt(candJwt2)) return ghCfg.jwt;
+    } catch (e) {}
+
+    throw new Error("Session expired — please open Neon Login and sign in again.");
+  }
+
+  // Neon Data API (PostgREST-compatible) client — auto-retries once on 401 token expiry
+  async function sbRest(path, options, isRetry) {
+    const token = await ensureValidAccessToken(Boolean(isRetry));
+    const opts = Object.assign({ method: "GET", cache: "no-store" }, options || {});
+    const headers = Object.assign({
+      "Authorization": "Bearer " + token,
+      "Accept": "application/json"
+    }, opts.headers || {});
+    if (opts.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
+    opts.headers = headers;
+    const res = await fetch(`${ghCfg.dataApiUrl}/${path}`, opts);
+    if (res.status === 401 && !isRetry) {
+      return sbRest(path, options, true);
+    }
     const text = await res.text();
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch (e) { data = { message: text }; }
-    return { status: res.status, ok: res.ok, data: data };
+    if (!res.ok) {
+      const msg = (data && (data.message || data.hint || data.details)) || `Neon Data API HTTP ${res.status}`;
+      throw new Error(msg);
+    }
+    return { status: res.status, data, headers: res.headers };
   }
 
-  // Fetch a single yearly JSON file (auto-handles files > 1 MB via Git Blobs API)
-  async function fetchRemoteYearFile(year) {
-    const filePath = `data/${year}.json`;
-    const r = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/${filePath}?ref=${encodeURIComponent(ghCfg.branch)}`);
-    if (r.status === 404) return { exists: false, sha: null, content: { logs: {}, reflections: {}, weeklyGoals: {} } };
-    if (!r.ok) throw new Error((r.data && r.data.message) || `GitHub HTTP ${r.status}`);
-
-    const sha = r.data.sha;
-    let rawJson = "";
-    if (r.data.content) {
-      rawJson = base64ToUtf8(r.data.content);
-    } else if (sha) {
-      const b = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/git/blobs/${sha}`);
-      if (!b.ok) throw new Error((b.data && b.data.message) || `Blob HTTP ${b.status}`);
-      rawJson = base64ToUtf8(b.data.content);
+  // Paginated PostgREST reader (never truncates at 1,000 rows!)
+  async function sbFetchAll(table, queryParams) {
+    const pageSize = 1000;
+    let offset = 0;
+    const all = [];
+    while (true) {
+      const sep = queryParams ? (queryParams.startsWith("?") ? "" : "?") : "";
+      const url = `${table}${sep}${queryParams || ""}`;
+      const res = await sbRest(url, {
+        headers: { "Range": `${offset}-${offset + pageSize - 1}`, "Range-Unit": "items" }
+      });
+      const rows = Array.isArray(res.data) ? res.data : [];
+      all.push(...rows);
+      if (rows.length < pageSize) break;
+      offset += pageSize;
     }
-    const parsed = rawJson ? JSON.parse(rawJson) : {};
+    return all;
+  }
+
+  async function sbUpsertChunks(table, rows, onConflict) {
+    if (!rows || !rows.length) return;
+    const chunkSize = 400;
+    for (let i = 0; i < rows.length; i += chunkSize) {
+      const slice = rows.slice(i, i + chunkSize);
+      await sbRest(`${table}?on_conflict=${encodeURIComponent(onConflict)}`, {
+        method: "POST",
+        headers: { "Prefer": "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify(slice)
+      });
+    }
+  }
+
+  // Row mappers (App JS <-> PostgreSQL snake_case)
+  function mapLogRowToApp(r) {
+    const obj = {
+      date: r.date, slot: r.slot, planned: r.planned || "", actual: r.actual || "",
+      category: r.category || "", urgent: r.urgent || "", important: r.important || "",
+      energy: r.energy || "", prod: r.prod || "", hours: Number(r.hours || 0.5)
+    };
+    if (r.goal_id) obj.goalId = r.goal_id;
+    if (r.goal_chunk_id) obj.goalChunkId = r.goal_chunk_id;
+    return obj;
+  }
+  function mapLogAppToRow(e) {
     return {
-      exists: true,
-      sha: sha,
-      content: {
-        logs: parsed.logs || {},
-        reflections: parsed.reflections || {},
-        weeklyGoals: parsed.weeklyGoals || {}
-      }
+      user_id: ghCfg.userId,
+      date: e.date,
+      slot: e.slot,
+      year: Number(String(e.date).slice(0, 4)),
+      year_month: String(e.date).slice(0, 7),
+      planned: e.planned || "",
+      actual: e.actual || "",
+      category: e.category || "",
+      urgent: e.urgent || "",
+      important: e.important || "",
+      energy: e.energy || "",
+      prod: e.prod || "",
+      hours: Number(e.hours || 0.5),
+      goal_id: e.goalId || "",
+      goal_chunk_id: e.goalChunkId || ""
+    };
+  }
+  function mapTxnRowToApp(r) {
+    const t = {
+      id: r.id, date: r.date, type: r.type || "expense", category: r.category || "",
+      title: r.title || "", amount: Number(r.amount || 0), paymentMode: r.payment_mode || "",
+      accountRef: r.account_ref || "", accountName: r.account_name || "",
+      balanceApplied: Boolean(r.balance_applied), linkedReceivableId: r.linked_receivable_id || "",
+      linkedInvestmentId: r.linked_investment_id || "", invApplied: Boolean(r.inv_applied),
+      notes: r.notes || "", updatedAt: r.updated_at || ""
+    };
+    if (r.from_account_ref) { t.fromAccountRef = r.from_account_ref; t.fromAccountName = r.from_account_name || ""; }
+    if (r.to_account_ref) { t.toAccountRef = r.to_account_ref; t.toAccountName = r.to_account_name || ""; }
+    return t;
+  }
+  function mapTxnAppToRow(t) {
+    return {
+      user_id: ghCfg.userId,
+      id: t.id,
+      date: t.date,
+      year: Number(String(t.date).slice(0, 4)),
+      year_month: String(t.date).slice(0, 7),
+      type: t.type || "expense",
+      category: t.category || "",
+      title: t.title || "",
+      amount: Number(t.amount || 0),
+      payment_mode: t.paymentMode || "",
+      account_ref: t.accountRef || "",
+      account_name: t.accountName || "",
+      from_account_ref: t.fromAccountRef || "",
+      from_account_name: t.fromAccountName || "",
+      to_account_ref: t.toAccountRef || "",
+      to_account_name: t.toAccountName || "",
+      balance_applied: Boolean(t.balanceApplied),
+      linked_receivable_id: t.linkedReceivableId || "",
+      linked_investment_id: t.linkedInvestmentId || "",
+      inv_applied: Boolean(t.invApplied),
+      notes: t.notes || ""
     };
   }
 
-  // Fetch & commit user-defined categories (data/settings.json: task + money categories)
+  async function fetchRemoteYearFile(year) {
+    const yr = Number(year);
+    const [logRows, refRows, wkRows] = await Promise.all([
+      sbFetchAll("time_logs", `select=*&year=eq.${yr}&order=date.asc,slot.asc`),
+      sbFetchAll("reflections", `select=*&year=eq.${yr}`),
+      sbFetchAll("weekly_goals", `select=*&year=eq.${yr}`)
+    ]);
+    const logs = {}, reflections = {}, weeklyGoals = {};
+    logRows.forEach(r => { logs[r.date + "|" + r.slot] = mapLogRowToApp(r); });
+    refRows.forEach(r => { reflections[r.date] = { happy: r.happy || "", takeaway: r.takeaway || "" }; });
+    wkRows.forEach(r => { weeklyGoals[r.week_key] = r.goal || ""; });
+    return { exists: logRows.length > 0 || refRows.length > 0 || wkRows.length > 0, sha: null, content: { logs, reflections, weeklyGoals } };
+  }
+
   async function fetchRemoteSettings() {
-    const r = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/settings.json?ref=${encodeURIComponent(ghCfg.branch)}`);
-    if (r.status === 404) return { exists: false, sha: null, categories: null, moneyCategories: null };
-    if (!r.ok) throw new Error((r.data && r.data.message) || `Settings HTTP ${r.status}`);
-    const raw = r.data.content ? base64ToUtf8(r.data.content) : "";
-    const parsed = raw ? JSON.parse(raw) : {};
+    const rows = await sbFetchAll("user_settings", "select=*");
+    if (!rows.length) return { exists: false, sha: null, categories: null, moneyCategories: null, cashDisabled: false };
+    const r = rows[0];
     return {
-      exists: true,
-      sha: r.data.sha,
-      categories: Array.isArray(parsed.categories) ? parsed.categories : null,
-      moneyCategories: Array.isArray(parsed.moneyCategories) ? parsed.moneyCategories : null
+      exists: true, sha: null,
+      categories: Array.isArray(r.categories) ? r.categories : null,
+      moneyCategories: Array.isArray(r.money_categories) ? r.money_categories : null,
+      cashDisabled: Boolean(r.cash_disabled)
     };
   }
 
@@ -4055,24 +4226,12 @@
     persistLocal();
     if (!ghCfg || !ghConnected) return;
     try {
-      const remote = await fetchRemoteSettings();
-      const outObj = {
-        schemaVersion: 2,
-        updatedAt: new Date().toISOString(),
-        categories: store.categories,
-        moneyCategories: store.moneyCategories
-      };
-      const body = {
-        message: commitMsg || "Update categories",
-        content: utf8ToBase64(JSON.stringify(outObj, null, 2) + "\n"),
-        branch: ghCfg.branch
-      };
-      if (remote.sha) body.sha = remote.sha;
-      const res = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/settings.json`, {
-        method: "PUT",
-        body: JSON.stringify(body)
-      });
-      if (!res.ok) throw new Error((res.data && res.data.message) || `Settings HTTP ${res.status}`);
+      await sbUpsertChunks("user_settings", [{
+        user_id: ghCfg.userId,
+        categories: store.categories || [],
+        money_categories: store.moneyCategories || [],
+        cash_disabled: Boolean(store.moneyAccounts && store.moneyAccounts.cashDisabled)
+      }], "user_id");
       clearPendingSync("categories");
     } catch (err) {
       markPendingSync("categories");
@@ -4080,92 +4239,75 @@
     }
   }
 
-  // Fetch & commit yearly Money Transactions (data/money_YYYY.json) + Receivables (data/money_receivables.json)
   async function fetchRemoteMoneyYearFile(year) {
-    const filePath = `data/money_${year}.json`;
-    const r = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/${filePath}?ref=${encodeURIComponent(ghCfg.branch)}`);
-    if (r.status === 404) return { exists: false, sha: null, transactions: {} };
-    if (!r.ok) throw new Error((r.data && r.data.message) || `Money HTTP ${r.status}`);
-    let raw = "";
-    if (r.data.content) raw = base64ToUtf8(r.data.content);
-    else if (r.data.sha) {
-      const b = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/git/blobs/${r.data.sha}`);
-      if (!b.ok) throw new Error((b.data && b.data.message) || `Money Blob HTTP ${b.status}`);
-      raw = base64ToUtf8(b.data.content);
-    }
-    const parsed = raw ? JSON.parse(raw) : {};
-    return { exists: true, sha: r.data.sha, transactions: parsed.transactions || {} };
+    const yr = Number(year);
+    const rows = await sbFetchAll("money_txns", `select=*&year=eq.${yr}&order=date.desc`);
+    const transactions = {};
+    rows.forEach(r => { transactions[r.id] = mapTxnRowToApp(r); });
+    return { exists: rows.length > 0, sha: null, transactions };
   }
 
-  async function commitMoneyYearPatch(year, applyPatchFn, commitMsg, retryLeft) {
-    const tries = retryLeft === undefined ? 1 : retryLeft;
-    const remote = await fetchRemoteMoneyYearFile(year);
-    const merged = Object.assign({}, remote.transactions);
+  async function commitMoneyYearPatch(year, applyPatchFn, commitMsg) {
+    const yr = Number(year);
+    const remote = await fetchRemoteMoneyYearFile(yr);
+    const before = remote.transactions;
+    const merged = Object.assign({}, before);
     applyPatchFn(merged);
 
-    const sortedTxns = {};
-    Object.keys(merged).sort().forEach(k => { sortedTxns[k] = merged[k]; });
-    const outObj = {
-      schemaVersion: 1,
-      year: Number(year),
-      updatedAt: new Date().toISOString(),
-      transactions: sortedTxns
-    };
-    const body = {
-      message: commitMsg || `Update money log (${year})`,
-      content: utf8ToBase64(JSON.stringify(outObj, null, 2) + "\n"),
-      branch: ghCfg.branch
-    };
-    if (remote.sha) body.sha = remote.sha;
-    const res = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/money_${year}.json`, {
-      method: "PUT",
-      body: JSON.stringify(body)
+    const toUpsert = [];
+    Object.entries(merged).forEach(([id, tx]) => {
+      if (!tx || !tx.date) return;
+      const prev = before[id];
+      if (!prev || JSON.stringify(prev) !== JSON.stringify(tx)) {
+        toUpsert.push(mapTxnAppToRow(tx));
+      }
     });
-    if (res.status === 409 && tries > 0) return commitMoneyYearPatch(year, applyPatchFn, commitMsg, tries - 1);
-    if (!res.ok) throw new Error((res.data && res.data.message) || `Money commit failed (${res.status})`);
-    // Merge back any remote records from other devices for that year
-    Object.keys(sortedTxns).forEach(id => { store.moneyTxns[id] = sortedTxns[id]; });
-    return outObj;
+    const toDelete = Object.keys(before).filter(id => !(id in merged));
+
+    if (toUpsert.length) await sbUpsertChunks("money_txns", toUpsert, "user_id,id");
+    for (const delId of toDelete) {
+      await sbRest(`money_txns?id=eq.${encodeURIComponent(delId)}`, { method: "DELETE" });
+    }
+    Object.keys(merged).forEach(id => { store.moneyTxns[id] = merged[id]; });
+    toDelete.forEach(id => { delete store.moneyTxns[id]; });
+    return { year: yr, transactions: merged };
   }
 
   async function fetchRemoteReceivables() {
-    const r = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/money_receivables.json?ref=${encodeURIComponent(ghCfg.branch)}`);
-    if (r.status === 404) return { exists: false, sha: null, receivables: null };
-    if (!r.ok) throw new Error((r.data && r.data.message) || `Receivables HTTP ${r.status}`);
-    let raw = "";
-    if (r.data.content) raw = base64ToUtf8(r.data.content);
-    else if (r.data.sha) {
-      const b = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/git/blobs/${r.data.sha}`);
-      if (!b.ok) throw new Error((b.data && b.data.message) || `Receivables Blob HTTP ${b.status}`);
-      raw = base64ToUtf8(b.data.content);
-    }
-    const parsed = raw ? JSON.parse(raw) : {};
-    return { exists: true, sha: r.data.sha, receivables: Array.isArray(parsed.receivables) ? parsed.receivables : [] };
+    const rows = await sbFetchAll("money_receivables", "select=*&order=date_given.desc");
+    const receivables = rows.map(r => ({
+      id: r.id, person: r.person || "", relation: r.relation || "", phone: r.phone || "",
+      amount: Number(r.amount || 0), returnedAmount: Number(r.returned_amount || 0),
+      dateGiven: r.date_given || "", expectedReturnDate: r.expected_return_date || "",
+      reminderTime: r.reminder_time || "10:00", paymentMode: r.payment_mode || "",
+      accountRef: r.account_ref || "", accountName: r.account_name || "",
+      isPastEntry: Boolean(r.is_past_entry), deductedFromRef: r.deducted_from_ref || "",
+      linkedTxnId: r.linked_txn_id || "", notes: r.notes || "", status: r.status || "Pending",
+      returns: Array.isArray(r.returns) ? r.returns : []
+    }));
+    return { exists: rows.length > 0, sha: null, receivables };
   }
 
-  async function saveReceivablesToGitHub(commitMsg, retryLeft) {
-    const tries = retryLeft === undefined ? 1 : retryLeft;
+  async function saveReceivablesToGitHub(commitMsg) {
     persistLocal();
     if (!ghCfg || !ghConnected) return;
     try {
-      const remote = await fetchRemoteReceivables();
-      const outObj = {
-        schemaVersion: 1,
-        updatedAt: new Date().toISOString(),
-        receivables: store.moneyReceivables
-      };
-      const body = {
-        message: commitMsg || "Update money receivables",
-        content: utf8ToBase64(JSON.stringify(outObj, null, 2) + "\n"),
-        branch: ghCfg.branch
-      };
-      if (remote.sha) body.sha = remote.sha;
-      const res = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/money_receivables.json`, {
-        method: "PUT",
-        body: JSON.stringify(body)
-      });
-      if (res.status === 409 && tries > 0) return saveReceivablesToGitHub(commitMsg, tries - 1);
-      if (!res.ok) throw new Error((res.data && res.data.message) || `Receivables HTTP ${res.status}`);
+      const existing = await sbFetchAll("money_receivables", "select=id");
+      const keepIds = new Set((store.moneyReceivables || []).map(r => r.id));
+      const rows = (store.moneyReceivables || []).map(r => ({
+        user_id: ghCfg.userId, id: r.id, person: r.person || "", relation: r.relation || "",
+        phone: r.phone || "", amount: Number(r.amount || 0), returned_amount: Number(r.returnedAmount || 0),
+        date_given: r.dateGiven || "", expected_return_date: r.expectedReturnDate || "",
+        reminder_time: r.reminderTime || "10:00", payment_mode: r.paymentMode || "",
+        account_ref: r.accountRef || "", account_name: r.accountName || "",
+        is_past_entry: Boolean(r.isPastEntry), deducted_from_ref: r.deductedFromRef || "",
+        linked_txn_id: r.linkedTxnId || "", notes: r.notes || "", status: r.status || "Pending",
+        returns: Array.isArray(r.returns) ? r.returns : []
+      }));
+      if (rows.length) await sbUpsertChunks("money_receivables", rows, "user_id,id");
+      for (const ex of existing) {
+        if (!keepIds.has(ex.id)) await sbRest(`money_receivables?id=eq.${encodeURIComponent(ex.id)}`, { method: "DELETE" });
+      }
       clearPendingSync("receivables");
     } catch (err) {
       markPendingSync("receivables");
@@ -4173,55 +4315,70 @@
     }
   }
 
-  // Fetch & commit Bank Accounts & Credit Cards (data/money_accounts.json)
   async function fetchRemoteMoneyAccounts() {
-    const r = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/money_accounts.json?ref=${encodeURIComponent(ghCfg.branch)}`);
-    if (r.status === 404) return { exists: false, sha: null, accounts: null };
-    if (!r.ok) throw new Error((r.data && r.data.message) || `Accounts HTTP ${r.status}`);
-    let raw = "";
-    if (r.data.content) raw = base64ToUtf8(r.data.content);
-    else if (r.data.sha) {
-      const b = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/git/blobs/${r.data.sha}`);
-      if (!b.ok) throw new Error((b.data && b.data.message) || `Accounts Blob HTTP ${b.status}`);
-      raw = base64ToUtf8(b.data.content);
-    }
-    const parsed = raw ? JSON.parse(raw) : {};
+    const [bankRows, cardRows, settings] = await Promise.all([
+      sbFetchAll("money_accounts", "select=*"),
+      sbFetchAll("money_cards", "select=*"),
+      fetchRemoteSettings().catch(() => ({ cashDisabled: false }))
+    ]);
+    const banks = bankRows.map(b => ({
+      id: b.id, kind: b.kind || "bank", name: b.name || "", balance: Number(b.balance || 0),
+      last4: b.last4 || "", notes: b.notes || "", color: b.color || "#1d4ed8", updatedAt: b.updated_on || ""
+    }));
+    const cards = cardRows.map(c => ({
+      id: c.id, name: c.name || "", issuer: c.issuer || "", limitGroup: c.limit_group || "",
+      limit: Number(c.credit_limit || 0), utilized: Number(c.utilized || 0),
+      billDay: c.bill_day || "", dueDay: c.due_day || "", notes: c.notes || "",
+      color: c.color || "#1e3a8a", updatedAt: c.updated_on || ""
+    }));
     return {
-      exists: true,
-      sha: r.data.sha,
-      accounts: {
-        banks: Array.isArray(parsed.banks) ? parsed.banks : [],
-        cards: Array.isArray(parsed.cards) ? parsed.cards : [],
-        cashDisabled: Boolean(parsed.cashDisabled)
-      }
+      exists: banks.length > 0 || cards.length > 0,
+      sha: null,
+      accounts: { banks, cards, cashDisabled: Boolean(settings && settings.cashDisabled) }
     };
   }
 
-  async function saveMoneyAccountsToGitHub(commitMsg, retryLeft) {
-    const tries = retryLeft === undefined ? 1 : retryLeft;
+  async function saveMoneyAccountsToGitHub(commitMsg) {
     persistLocal();
     if (!ghCfg || !ghConnected) return;
     try {
-      const remote = await fetchRemoteMoneyAccounts();
-      const outObj = {
-        schemaVersion: 2,
-        updatedAt: new Date().toISOString(),
-        banks: store.moneyAccounts.banks,
-        cards: store.moneyAccounts.cards,
-        cashDisabled: Boolean(store.moneyAccounts.cashDisabled)
-      };
-      const body = {
-        message: commitMsg || "Update bank accounts & credit cards",
-        content: utf8ToBase64(JSON.stringify(outObj, null, 2) + "\n"),
-        branch: ghCfg.branch
-      };
-      if (remote.sha) body.sha = remote.sha;
-      const res = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/money_accounts.json`, {
-        method: "PUT",
-        body: JSON.stringify(body)
-      });
-      if (res.status === 409 && tries > 0) return saveMoneyAccountsToGitHub(commitMsg, tries - 1);
-      if (!res.ok) throw new Error((res.data && res.data.message) || `Accounts HTTP ${res.status}`);
+      const [exBanks, exCards] = await Promise.all([
+        sbFetchAll("money_accounts", "select=id"),
+        sbFetchAll("money_cards", "select=id")
+      ]);
+      const bankList = (store.moneyAccounts && store.moneyAccounts.banks) || [];
+      const cardList = (store.moneyAccounts && store.moneyAccounts.cards) || [];
+      const keepB = new Set(bankList.map(b => b.id));
+      const keepC = new Set(cardList.map(c => c.id));
+
+      if (bankList.length) {
+        await sbUpsertChunks("money_accounts", bankList.map(b => ({
+          user_id: ghCfg.userId, id: b.id, kind: isCashAccount(b) ? "cash" : "bank",
+          name: b.name || "", balance: Number(b.balance || 0), last4: b.last4 || "",
+          notes: b.notes || "", color: b.color || "#1d4ed8", updated_on: b.updatedAt || ""
+        })), "user_id,id");
+      }
+      if (cardList.length) {
+        await sbUpsertChunks("money_cards", cardList.map(c => ({
+          user_id: ghCfg.userId, id: c.id, name: c.name || "", issuer: c.issuer || "",
+          limit_group: c.limitGroup || "", credit_limit: Number(c.limit || 0),
+          utilized: Number(c.utilized || 0), bill_day: String(c.billDay || ""),
+          due_day: String(c.dueDay || ""), notes: c.notes || "",
+          color: c.color || "#1e3a8a", updated_on: c.updatedAt || ""
+        })), "user_id,id");
+      }
+      for (const ex of exBanks) {
+        if (!keepB.has(ex.id)) await sbRest(`money_accounts?id=eq.${encodeURIComponent(ex.id)}`, { method: "DELETE" });
+      }
+      for (const ex of exCards) {
+        if (!keepC.has(ex.id)) await sbRest(`money_cards?id=eq.${encodeURIComponent(ex.id)}`, { method: "DELETE" });
+      }
+      await sbUpsertChunks("user_settings", [{
+        user_id: ghCfg.userId,
+        categories: store.categories || [],
+        money_categories: store.moneyCategories || [],
+        cash_disabled: Boolean(store.moneyAccounts && store.moneyAccounts.cashDisabled)
+      }], "user_id");
       clearPendingSync("accounts");
     } catch (err) {
       markPendingSync("accounts");
@@ -4229,45 +4386,39 @@
     }
   }
 
-  // Fetch & commit Investment Portfolio (data/money_investments.json)
   async function fetchRemoteMoneyInvestments() {
-    const r = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/money_investments.json?ref=${encodeURIComponent(ghCfg.branch)}`);
-    if (r.status === 404) return { exists: false, sha: null, investments: null };
-    if (!r.ok) throw new Error((r.data && r.data.message) || `Investments HTTP ${r.status}`);
-    let raw = "";
-    if (r.data.content) raw = base64ToUtf8(r.data.content);
-    else if (r.data.sha) {
-      const b = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/git/blobs/${r.data.sha}`);
-      if (!b.ok) throw new Error((b.data && b.data.message) || `Investments Blob HTTP ${b.status}`);
-      raw = base64ToUtf8(b.data.content);
-    }
-    const parsed = raw ? JSON.parse(raw) : {};
-    return { exists: true, sha: r.data.sha, investments: Array.isArray(parsed.investments) ? parsed.investments : [] };
+    const rows = await sbFetchAll("money_investments", "select=*");
+    const investments = rows.map(h => ({
+      id: h.id, section: h.section || "Mutual Funds", name: h.name || "", platform: h.platform || "",
+      folioOrAcct: h.folio_or_acct || "", invested: Number(h.invested || 0),
+      currentValue: Number(h.current_value || 0), monthlySip: Number(h.monthly_sip || 0),
+      interestRate: h.interest_rate || "", maturityDate: h.maturity_date || "",
+      notes: h.notes || "", updatedAt: h.updated_on || "",
+      contributions: Array.isArray(h.contributions) ? h.contributions : []
+    }));
+    return { exists: rows.length > 0, sha: null, investments };
   }
 
-  async function saveMoneyInvestmentsToGitHub(commitMsg, retryLeft) {
-    const tries = retryLeft === undefined ? 1 : retryLeft;
+  async function saveMoneyInvestmentsToGitHub(commitMsg) {
     persistLocal();
     if (!ghCfg || !ghConnected) return;
     try {
-      const remote = await fetchRemoteMoneyInvestments();
-      const outObj = {
-        schemaVersion: 1,
-        updatedAt: new Date().toISOString(),
-        investments: store.moneyInvestments
-      };
-      const body = {
-        message: commitMsg || "Update investment portfolio",
-        content: utf8ToBase64(JSON.stringify(outObj, null, 2) + "\n"),
-        branch: ghCfg.branch
-      };
-      if (remote.sha) body.sha = remote.sha;
-      const res = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/money_investments.json`, {
-        method: "PUT",
-        body: JSON.stringify(body)
-      });
-      if (res.status === 409 && tries > 0) return saveMoneyInvestmentsToGitHub(commitMsg, tries - 1);
-      if (!res.ok) throw new Error((res.data && res.data.message) || `Investments HTTP ${res.status}`);
+      const existing = await sbFetchAll("money_investments", "select=id");
+      const list = store.moneyInvestments || [];
+      const keepIds = new Set(list.map(h => h.id));
+      if (list.length) {
+        await sbUpsertChunks("money_investments", list.map(h => ({
+          user_id: ghCfg.userId, id: h.id, section: h.section || "Mutual Funds", name: h.name || "",
+          platform: h.platform || "", folio_or_acct: h.folioOrAcct || "",
+          invested: Number(h.invested || 0), current_value: Number(h.currentValue || 0),
+          monthly_sip: Number(h.monthlySip || 0), interest_rate: h.interestRate || "",
+          maturity_date: h.maturityDate || "", notes: h.notes || "", updated_on: h.updatedAt || "",
+          contributions: Array.isArray(h.contributions) ? h.contributions : []
+        })), "user_id,id");
+      }
+      for (const ex of existing) {
+        if (!keepIds.has(ex.id)) await sbRest(`money_investments?id=eq.${encodeURIComponent(ex.id)}`, { method: "DELETE" });
+      }
       clearPendingSync("investments");
     } catch (err) {
       markPendingSync("investments");
@@ -4275,67 +4426,41 @@
     }
   }
 
-  // Fetch & commit Goals & Chunking tree (data/goals.json) — SHA-cached & non-blocking
-  let goalsFileSha = undefined; // undefined = unknown, null = doesn't exist yet, string = latest sha
+  let goalsFileSha = undefined;
   let goalsSyncTimer = null;
   let goalsSyncInFlight = false;
   let goalsSyncPendingMsg = null;
 
   async function fetchRemoteGoals() {
-    const r = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/goals.json?ref=${encodeURIComponent(ghCfg.branch)}`);
-    if (r.status === 404) {
-      goalsFileSha = null;
-      return { exists: false, sha: null, goals: null };
-    }
-    if (!r.ok) throw new Error((r.data && r.data.message) || `Goals HTTP ${r.status}`);
-    goalsFileSha = r.data.sha || null;
-    let raw = "";
-    if (r.data.content) raw = base64ToUtf8(r.data.content);
-    else if (r.data.sha) {
-      const b = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/git/blobs/${r.data.sha}`);
-      if (!b.ok) throw new Error((b.data && b.data.message) || `Goals Blob HTTP ${b.status}`);
-      raw = base64ToUtf8(b.data.content);
-    }
-    const parsed = raw ? JSON.parse(raw) : {};
-    return {
-      exists: true,
-      sha: r.data.sha,
-      goals: Array.isArray(parsed.goals) ? parsed.goals : []
-    };
+    const rows = await sbFetchAll("goals", "select=*&order=created_at.desc");
+    const goals = rows.map(g => ({
+      id: g.id, title: g.title || "", description: g.description || "", category: g.category || "",
+      horizon: g.horizon || "Quarterly", priority: g.priority || "Medium", status: g.status || "Active",
+      startDate: g.start_date || "", targetDate: g.target_date || "",
+      targetHours: Number(g.target_hours || 0), createdAt: g.created_at || "",
+      weeklyChunks: Array.isArray(g.weekly_chunks) ? g.weekly_chunks : []
+    }));
+    return { exists: rows.length > 0, sha: null, goals };
   }
 
-  async function saveGoalsToGitHub(commitMsg, retryLeft, forceFreshSha) {
-    const tries = retryLeft === undefined ? 1 : retryLeft;
+  async function saveGoalsToGitHub(commitMsg) {
     persistLocal();
     if (!ghCfg || !ghConnected) return;
     try {
-      let sha = goalsFileSha;
-      if (forceFreshSha || sha === undefined) {
-        const remote = await fetchRemoteGoals();
-        sha = remote.sha;
+      const existing = await sbFetchAll("goals", "select=id");
+      const list = store.goals || [];
+      const keepIds = new Set(list.map(g => g.id));
+      if (list.length) {
+        await sbUpsertChunks("goals", list.map(g => ({
+          user_id: ghCfg.userId, id: g.id, title: g.title || "", description: g.description || "",
+          category: g.category || "", horizon: g.horizon || "Quarterly", priority: g.priority || "Medium",
+          status: g.status || "Active", start_date: g.startDate || "", target_date: g.targetDate || "",
+          target_hours: Number(g.targetHours || 0), created_at: g.createdAt || "",
+          weekly_chunks: Array.isArray(g.weeklyChunks) ? g.weeklyChunks : []
+        })), "user_id,id");
       }
-      const outObj = {
-        schemaVersion: 1,
-        updatedAt: new Date().toISOString(),
-        goals: store.goals
-      };
-      const body = {
-        message: commitMsg || "Update goals & chunks",
-        content: utf8ToBase64(JSON.stringify(outObj, null, 2) + "\n"),
-        branch: ghCfg.branch
-      };
-      if (sha) body.sha = sha;
-      const res = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data/goals.json`, {
-        method: "PUT",
-        body: JSON.stringify(body)
-      });
-      if ((res.status === 409 || res.status === 422) && tries > 0) {
-        goalsFileSha = undefined;
-        return saveGoalsToGitHub(commitMsg, tries - 1, true);
-      }
-      if (!res.ok) throw new Error((res.data && res.data.message) || `Goals HTTP ${res.status}`);
-      if (res.data && res.data.content && res.data.content.sha) {
-        goalsFileSha = res.data.content.sha;
+      for (const ex of existing) {
+        if (!keepIds.has(ex.id)) await sbRest(`goals?id=eq.${encodeURIComponent(ex.id)}`, { method: "DELETE" });
       }
       clearPendingSync("goals");
     } catch (err) {
@@ -4353,8 +4478,8 @@
       while (goalsSyncPendingMsg) {
         const msg = goalsSyncPendingMsg;
         goalsSyncPendingMsg = null;
-        if (metaEl) metaEl.textContent = "Syncing goals to GitHub...";
-        await saveGoalsToGitHub(msg, 1, false);
+        if (metaEl) metaEl.textContent = "Syncing goals to Neon Postgres...";
+        await saveGoalsToGitHub(msg);
       }
     } finally {
       goalsSyncInFlight = false;
@@ -4362,7 +4487,6 @@
     }
   }
 
-  // Non-blocking save: writes localStorage immediately and batches rapid edits into 1 background GitHub commit
   function queueGoalsSync(commitMsg) {
     persistLocal();
     if (!ghCfg || !ghConnected) return;
@@ -4371,7 +4495,7 @@
     goalsSyncTimer = setTimeout(() => {
       goalsSyncTimer = null;
       drainGoalsSyncQueue();
-    }, 650);
+    }, 550);
   }
 
   function getCategoryColor(name) {
@@ -4387,7 +4511,6 @@
       const nm = String(c.name || "").trim();
       if (nm && !seen.has(nm.toLowerCase())) { seen.add(nm.toLowerCase()); out.push(nm); }
     });
-    // Also include any historical categories present in logs
     Object.values(store.logsMap).forEach(r => {
       const nm = String(r.category || "").trim();
       if (nm && !seen.has(nm.toLowerCase())) { seen.add(nm.toLowerCase()); out.push(nm); }
@@ -4397,14 +4520,12 @@
 
   function refreshCategoryDropdowns() {
     const names = getCategoryNames();
-    // Bulk Fill Category select
     const bfCat = document.getElementById("bfCat");
     if (bfCat) {
       const prev = bfCat.value;
       bfCat.innerHTML = `<option value="">Category</option>` + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
       if (names.includes(prev)) bfCat.value = prev;
     }
-    // Main Dashboard Category select
     const fCat = document.getElementById("fCategory");
     if (fCat) {
       const prev = ui.category;
@@ -4413,7 +4534,6 @@
         + `<option value="__none__">Uncategorized</option>`;
       fCat.value = (prev === "all" || prev === "__none__" || names.includes(prev)) ? prev : "all";
     }
-    // Task Dashboard Category select
     const tdCat = document.getElementById("tdCatSelect");
     if (tdCat) {
       const prev = tdState.category;
@@ -4422,7 +4542,6 @@
         + `<option value="__none__">Uncategorized</option>`;
       tdCat.value = (prev === "all" || prev === "__none__" || names.includes(prev)) ? prev : "all";
     }
-    // Goals page Category filter & Goal modal Category select
     const gCat = document.getElementById("gCatFilter");
     if (gCat) {
       const prev = goalState.category;
@@ -4437,65 +4556,72 @@
     }
   }
 
-  // Conflict-safe merge & commit for one year file (retries once automatically on 409)
-  async function commitYearPatch(year, applyPatchFn, commitMsg, retryLeft) {
-    const tries = retryLeft === undefined ? 1 : retryLeft;
-    const remote = await fetchRemoteYearFile(year);
-    const merged = remote.content;
+  async function commitYearPatch(year, applyPatchFn, commitMsg) {
+    const yr = Number(year);
+    const remote = await fetchRemoteYearFile(yr);
+    const beforeLogs = Object.assign({}, remote.content.logs);
+    const beforeRefs = Object.assign({}, remote.content.reflections);
+    const beforeWks = Object.assign({}, remote.content.weeklyGoals);
+
+    const merged = {
+      logs: Object.assign({}, beforeLogs),
+      reflections: Object.assign({}, beforeRefs),
+      weeklyGoals: Object.assign({}, beforeWks)
+    };
     applyPatchFn(merged);
 
-    // Build cleanly sorted JSON so Git diffs stay readable and tiny
-    const sortedLogs = {};
-    Object.keys(merged.logs).sort().forEach(k => { sortedLogs[k] = merged.logs[k]; });
-    const sortedRefs = {};
-    Object.keys(merged.reflections).sort().forEach(k => { sortedRefs[k] = merged.reflections[k]; });
-    const sortedGoals = {};
-    Object.keys(merged.weeklyGoals).sort().forEach(k => { sortedGoals[k] = merged.weeklyGoals[k]; });
-
-    const outObj = {
-      schemaVersion: 1,
-      year: Number(year),
-      updatedAt: new Date().toISOString(),
-      logs: sortedLogs,
-      reflections: sortedRefs,
-      weeklyGoals: sortedGoals
-    };
-    const encoded = utf8ToBase64(JSON.stringify(outObj, null, 2) + "\n");
-    const body = {
-      message: commitMsg,
-      content: encoded,
-      branch: ghCfg.branch
-    };
-    if (remote.sha) body.sha = remote.sha;
-
-    const filePath = `data/${year}.json`;
-    const putRes = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/${filePath}`, {
-      method: "PUT",
-      body: JSON.stringify(body)
+    const logsToUpsert = [];
+    Object.entries(merged.logs).forEach(([k, e]) => {
+      if (!e || !e.date || !e.slot) return;
+      if (!beforeLogs[k] || JSON.stringify(beforeLogs[k]) !== JSON.stringify(e)) {
+        logsToUpsert.push(mapLogAppToRow(e));
+      }
     });
+    const logsToDelete = Object.keys(beforeLogs).filter(k => !(k in merged.logs));
+    if (logsToUpsert.length) await sbUpsertChunks("time_logs", logsToUpsert, "user_id,date,slot");
+    for (const k of logsToDelete) {
+      const [dt, sl] = k.split("|");
+      await sbRest(`time_logs?date=eq.${encodeURIComponent(dt)}&slot=eq.${encodeURIComponent(sl)}`, { method: "DELETE" });
+    }
 
-    if (putRes.status === 409 && tries > 0) {
-      return commitYearPatch(year, applyPatchFn, commitMsg, tries - 1);
+    const refsToUpsert = [];
+    Object.entries(merged.reflections).forEach(([dt, r]) => {
+      if (!beforeRefs[dt] || JSON.stringify(beforeRefs[dt]) !== JSON.stringify(r)) {
+        refsToUpsert.push({
+          user_id: ghCfg.userId, date: dt, year: Number(dt.slice(0, 4)), year_month: dt.slice(0, 7),
+          happy: r.happy || "", takeaway: r.takeaway || ""
+        });
+      }
+    });
+    const refsToDelete = Object.keys(beforeRefs).filter(dt => !(dt in merged.reflections));
+    if (refsToUpsert.length) await sbUpsertChunks("reflections", refsToUpsert, "user_id,date");
+    for (const dt of refsToDelete) {
+      await sbRest(`reflections?date=eq.${encodeURIComponent(dt)}`, { method: "DELETE" });
     }
-    if (!putRes.ok) {
-      throw new Error((putRes.data && putRes.data.message) || `GitHub commit failed (${putRes.status})`);
+
+    const wksToUpsert = [];
+    Object.entries(merged.weeklyGoals).forEach(([wk, g]) => {
+      if (beforeWks[wk] !== g) {
+        wksToUpsert.push({ user_id: ghCfg.userId, week_key: wk, year: Number(wk.slice(0, 4)), goal: g || "" });
+      }
+    });
+    const wksToDelete = Object.keys(beforeWks).filter(wk => !(wk in merged.weeklyGoals));
+    if (wksToUpsert.length) await sbUpsertChunks("weekly_goals", wksToUpsert, "user_id,week_key");
+    for (const wk of wksToDelete) {
+      await sbRest(`weekly_goals?week_key=eq.${encodeURIComponent(wk)}`, { method: "DELETE" });
     }
-    yearShas[String(year)] = putRes.data && putRes.data.content ? putRes.data.content.sha : null;
-    // Update local in-memory store with any other-device records merged in for that year
-    mergeYearIntoStore(outObj);
-    return outObj;
+
+    mergeYearIntoStore(merged);
+    logsToDelete.forEach(k => { delete store.logsMap[k]; });
+    refsToDelete.forEach(dt => { delete store.reflections[dt]; });
+    wksToDelete.forEach(wk => { delete store.weeklyGoals[wk]; });
+    return merged;
   }
 
   function mergeYearIntoStore(yearData) {
-    Object.keys(yearData.logs || {}).forEach(k => {
-      store.logsMap[k] = yearData.logs[k];
-    });
-    Object.keys(yearData.reflections || {}).forEach(d => {
-      store.reflections[d] = yearData.reflections[d];
-    });
-    Object.keys(yearData.weeklyGoals || {}).forEach(wk => {
-      store.weeklyGoals[wk] = yearData.weeklyGoals[wk];
-    });
+    Object.keys(yearData.logs || {}).forEach(k => { store.logsMap[k] = yearData.logs[k]; });
+    Object.keys(yearData.reflections || {}).forEach(d => { store.reflections[d] = yearData.reflections[d]; });
+    Object.keys(yearData.weeklyGoals || {}).forEach(wk => { store.weeklyGoals[wk] = yearData.weeklyGoals[wk]; });
   }
 
   function showModalMsg(text, kind) {
@@ -4510,37 +4636,40 @@
     const meta = document.getElementById("syncMeta");
     const btnCloud = document.getElementById("btnCloudModal");
     const connBox = document.getElementById("connectedActions");
+    const authFields = document.getElementById("authFieldsWrap");
     const histLink = document.getElementById("repoHistoryLink");
     const cnt = Object.keys(store.logsMap).length;
+    if (histLink) histLink.style.display = "none";
 
     const pendCnt = typeof getPendingSyncCount === "function" ? getPendingSyncCount() : 0;
     const archivedCnt = typeof vaultState !== "undefined"
       ? [...vaultState.availableLogYears].filter(y => !vaultState.loadedLogYears.has(y)).length
       : 0;
-    if (ghCfg && ghConnected) {
-      const slug = `${ghCfg.owner}/${ghCfg.repo}`;
+
+    if (ghCfg && ghConnected && ghCfg.userId) {
       dot.className = pendCnt > 0 ? "status-dot" : "status-dot cloud";
       meta.textContent = pendCnt > 0
-        ? `⚠ ${pendCnt} unsynced offline change(s) — click Sync Now · ${cnt} slots`
-        : `GitHub Synced (${slug}) · ${cnt} slots${archivedCnt > 0 ? " (+" + archivedCnt + " archived yr)" : ""}`;
-      btnCloud.textContent = pendCnt > 0 ? `Sync (${pendCnt})` : "GitHub ✓";
-      connBox.style.display = "block";
-      document.getElementById("lblRepoSlug").textContent = `${slug} (${ghCfg.branch})`;
-      histLink.href = `https://github.com/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/commits/${encodeURIComponent(ghCfg.branch)}`;
-      histLink.style.display = "inline-flex";
+        ? `⚠ ${pendCnt} unsynced offline change(s) — click Sync Now · ${ghCfg.email}`
+        : `Neon Postgres (${ghCfg.email}) · ${cnt} slots${archivedCnt > 0 ? " (+" + archivedCnt + " archived yr)" : ""}`;
+      btnCloud.textContent = pendCnt > 0 ? `Sync (${pendCnt})` : "Neon ✓";
+      if (connBox) connBox.style.display = "block";
+      if (authFields) authFields.style.display = "none";
+      const lbl = document.getElementById("lblRepoSlug");
+      if (lbl) lbl.textContent = `${ghCfg.email} (Neon Serverless Postgres)`;
     } else {
       dot.className = "status-dot";
-      meta.textContent = `Offline Local Mode · ${cnt} slots (click GitHub Sync to connect private repo)`;
-      btnCloud.textContent = "GitHub Sync";
-      connBox.style.display = "none";
-      histLink.style.display = "none";
+      meta.textContent = `Offline Local Mode · ${cnt} slots (click Neon Login to connect)`;
+      btnCloud.textContent = "Neon Login";
+      if (connBox) connBox.style.display = "none";
+      if (authFields) authFields.style.display = "block";
     }
   }
 
   // ==================== FUTURE-SAFE INDEXEDDB VAULT + LAZY YEAR LOADER ====================
-  const VAULT_DB_NAME = "TimeTrackerVaultDB_v1";
+  function getVaultDbName() { return "TimeTrackerNeonVault_" + currentUserId(); }
   const VAULT_STORE_NAME = "vault";
   let _vaultDbPromise = null;
+  let _vaultDbNameOpen = "";
 
   const vaultState = {
     engine: "IndexedDB",
@@ -4562,7 +4691,9 @@
   };
 
   function openVaultDB() {
-    if (_vaultDbPromise) return _vaultDbPromise;
+    const wantName = getVaultDbName();
+    if (_vaultDbPromise && _vaultDbNameOpen === wantName) return _vaultDbPromise;
+    _vaultDbNameOpen = wantName;
     _vaultDbPromise = new Promise((resolve, reject) => {
       if (typeof indexedDB === "undefined") {
         vaultState.engine = "localStorage (fallback)";
@@ -4570,7 +4701,7 @@
         return;
       }
       try {
-        const req = indexedDB.open(VAULT_DB_NAME, 1);
+        const req = indexedDB.open(wantName, 1);
         req.onupgradeneeded = () => {
           const db = req.result;
           if (!db.objectStoreNames.contains(VAULT_STORE_NAME)) {
@@ -4899,49 +5030,35 @@
   }
 
   async function loadFromGitHub() {
-    if (!ghCfg) { await loadFromLocal(); return; }
-    document.getElementById("syncMeta").textContent = "Syncing from GitHub...";
+    if (!ghCfg || !ghCfg.authUrl || !ghCfg.dataApiUrl) { await loadFromLocal(); return; }
+    document.getElementById("syncMeta").textContent = "Waking Neon Postgres & syncing...";
     try {
-      // Load local IndexedDB first so the UI is instant & any pending offline edits are preserved
       await loadFromLocal(true);
-
-      // Verify repo access first
-      const repoCheck = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}`);
-      if (!repoCheck.ok) {
-        const msg = (repoCheck.data && repoCheck.data.message) || `Cannot access repo (HTTP ${repoCheck.status})`;
-        throw new Error(msg);
-      }
-
+      await ensureValidAccessToken();
       ghConnected = true;
 
-      // Flush any unsynced offline changes safely BEFORE pulling latest so offline edits are never lost
       if (getPendingSyncCount() > 0) {
-        document.getElementById("syncMeta").textContent = "Uploading offline changes to GitHub...";
+        document.getElementById("syncMeta").textContent = "Uploading offline changes to Neon...";
         await retryPendingSync();
       }
 
-      // List data/ folder for yearly YYYY.json & money_YYYY.json files (1 tiny API call)
-      const dirRes = await ghRequest(`/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/data?ref=${encodeURIComponent(ghCfg.branch)}`);
-      const yearFiles = [];
-      const moneyYearFiles = [];
-      if (dirRes.status !== 404) {
-        if (!dirRes.ok) throw new Error((dirRes.data && dirRes.data.message) || `GitHub HTTP ${dirRes.status}`);
-        if (Array.isArray(dirRes.data)) {
-          dirRes.data.forEach(item => {
-            const nm = String(item.name || "");
-            const m = nm.match(/^(\d{4})\.json$/);
-            if (m) yearFiles.push(m[1]);
-            const mm = nm.match(/^money_(\d{4})\.json$/);
-            if (mm) moneyYearFiles.push(mm[1]);
-          });
+      let yearFiles = [];
+      let moneyYearFiles = [];
+      try {
+        const rpcRes = await sbRest("rpc/get_available_years", { method: "POST", body: "{}" });
+        if (rpcRes.data) {
+          yearFiles = (rpcRes.data.log_years || []).map(String);
+          moneyYearFiles = (rpcRes.data.money_years || []).map(String);
         }
+      } catch (e) {
+        const cy = new Date().getFullYear();
+        yearFiles = [String(cy - 1), String(cy)];
+        moneyYearFiles = [String(cy - 1), String(cy)];
       }
 
-      // Register ALL available remote years (so year dropdowns show all decades, while RAM stays lean!)
       yearFiles.forEach(y => vaultState.availableLogYears.add(y));
       moneyYearFiles.forEach(y => vaultState.availableMoneyYears.add(y));
 
-      // Fetch core lightweight metadata files concurrently
       const [remoteSettings, remoteGoals, remoteRecs, remoteAccts, remoteInvs] = await Promise.all([
         fetchRemoteSettings().catch(() => null),
         fetchRemoteGoals().catch(() => null),
@@ -4950,59 +5067,30 @@
         fetchRemoteMoneyInvestments().catch(() => null)
       ]);
 
-      if (remoteSettings) {
-        if (remoteSettings.categories && remoteSettings.categories.length) {
-          store.categories = remoteSettings.categories;
-        } else if (!store.categories || !store.categories.length) {
-          store.categories = DEFAULT_CATEGORIES.map(c => Object.assign({}, c));
-        }
-        if (remoteSettings.moneyCategories && remoteSettings.moneyCategories.length) {
-          store.moneyCategories = remoteSettings.moneyCategories;
-        } else if (!store.moneyCategories || !store.moneyCategories.length) {
-          store.moneyCategories = DEFAULT_MONEY_CATEGORIES.map(c => Object.assign({}, c));
-        }
+      if (remoteSettings && remoteSettings.exists) {
+        if (remoteSettings.categories && remoteSettings.categories.length) store.categories = remoteSettings.categories;
+        if (remoteSettings.moneyCategories && remoteSettings.moneyCategories.length) store.moneyCategories = remoteSettings.moneyCategories;
         ensureMoneyLentCategory();
       }
-      if (remoteGoals && remoteGoals.exists && Array.isArray(remoteGoals.goals)) {
-        store.goals = remoteGoals.goals;
-      }
-      if (remoteRecs && remoteRecs.exists && Array.isArray(remoteRecs.receivables)) {
-        store.moneyReceivables = remoteRecs.receivables;
-      }
-      if (remoteAccts && remoteAccts.exists && remoteAccts.accounts && (remoteAccts.accounts.banks.length || remoteAccts.accounts.cards.length)) {
-        store.moneyAccounts = normalizeMoneyAccounts(remoteAccts.accounts);
-      }
-      if (remoteInvs && remoteInvs.exists && Array.isArray(remoteInvs.investments)) {
-        store.moneyInvestments = remoteInvs.investments;
-      }
+      if (remoteGoals && remoteGoals.exists) store.goals = remoteGoals.goals;
+      if (remoteRecs && remoteRecs.exists) store.moneyReceivables = remoteRecs.receivables;
+      if (remoteAccts && remoteAccts.exists) store.moneyAccounts = normalizeMoneyAccounts(remoteAccts.accounts);
+      if (remoteInvs && remoteInvs.exists) store.moneyInvestments = remoteInvs.investments;
 
-      if (yearFiles.length === 0 && moneyYearFiles.length === 0) {
-        // Brand-new empty private repo — keep any local entries ready to save/push
-        refreshCategoryDropdowns();
-        refreshMoneyCategoryDropdowns();
-        updateCloudUI();
-        renderCurrentView();
-        return;
-      }
-
-      // 80-Year Performance Strategy: At startup, fetch ONLY the latest 2 years (+ any year currently active in UI)
       const recentMoneyYears = getRecentStartupYears(moneyYearFiles);
       const recentLogYears = getRecentStartupYears(yearFiles);
 
       if (recentMoneyYears.length > 0) {
-        try {
-          const loadedMoney = await Promise.all(recentMoneyYears.map(yr => fetchRemoteMoneyYearFile(yr).then(res => ({ yr, res }))));
-          // Replace entries for fetched years while preserving any other loaded historical years
-          const fetchedMonSet = new Set(recentMoneyYears);
-          Object.keys(store.moneyTxns || {}).forEach(id => {
-            const tx = store.moneyTxns[id];
-            if (tx && tx.date && fetchedMonSet.has(tx.date.slice(0, 4))) delete store.moneyTxns[id];
-          });
-          loadedMoney.forEach(({ yr, res }) => {
-            vaultState.loadedMoneyYears.add(yr);
-            Object.entries(res.transactions || {}).forEach(([id, tx]) => { store.moneyTxns[id] = tx; });
-          });
-        } catch (e) {}
+        const loadedMoney = await Promise.all(recentMoneyYears.map(yr => fetchRemoteMoneyYearFile(yr).then(res => ({ yr, res }))));
+        const fetchedMonSet = new Set(recentMoneyYears);
+        Object.keys(store.moneyTxns || {}).forEach(id => {
+          const tx = store.moneyTxns[id];
+          if (tx && tx.date && fetchedMonSet.has(tx.date.slice(0, 4))) delete store.moneyTxns[id];
+        });
+        loadedMoney.forEach(({ yr, res }) => {
+          vaultState.loadedMoneyYears.add(yr);
+          Object.entries(res.transactions || {}).forEach(([id, tx]) => { store.moneyTxns[id] = tx; });
+        });
       }
 
       if (recentLogYears.length > 0) {
@@ -5012,14 +5100,9 @@
           const v = store.logsMap[k];
           if (v && v.date && fetchedLogSet.has(v.date.slice(0, 4))) delete store.logsMap[k];
         });
-        Object.keys(store.reflections).forEach(d => {
-          if (fetchedLogSet.has(d.slice(0, 4))) delete store.reflections[d];
-        });
-        Object.keys(store.weeklyGoals).forEach(wk => {
-          if (fetchedLogSet.has(wk.slice(0, 4))) delete store.weeklyGoals[wk];
-        });
+        Object.keys(store.reflections).forEach(d => { if (fetchedLogSet.has(d.slice(0, 4))) delete store.reflections[d]; });
+        Object.keys(store.weeklyGoals).forEach(wk => { if (fetchedLogSet.has(wk.slice(0, 4))) delete store.weeklyGoals[wk]; });
         loadedYears.forEach(({ yr, res }) => {
-          yearShas[yr] = res.sha;
           vaultState.loadedLogYears.add(yr);
           mergeYearIntoStore(res.content);
         });
@@ -5035,28 +5118,19 @@
       renderVaultHealthUI();
     } catch (err) {
       ghConnected = false;
-      toast("Offline / GitHub sync error: " + err.message);
+      toast("Offline / Neon sync notice: " + err.message);
       await loadFromLocal();
       updateCloudUI();
     }
   }
 
   async function pushAllLocalToGitHub(commitLabel) {
-    if (!ghCfg || !ghConnected) {
-      throw new Error("Connect GitHub first.");
-    }
-    // Group all local logs, reflections, and weekly goals by year
+    if (!ghCfg || !ghConnected) throw new Error("Sign in to Neon first.");
     const yearsSet = new Set();
     Object.values(store.logsMap).forEach(e => { if (e && e.date) yearsSet.add(e.date.slice(0, 4)); });
     Object.keys(store.reflections).forEach(d => { if (d) yearsSet.add(d.slice(0, 4)); });
     Object.keys(store.weeklyGoals).forEach(wk => { if (wk) yearsSet.add(wk.slice(0, 4)); });
-
     const years = [...yearsSet].filter(y => /^\d{4}$/.test(y)).sort();
-    const hasMoney = Object.keys(store.moneyTxns || {}).length > 0 || (store.moneyReceivables && store.moneyReceivables.length > 0) || (store.moneyInvestments && store.moneyInvestments.length > 0) || (store.goals && store.goals.length > 0);
-    if (!years.length && !hasMoney) {
-      toast("No entries to upload yet.");
-      return 0;
-    }
 
     for (const yr of years) {
       await commitYearPatch(yr, merged => {
@@ -5069,42 +5143,66 @@
         Object.entries(store.weeklyGoals).forEach(([wk, g]) => {
           if (wk.startsWith(yr + "-")) merged.weeklyGoals[wk] = g;
         });
-      }, `${commitLabel || "Sync local data"} (${yr})`);
+      }, `Push year ${yr}`);
     }
-    await saveCategoriesToGitHub("Sync task categories");
-    if (store.goals && store.goals.length) await saveGoalsToGitHub("Sync goals & chunks");
+    await saveCategoriesToGitHub("Push categories");
+    await saveGoalsToGitHub("Push goals");
     const mYears = [...new Set(Object.values(store.moneyTxns || {}).map(t => t && t.date ? t.date.slice(0, 4) : "").filter(y => /^\d{4}$/.test(y)))].sort();
     for (const my of mYears) {
       await commitMoneyYearPatch(my, merged => {
         Object.entries(store.moneyTxns).forEach(([id, tx]) => {
           if (tx && tx.date && tx.date.startsWith(my + "-")) merged[id] = tx;
         });
-      }, `${commitLabel || "Sync money data"} (${my})`);
+      }, `Push money ${my}`);
     }
-    if (store.moneyReceivables && store.moneyReceivables.length) await saveReceivablesToGitHub("Sync money receivables");
-    await saveMoneyAccountsToGitHub("Sync bank accounts & credit cards");
-    if (store.moneyInvestments && store.moneyInvestments.length) await saveMoneyInvestmentsToGitHub("Sync investment portfolio");
+    await saveReceivablesToGitHub("Push receivables");
+    await saveMoneyAccountsToGitHub("Push accounts");
+    await saveMoneyInvestmentsToGitHub("Push investments");
+
     clearPendingSync("all");
     persistLocal({ allLoaded: true });
     populateYearFilter();
+    populateMoneyPeriodSelects();
     refreshCategoryDropdowns();
     updateCloudUI();
     renderCurrentView();
     return years.length;
   }
 
+  function resetInMemoryStore() {
+    store.logsMap = {};
+    store.reflections = {};
+    store.weeklyGoals = {};
+    store.categories = DEFAULT_CATEGORIES.map(c => Object.assign({}, c));
+    store.goals = [];
+    store.moneyCategories = DEFAULT_MONEY_CATEGORIES.map(c => Object.assign({}, c));
+    store.moneyTxns = {};
+    store.moneyReceivables = [];
+    store.moneyAccounts = cloneDefaultAccounts();
+    store.moneyInvestments = [];
+    vaultState.availableLogYears.clear();
+    vaultState.loadedLogYears.clear();
+    vaultState.availableMoneyYears.clear();
+    vaultState.loadedMoneyYears.clear();
+    vaultState.pendingSync = { logYears: [], moneyYears: [], goals: false, accounts: false, investments: false, receivables: false, categories: false };
+    _vaultDbPromise = null;
+    _vaultDbNameOpen = "";
+  }
+
   async function initApp() {
     ghCfg = getSavedConfig();
     if (ghCfg) {
-      document.getElementById("inpGhOwner").value = ghCfg.owner;
-      document.getElementById("inpGhRepo").value = ghCfg.repo;
-      document.getElementById("inpGhBranch").value = ghCfg.branch;
-      document.getElementById("inpGhToken").value = ghCfg.token;
-      await loadFromGitHub();
-    } else {
-      await loadFromLocal();
-      updateCloudUI();
+      document.getElementById("inpNeonAuthUrl").value = ghCfg.authUrl || "";
+      document.getElementById("inpNeonDataUrl").value = ghCfg.dataApiUrl || "";
+      document.getElementById("inpNeonEmail").value = ghCfg.email || "";
+      document.getElementById("inpNeonName").value = ghCfg.name || "";
+      if (ghCfg.userId && (ghCfg.jwt || ghCfg.sessionToken)) {
+        await loadFromGitHub();
+        return;
+      }
     }
+    await loadFromLocal();
+    updateCloudUI();
   }
 
   // ==================== LOCAL STORE (SHARDED INDEXEDDB VAULT) ====================
@@ -5477,74 +5575,116 @@
     cmpTab: "monthly"           // "monthly" | "yearly"
   };
 
-  // Modal Events
+  // Modal Events (Neon Managed Better Auth + Vault Controls)
   const modal = document.getElementById("cloudModal");
   document.getElementById("btnCloudModal").addEventListener("click", () => { showModalMsg("", ""); renderVaultHealthUI(); modal.classList.add("open"); });
   document.getElementById("btnCloseModal").addEventListener("click", () => modal.classList.remove("open"));
   modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
 
-  document.getElementById("btnSaveCfg").addEventListener("click", async () => {
-    const owner = document.getElementById("inpGhOwner").value.trim();
-    const repo = document.getElementById("inpGhRepo").value.trim();
-    const branch = document.getElementById("inpGhBranch").value.trim() || "main";
-    const token = document.getElementById("inpGhToken").value.trim();
-    if (!owner || !repo || !token) {
-      showModalMsg("Please fill in your GitHub Username, Private Data Repo Name, and Personal Access Token.", "err");
+  async function doNeonAuth(mode) {
+    const authUrl = document.getElementById("inpNeonAuthUrl").value.trim().replace(/\/+$/, "");
+    const dataApiUrl = document.getElementById("inpNeonDataUrl").value.trim().replace(/\/+$/, "");
+    const name = document.getElementById("inpNeonName").value.trim();
+    const email = document.getElementById("inpNeonEmail").value.trim();
+    const password = document.getElementById("inpNeonPass").value;
+    if (!authUrl || !dataApiUrl) {
+      showModalMsg("Paste both your Neon Auth URL and Neon Data API URL from Neon Console.", "err");
       return;
     }
-    ghCfg = { owner, repo, branch, token };
-    showModalMsg("Testing connection to " + owner + "/" + repo + "...", "ok");
+    if (!email || !password || password.length < 8) {
+      showModalMsg("Enter a valid email and password (Neon Better Auth requires at least 8 characters).", "err");
+      return;
+    }
+    ghCfg = { authUrl, dataApiUrl, jwt: "", sessionToken: "", expiresAt: 0, userId: "", email, name: name || email.split("@")[0] };
+    showModalMsg(mode === "signup" ? "Creating Neon account..." : "Signing in to Neon...", "ok");
     try {
-      const check = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`);
-      if (!check.ok) {
-        ghConnected = false;
-        const msg = check.status === 401 ? "Invalid token (401 Unauthorized). Check your Personal Access Token."
-          : check.status === 404 ? `Repository '${owner}/${repo}' not found or token lacks access to it.`
-          : ((check.data && check.data.message) || `GitHub HTTP ${check.status}`);
-        showModalMsg(msg, "err");
-        return;
+      const endpoint = mode === "signup" ? "sign-up/email" : "sign-in/email";
+      const body = mode === "signup"
+        ? { email, password, name: ghCfg.name }
+        : { email, password };
+      const r = await neonAuthFetch(endpoint, "POST", body);
+
+      resetInMemoryStore();
+      if (r.headerSessTok) ghCfg.sessionToken = r.headerSessTok;
+      if (r.data && r.data.token && !ghCfg.sessionToken) ghCfg.sessionToken = r.data.token;
+      if (r.data && r.data.user) {
+        ghCfg.userId = String(r.data.user.id || "");
+        ghCfg.email = String(r.data.user.email || email);
+        ghCfg.name = String(r.data.user.name || ghCfg.name);
       }
-      localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(ghCfg));
+      if (r.headerJwt) applyNeonJwt(r.headerJwt);
+      saveNeonConfig();
+
+      // Retrieve fresh 15-min JWT via /get-session or /token
+      await ensureValidAccessToken(true);
       ghConnected = true;
+      document.getElementById("inpNeonPass").value = "";
       await loadFromGitHub();
-      showModalMsg(`Connected to ${owner}/${repo}! Your device is now synced.`, "ok");
-      toast("Connected to GitHub Private Repo!");
+      showModalMsg(`Signed in as ${ghCfg.email}! Your data is isolated in Neon Postgres via RLS.`, "ok");
+      toast(`Welcome, ${ghCfg.name || ghCfg.email}!`);
     } catch (err) {
       ghConnected = false;
-      showModalMsg("Connection failed: " + err.message, "err");
+      showModalMsg("Neon Auth error: " + err.message, "err");
     }
+  }
+
+  document.getElementById("btnNeonSignIn").addEventListener("click", () => doNeonAuth("signin"));
+  document.getElementById("btnNeonSignUp").addEventListener("click", () => doNeonAuth("signup"));
+
+  document.getElementById("btnNeonSignOut").addEventListener("click", async () => {
+    if (ghCfg && ghCfg.authUrl) {
+      try { await neonAuthFetch("sign-out", "POST", {}); } catch (e) {}
+    }
+    if (ghCfg) {
+      ghCfg.jwt = ""; ghCfg.sessionToken = ""; ghCfg.expiresAt = 0; ghCfg.userId = "";
+      saveNeonConfig();
+    }
+    ghConnected = false;
+    resetInMemoryStore();
+    await loadFromLocal();
+    updateCloudUI();
+    renderVaultHealthUI();
+    showModalMsg("Signed out cleanly. Local in-memory state cleared for safe multi-user switching.", "ok");
+    toast("Signed out cleanly.");
   });
 
-  document.getElementById("btnClearCfg").addEventListener("click", () => {
+  document.getElementById("btnClearCfg").addEventListener("click", async () => {
     localStorage.removeItem(LOCAL_CFG_KEY);
-    ghCfg = null; ghConnected = false; goalsFileSha = undefined;
-    document.getElementById("inpGhToken").value = "";
-    showModalMsg("Disconnected. App is now in Offline Local Mode.", "ok");
+    ghCfg = null; ghConnected = false;
+    document.getElementById("inpNeonAuthUrl").value = "";
+    document.getElementById("inpNeonDataUrl").value = "";
+    document.getElementById("inpNeonName").value = "";
+    document.getElementById("inpNeonEmail").value = "";
+    document.getElementById("inpNeonPass").value = "";
+    resetInMemoryStore();
+    await loadFromLocal();
     updateCloudUI();
+    renderVaultHealthUI();
+    showModalMsg("Cleared Neon URLs. Running in Offline Local Mode.", "ok");
   });
 
   document.getElementById("btnPushLocal").addEventListener("click", async () => {
     try {
-      showModalMsg("Uploading local entries to GitHub...", "ok");
-      const n = await pushAllLocalToGitHub("Upload local data");
-      showModalMsg(`Synced ${n} yearly file(s) to GitHub!`, "ok");
-      toast("Uploaded all local data to GitHub!");
+      showModalMsg("Pushing all local data to Neon PostgreSQL...", "ok");
+      const n = await pushAllLocalToGitHub("Push local data");
+      showModalMsg(`Synced ${n} year(s) + all accounts, goals, and investments to Neon!`, "ok");
+      toast("Uploaded all local data to Neon PostgreSQL!");
     } catch (err) {
       showModalMsg("Upload error: " + err.message, "err");
     }
   });
 
   document.getElementById("btnPullCloud").addEventListener("click", async () => {
-    showModalMsg("Pulling latest files from GitHub...", "ok");
+    showModalMsg("Pulling latest rows from Neon PostgreSQL...", "ok");
     await loadFromGitHub();
-    showModalMsg("Pulled latest data from GitHub!", "ok");
-    toast("Synced latest from GitHub!");
+    showModalMsg("Pulled latest data from Neon PostgreSQL!", "ok");
+    toast("Synced latest from Neon PostgreSQL!");
   });
 
   document.getElementById("btnRefresh").addEventListener("click", async () => {
-    if (ghCfg) {
+    if (ghCfg && ghCfg.userId) {
       await loadFromGitHub();
-      toast(getPendingSyncCount() > 0 ? "Sync finished with pending items — check GitHub Sync." : "Synced with GitHub!");
+      toast(getPendingSyncCount() > 0 ? "Sync finished with pending items — check Neon." : "Synced with Neon PostgreSQL!");
     } else {
       await loadFromLocal();
       toast("Refreshed local Vault view");
@@ -5554,16 +5694,15 @@
   document.getElementById("btnRetryPending").addEventListener("click", async () => {
     showModalMsg("Retrying pending offline changes...", "ok");
     const n = await retryPendingSync();
-    showModalMsg(n > 0 ? `Synced ${n} pending item(s) to GitHub!` : "No pending items remained.", "ok");
+    showModalMsg(n > 0 ? `Synced ${n} pending item(s) to Neon!` : "No pending items remained.", "ok");
     toast(n > 0 ? `Synced ${n} pending item(s)!` : "All synced!");
   });
 
   document.getElementById("btnLoadAllYears").addEventListener("click", async () => {
     const n = await loadAllArchivedYears(false);
-    if (n > 0) showModalMsg(`Loaded ${n} archived year file(s) into memory.`, "ok");
+    if (n > 0) showModalMsg(`Loaded ${n} archived year(s) into memory.`, "ok");
   });
 
-  // Protect against closing tab while unsaved edits or background syncs are active
   window.addEventListener("beforeunload", e => {
     if (ui.dailyDirty || ui.weekDirty || goalsSyncInFlight || goalsSyncPendingMsg) {
       e.preventDefault();
@@ -5852,7 +5991,7 @@
         persistLocal();
         markDailyDirty(false);
         updateCloudUI();
-        toast(`Saved ${dayDate} to GitHub (data/${yr}.json)!`);
+        toast(`Saved ${dayDate} to Neon PostgreSQL!`);
         clearPendingSync("logYear", yr);
       } catch (err) {
         markPendingSync("logYear", yr);
@@ -6009,7 +6148,7 @@
         persistLocal();
         markWeekDirty(false);
         updateCloudUI();
-        toast(`Week ${wkKey} saved to GitHub & synced to Daily Log!`);
+        toast(`Week ${wkKey} saved to Neon PostgreSQL & Daily Log!`);
         [...touchedYears].forEach(y => clearPendingSync("logYear", y));
       } catch (err) {
         [...touchedYears].forEach(y => markPendingSync("logYear", y));
