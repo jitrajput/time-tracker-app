@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light" data-glass="shiny">
+<html lang="en" data-theme="light" data-glass="refined">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
@@ -1265,328 +1265,322 @@
 
 
   /* ============================================================================
-     DYNAMIC & ULTRA-SHINY APPLE LIQUID GLASS UI (iOS 26 / visionOS STYLE)
-     Living Aurora Backdrop + Pointer/Scroll Specular Glare + Prismatic Bevels
-     Supports Light & Dark Modes × Shiny / Crystal / Tinted Glass Modes
+     REFINED APPLE LIQUID GLASS UI (macOS TAHOE / iOS 26 DESIGN SYSTEM)
+     Clean 3-Tier Visual Hierarchy · Zero Text Washout · Crisp Contrast & Rhythm
+     Modes: Refined (Balanced Glass) · Shiny (Glossy Liquid) · Frosted (Crisp)
      ============================================================================ */
   :root {
-    --primary: #007aff;
-    --primary-2: #005fd1;
-    --primary-soft: rgba(0, 122, 255, 0.14);
-    --radius: 24px;
+    --primary: #2563eb;
+    --primary-2: #1d4ed8;
+    --primary-soft: rgba(37, 99, 235, 0.11);
+    --radius: 18px;
     --mx: 50%;
-    --my: 18%;
+    --my: 15%;
     --shine-tilt: 0deg;
 
-    /* Shiny Liquid Glass — Light Mode */
-    --glass-bg: rgba(255, 255, 255, 0.44);
-    --glass-bg-strong: rgba(255, 255, 255, 0.64);
-    --glass-bg-subtle: rgba(255, 255, 255, 0.36);
-    --glass-bg-hover: rgba(255, 255, 255, 0.72);
-    --glass-header-bg: rgba(255, 255, 255, 0.46);
-    --glass-nav-track: rgba(15, 23, 42, 0.065);
-    --glass-nav-active: rgba(255, 255, 255, 0.84);
-    --glass-border: rgba(255, 255, 255, 0.86);
-    --glass-border-outer: rgba(15, 23, 42, 0.08);
-    --glass-sheen-grad: linear-gradient(
-      calc(126deg + var(--shine-tilt)),
-      rgba(255, 255, 255, 0.72) 0%,
-      rgba(255, 255, 255, 0.24) 24%,
-      rgba(255, 255, 255, 0.03) 50%,
-      rgba(191, 219, 254, 0.16) 76%,
-      rgba(255, 255, 255, 0.50) 100%
-    );
-    --glass-specular:
-      inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
-      inset 0 3px 16px rgba(255, 255, 255, 0.48),
-      inset 0 -1.5px 0 rgba(56, 189, 248, 0.22),
-      inset 1.5px 0 0 rgba(255, 255, 255, 0.74),
-      inset -1px 0 0 rgba(167, 139, 250, 0.20);
-    --glass-specular-sm:
-      inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
-      inset 0 1px 8px rgba(255, 255, 255, 0.34),
-      inset 0 -1px 0 rgba(56, 189, 248, 0.14);
-    --glass-spot-inner: rgba(255, 255, 255, 0.74);
-    --glass-spot-mid: rgba(186, 230, 253, 0.24);
-    --glass-shadow:
-      0 14px 38px rgba(15, 23, 42, 0.10),
-      0 3px 10px rgba(15, 23, 42, 0.05),
-      0 0 0 0.5px rgba(255, 255, 255, 0.65);
-    --glass-shadow-float:
-      0 18px 46px rgba(15, 23, 42, 0.14),
-      0 4px 12px rgba(15, 23, 42, 0.06),
-      0 0 0 0.5px rgba(255, 255, 255, 0.78);
-    --glass-blur: blur(24px) saturate(215%) brightness(1.04);
-    --glass-blur-heavy: blur(32px) saturate(230%) brightness(1.05);
-    --surface: rgba(255, 255, 255, 0.48);
-    --surface-2: rgba(255, 255, 255, 0.40);
-    --border: rgba(15, 23, 42, 0.10);
-    --text: #0a1224;
-    --muted: #46556c;
-  }
-
-  /* Crystal Mode — Maximum Transparency & Mirror-Like Specular Shine */
-  [data-glass="crystal"] {
-    --glass-bg: rgba(255, 255, 255, 0.28);
-    --glass-bg-strong: rgba(255, 255, 255, 0.46);
-    --glass-bg-subtle: rgba(255, 255, 255, 0.22);
-    --glass-bg-hover: rgba(255, 255, 255, 0.56);
-    --glass-header-bg: rgba(255, 255, 255, 0.30);
-    --glass-border: rgba(255, 255, 255, 0.94);
-    --glass-spot-inner: rgba(255, 255, 255, 0.88);
-    --glass-blur: blur(18px) saturate(245%) brightness(1.07);
-    --glass-blur-heavy: blur(24px) saturate(260%) brightness(1.08);
-    --surface: rgba(255, 255, 255, 0.30);
-    --surface-2: rgba(255, 255, 255, 0.24);
-  }
-
-  /* Tinted Mode — Frosted High-Contrast Glass with Polished Gloss Bevel */
-  [data-glass="tinted"] {
+    /* Tiered Surfaces — Light Mode (Refined default) */
     --glass-bg: rgba(255, 255, 255, 0.76);
     --glass-bg-strong: rgba(255, 255, 255, 0.88);
-    --glass-bg-subtle: rgba(255, 255, 255, 0.66);
+    --glass-bg-subtle: rgba(255, 255, 255, 0.62);
     --glass-bg-hover: rgba(255, 255, 255, 0.94);
     --glass-header-bg: rgba(255, 255, 255, 0.78);
-    --glass-spot-inner: rgba(255, 255, 255, 0.52);
-    --surface: rgba(255, 255, 255, 0.78);
-    --surface-2: rgba(248, 250, 252, 0.76);
-    --border: rgba(15, 23, 42, 0.12);
-  }
-
-  /* Shiny Liquid Glass — Dark Mode */
-  [data-theme="dark"] {
-    --primary: #47adff;
-    --primary-2: #0a84ff;
-    --primary-soft: rgba(71, 173, 255, 0.20);
-
-    --glass-bg: rgba(20, 32, 58, 0.42);
-    --glass-bg-strong: rgba(22, 35, 64, 0.62);
-    --glass-bg-subtle: rgba(255, 255, 255, 0.068);
-    --glass-bg-hover: rgba(255, 255, 255, 0.14);
-    --glass-header-bg: rgba(12, 20, 40, 0.46);
-    --glass-nav-track: rgba(255, 255, 255, 0.085);
-    --glass-nav-active: rgba(255, 255, 255, 0.22);
-    --glass-border: rgba(255, 255, 255, 0.24);
-    --glass-border-outer: rgba(255, 255, 255, 0.14);
-    --glass-sheen-grad: linear-gradient(
-      calc(126deg + var(--shine-tilt)),
-      rgba(255, 255, 255, 0.24) 0%,
-      rgba(147, 197, 253, 0.10) 24%,
-      rgba(255, 255, 255, 0.01) 52%,
-      rgba(167, 139, 250, 0.09) 78%,
-      rgba(255, 255, 255, 0.18) 100%
+    --glass-nav-track: rgba(15, 23, 42, 0.055);
+    --glass-nav-active: rgba(255, 255, 255, 0.96);
+    --glass-border: rgba(15, 23, 42, 0.085);
+    --glass-rim: rgba(255, 255, 255, 0.92);
+    --glass-sheen: linear-gradient(
+      calc(135deg + var(--shine-tilt)),
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(255, 255, 255, 0.04) 45%,
+      rgba(255, 255, 255, 0.22) 100%
     );
     --glass-specular:
-      inset 0 1.5px 0 rgba(255, 255, 255, 0.44),
-      inset 0 2px 18px rgba(147, 197, 253, 0.14),
-      inset 0 -1.5px 0 rgba(56, 189, 248, 0.22),
-      inset 1px 0 0 rgba(255, 255, 255, 0.24),
-      inset -1px 0 0 rgba(192, 132, 252, 0.18);
-    --glass-specular-sm:
-      inset 0 1px 0 rgba(255, 255, 255, 0.28),
-      inset 0 1px 8px rgba(147, 197, 253, 0.08),
-      inset 0 -1px 0 rgba(56, 189, 248, 0.12);
-    --glass-spot-inner: rgba(255, 255, 255, 0.24);
-    --glass-spot-mid: rgba(56, 189, 248, 0.14);
+      inset 0 1px 0 var(--glass-rim),
+      inset 0 -1px 0 rgba(15, 23, 42, 0.03);
+    --glass-spot: rgba(37, 99, 235, 0.06);
+    --glass-spot-edge: rgba(255, 255, 255, 0.55);
     --glass-shadow:
-      0 16px 44px rgba(0, 0, 0, 0.48),
-      0 3px 10px rgba(0, 0, 0, 0.30),
-      0 0 0 0.5px rgba(255, 255, 255, 0.12);
+      0 1px 2px rgba(15, 23, 42, 0.04),
+      0 8px 24px -4px rgba(15, 23, 42, 0.06);
     --glass-shadow-float:
-      0 22px 54px rgba(0, 0, 0, 0.60),
-      0 4px 14px rgba(0, 0, 0, 0.36),
-      0 0 0 0.5px rgba(255, 255, 255, 0.18);
-    --glass-blur: blur(24px) saturate(210%) brightness(1.06);
-    --glass-blur-heavy: blur(32px) saturate(225%) brightness(1.08);
-    --surface: rgba(20, 32, 58, 0.44);
-    --surface-2: rgba(255, 255, 255, 0.065);
-    --border: rgba(255, 255, 255, 0.15);
-    --text: #f3f7ff;
-    --muted: #a9bad8;
+      0 2px 6px rgba(15, 23, 42, 0.05),
+      0 14px 34px -6px rgba(15, 23, 42, 0.10);
+    --glass-blur: blur(20px) saturate(165%);
+    --glass-blur-heavy: blur(26px) saturate(185%);
+    --surface: rgba(255, 255, 255, 0.78);
+    --surface-2: rgba(241, 245, 249, 0.74);
+    --border: rgba(15, 23, 42, 0.09);
+    --divider: rgba(15, 23, 42, 0.065);
+    --text: #0f172a;
+    --muted: #5b6b82;
   }
 
-  [data-theme="dark"][data-glass="crystal"] {
-    --glass-bg: rgba(16, 28, 54, 0.26);
-    --glass-bg-strong: rgba(18, 30, 58, 0.44);
-    --glass-bg-subtle: rgba(255, 255, 255, 0.055);
-    --glass-bg-hover: rgba(255, 255, 255, 0.14);
-    --glass-header-bg: rgba(10, 18, 36, 0.30);
-    --glass-border: rgba(255, 255, 255, 0.32);
-    --glass-spot-inner: rgba(255, 255, 255, 0.34);
-    --glass-spot-mid: rgba(96, 165, 250, 0.20);
-    --glass-blur: blur(18px) saturate(245%) brightness(1.10);
-    --glass-blur-heavy: blur(24px) saturate(260%) brightness(1.12);
-    --surface: rgba(16, 28, 54, 0.28);
-    --surface-2: rgba(255, 255, 255, 0.055);
+  /* Shiny Mode — More Translucent & Specular Gloss */
+  [data-glass="shiny"] {
+    --glass-bg: rgba(255, 255, 255, 0.54);
+    --glass-bg-strong: rgba(255, 255, 255, 0.74);
+    --glass-bg-subtle: rgba(255, 255, 255, 0.44);
+    --glass-bg-hover: rgba(255, 255, 255, 0.84);
+    --glass-header-bg: rgba(255, 255, 255, 0.58);
+    --glass-border: rgba(255, 255, 255, 0.76);
+    --glass-specular:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+      inset 0 2px 12px rgba(255, 255, 255, 0.34),
+      inset 0 -1px 0 rgba(56, 189, 248, 0.18);
+    --glass-spot: rgba(56, 189, 248, 0.10);
+    --glass-spot-edge: rgba(255, 255, 255, 0.78);
+    --glass-blur: blur(24px) saturate(205%) brightness(1.03);
+    --glass-blur-heavy: blur(30px) saturate(220%) brightness(1.04);
   }
 
-  [data-theme="dark"][data-glass="tinted"] {
-    --glass-bg: rgba(16, 26, 46, 0.76);
-    --glass-bg-strong: rgba(18, 29, 52, 0.88);
-    --glass-bg-subtle: rgba(28, 42, 70, 0.64);
-    --glass-bg-hover: rgba(38, 56, 90, 0.78);
-    --glass-header-bg: rgba(12, 20, 38, 0.80);
-    --glass-spot-inner: rgba(255, 255, 255, 0.14);
-    --surface: rgba(16, 26, 46, 0.78);
-    --surface-2: rgba(24, 38, 64, 0.74);
-    --border: rgba(255, 255, 255, 0.17);
+  /* Frosted Mode — Ultra-Clean High-Contrast Opaque */
+  [data-glass="frosted"] {
+    --glass-bg: rgba(255, 255, 255, 0.94);
+    --glass-bg-strong: rgba(255, 255, 255, 0.98);
+    --glass-bg-subtle: #f8fafc;
+    --glass-bg-hover: #ffffff;
+    --glass-header-bg: rgba(255, 255, 255, 0.95);
+    --glass-sheen: none;
+    --glass-spot: transparent;
+    --glass-spot-edge: transparent;
+    --glass-blur: blur(12px);
+    --glass-blur-heavy: blur(16px);
   }
 
-  /* Living Dynamic Aurora + Cursor Caustic Light Backdrop */
-  @keyframes liquidAuroraDrift {
-    0%   { transform: translate3d(-2.5%, -1.8%, 0) scale(1.02) rotate(0deg); }
-    35%  { transform: translate3d(2.2%, 1.6%, 0) scale(1.07) rotate(1.5deg); }
-    70%  { transform: translate3d(-1.4%, 2.4%, 0) scale(1.04) rotate(-1.2deg); }
-    100% { transform: translate3d(2.6%, -1.5%, 0) scale(1.08) rotate(1deg); }
+  /* Dark Mode — Refined Apple Midnight Obsidian */
+  [data-theme="dark"] {
+    --primary: #3b82f6;
+    --primary-2: #2563eb;
+    --primary-soft: rgba(59, 130, 246, 0.18);
+
+    --glass-bg: rgba(17, 25, 43, 0.74);
+    --glass-bg-strong: rgba(17, 25, 43, 0.88);
+    --glass-bg-subtle: rgba(255, 255, 255, 0.04);
+    --glass-bg-hover: rgba(255, 255, 255, 0.085);
+    --glass-header-bg: rgba(11, 17, 31, 0.78);
+    --glass-nav-track: rgba(255, 255, 255, 0.06);
+    --glass-nav-active: rgba(255, 255, 255, 0.14);
+    --glass-border: rgba(255, 255, 255, 0.10);
+    --glass-rim: rgba(255, 255, 255, 0.18);
+    --glass-sheen: linear-gradient(
+      calc(135deg + var(--shine-tilt)),
+      rgba(255, 255, 255, 0.07) 0%,
+      rgba(255, 255, 255, 0.005) 48%,
+      rgba(147, 197, 253, 0.04) 100%
+    );
+    --glass-specular:
+      inset 0 1px 0 var(--glass-rim),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+    --glass-spot: rgba(59, 130, 246, 0.11);
+    --glass-spot-edge: rgba(255, 255, 255, 0.12);
+    --glass-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.30),
+      0 10px 30px -6px rgba(0, 0, 0, 0.48);
+    --glass-shadow-float:
+      0 4px 12px rgba(0, 0, 0, 0.36),
+      0 18px 42px -6px rgba(0, 0, 0, 0.58);
+    --glass-blur: blur(22px) saturate(175%);
+    --glass-blur-heavy: blur(28px) saturate(195%);
+    --surface: rgba(17, 25, 43, 0.78);
+    --surface-2: rgba(255, 255, 255, 0.045);
+    --border: rgba(255, 255, 255, 0.10);
+    --divider: rgba(255, 255, 255, 0.07);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
   }
-  @keyframes liquidSheenSweep {
-    0%   { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
-    18%  { opacity: 0.75; }
-    50%  { opacity: 0.55; }
-    100% { transform: translateX(260%) skewX(-24deg); opacity: 0; }
+
+  [data-theme="dark"][data-glass="shiny"] {
+    --glass-bg: rgba(17, 27, 48, 0.52);
+    --glass-bg-strong: rgba(17, 27, 48, 0.72);
+    --glass-bg-subtle: rgba(255, 255, 255, 0.045);
+    --glass-header-bg: rgba(11, 18, 34, 0.58);
+    --glass-border: rgba(255, 255, 255, 0.18);
+    --glass-specular:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
+      inset 0 2px 14px rgba(147, 197, 253, 0.09),
+      inset 0 -1px 0 rgba(56, 189, 248, 0.18);
+    --glass-spot: rgba(56, 189, 248, 0.16);
+    --glass-spot-edge: rgba(255, 255, 255, 0.22);
+    --glass-blur: blur(24px) saturate(210%) brightness(1.05);
+    --glass-blur-heavy: blur(30px) saturate(225%) brightness(1.07);
   }
-  @keyframes heroAmbientGlint {
-    0%, 72% { transform: translateX(-145%) skewX(-24deg); opacity: 0; }
-    80%     { opacity: 0.55; }
-    96%     { transform: translateX(240%) skewX(-24deg); opacity: 0; }
-    100%    { transform: translateX(240%) skewX(-24deg); opacity: 0; }
+
+  [data-theme="dark"][data-glass="frosted"] {
+    --glass-bg: rgba(17, 25, 42, 0.94);
+    --glass-bg-strong: rgba(17, 25, 42, 0.98);
+    --glass-bg-subtle: #162036;
+    --glass-bg-hover: #1d2a45;
+    --glass-header-bg: rgba(13, 20, 35, 0.96);
+    --glass-sheen: none;
+    --glass-spot: transparent;
+    --glass-spot-edge: transparent;
+  }
+
+  /* Serene, Editorial Ambient Backdrop (Calm & Cohesive — Zero Loud Rainbow Clutter) */
+  @keyframes sereneAtmosphere {
+    0%   { transform: translate3d(-1.5%, -1%, 0) scale(1.01); }
+    50%  { transform: translate3d(1.5%, 1.2%, 0) scale(1.04); }
+    100% { transform: translate3d(-1%, 1.5%, 0) scale(1.02); }
   }
 
   body {
-    background: #dce8ff;
+    background: #eef3fb;
     min-height: 100vh;
     position: relative;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
   [data-theme="dark"] body {
-    background: #040814;
+    background: #070b14;
   }
   body::before {
     content: "";
     position: fixed;
-    inset: -14%;
+    inset: -10%;
     z-index: -2;
     pointer-events: none;
     will-change: transform;
     background:
-      radial-gradient(46% 42% at 14% 12%, rgba(56, 189, 248, 0.62) 0%, transparent 62%),
-      radial-gradient(44% 44% at 86% 14%, rgba(167, 139, 250, 0.56) 0%, transparent 62%),
-      radial-gradient(46% 46% at 78% 82%, rgba(45, 212, 191, 0.52) 0%, transparent 60%),
-      radial-gradient(42% 40% at 18% 84%, rgba(251, 146, 60, 0.34) 0%, transparent 60%),
-      radial-gradient(36% 36% at 52% 48%, rgba(244, 114, 182, 0.24) 0%, transparent 62%),
-      linear-gradient(155deg, #e9f2ff 0%, #dbe8ff 48%, #dff6f7 100%);
-    animation: liquidAuroraDrift 22s ease-in-out infinite alternate;
+      radial-gradient(55% 48% at 12% 6%, rgba(96, 165, 250, 0.24) 0%, transparent 64%),
+      radial-gradient(50% 46% at 88% 10%, rgba(129, 140, 248, 0.20) 0%, transparent 64%),
+      radial-gradient(48% 50% at 80% 90%, rgba(45, 212, 191, 0.16) 0%, transparent 62%),
+      linear-gradient(165deg, #f3f6fc 0%, #e9f0fb 52%, #edf5f7 100%);
+    animation: sereneAtmosphere 28s ease-in-out infinite alternate;
+  }
+  [data-glass="shiny"] body::before {
+    background:
+      radial-gradient(54% 48% at 12% 6%, rgba(56, 189, 248, 0.36) 0%, transparent 64%),
+      radial-gradient(50% 46% at 88% 10%, rgba(139, 92, 246, 0.30) 0%, transparent 64%),
+      radial-gradient(48% 50% at 80% 90%, rgba(45, 212, 191, 0.28) 0%, transparent 62%),
+      linear-gradient(165deg, #edf4ff 0%, #e2ecfd 52%, #e4f4f6 100%);
   }
   [data-theme="dark"] body::before {
     background:
-      radial-gradient(48% 44% at 14% 12%, rgba(37, 99, 235, 0.62) 0%, transparent 62%),
-      radial-gradient(46% 44% at 86% 14%, rgba(139, 92, 246, 0.54) 0%, transparent 62%),
-      radial-gradient(46% 46% at 80% 84%, rgba(20, 184, 166, 0.44) 0%, transparent 60%),
-      radial-gradient(42% 40% at 18% 82%, rgba(14, 165, 233, 0.38) 0%, transparent 60%),
-      radial-gradient(34% 34% at 52% 46%, rgba(236, 72, 153, 0.22) 0%, transparent 60%),
-      linear-gradient(160deg, #040814 0%, #09132a 50%, #071324 100%);
+      radial-gradient(52% 48% at 14% 8%, rgba(37, 99, 235, 0.28) 0%, transparent 64%),
+      radial-gradient(48% 46% at 86% 12%, rgba(99, 102, 241, 0.22) 0%, transparent 64%),
+      radial-gradient(46% 48% at 78% 88%, rgba(13, 148, 136, 0.18) 0%, transparent 62%),
+      linear-gradient(165deg, #070b14 0%, #0b1222 52%, #08111e 100%);
   }
-  /* Dynamic Pointer-Tracking Liquid Caustic Glow */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
+  [data-theme="dark"][data-glass="shiny"] body::before {
     background:
-      radial-gradient(560px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.52) 0%, rgba(125, 211, 252, 0.20) 32%, transparent 70%);
-    transition: opacity 0.3s ease;
-  }
-  [data-theme="dark"] body::after {
-    background:
-      radial-gradient(600px circle at var(--mx) var(--my), rgba(56, 189, 248, 0.22) 0%, rgba(139, 92, 246, 0.12) 34%, transparent 70%);
+      radial-gradient(54% 48% at 14% 8%, rgba(37, 99, 235, 0.42) 0%, transparent 64%),
+      radial-gradient(48% 46% at 86% 12%, rgba(124, 58, 237, 0.34) 0%, transparent 64%),
+      radial-gradient(46% 48% at 78% 88%, rgba(20, 184, 166, 0.28) 0%, transparent 62%),
+      linear-gradient(165deg, #060a14 0%, #0b1428 52%, #081322 100%);
   }
 
-  /* Floating High-Gloss Liquid Glass Header */
+  /* Subtle Layout Breathing Room */
+  .container { max-width: 1360px; padding: 0 20px; }
+  @media (max-width: 640px) { .container { padding: 0 12px; } }
+  .view { padding-top: 20px; }
+
+  /* ==================== SLEEK COMPACT HEADER & FLOATING NAV ==================== */
   header {
     background: var(--glass-header-bg) !important;
-    background-image: var(--glass-sheen-grad) !important;
+    background-image: var(--glass-sheen) !important;
     -webkit-backdrop-filter: var(--glass-blur-heavy);
     backdrop-filter: var(--glass-blur-heavy);
     color: var(--text);
     border-bottom: 1px solid var(--glass-border);
-    box-shadow: var(--glass-specular), 0 10px 34px rgba(15, 23, 42, 0.09);
-    padding: 14px 0 12px;
+    box-shadow: var(--glass-specular), 0 4px 20px rgba(15, 23, 42, 0.05);
+    padding: 12px 0 11px;
     position: relative;
     z-index: 40;
   }
   [data-theme="dark"] header {
-    border-bottom: 1px solid var(--glass-border);
-    box-shadow: var(--glass-specular), 0 12px 38px rgba(0, 0, 0, 0.50);
+    box-shadow: var(--glass-specular), 0 6px 26px rgba(0, 0, 0, 0.40);
+  }
+  .hdr-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 10px;
+  }
+  .hdr-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: linear-gradient(145deg, #3b82f6 0%, #1d4ed8 100%);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 12px rgba(37, 99, 235, 0.28);
   }
   .hdr-title h1 {
-    font-size: 1.24rem;
+    font-size: 1.06rem;
     font-weight: 800;
     letter-spacing: -0.02em;
-    background: linear-gradient(135deg, #0b1324 0%, #1d4ed8 55%, #06b6d4 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--text);
+    line-height: 1.2;
   }
-  [data-theme="dark"] .hdr-title h1 {
-    background: linear-gradient(135deg, #ffffff 0%, #93c5fd 55%, #5eead4 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+  .sync-pill {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-weight: 600;
+    margin-top: 2px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
-  .hdr-title p { color: var(--muted); opacity: 1; font-weight: 600; }
+  .status-dot { width: 7px; height: 7px; }
+  .status-dot.cloud { background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18); }
 
+  .hdr-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
   .btn-hdr {
-    position: relative;
-    overflow: hidden;
     background: var(--glass-bg-subtle);
-    background-image: linear-gradient(180deg, rgba(255,255,255,0.44) 0%, rgba(255,255,255,0.06) 55%, rgba(255,255,255,0.16) 100%);
     color: var(--text);
     border: 1px solid var(--glass-border);
-    border-radius: 999px;
-    padding: 6px 13px;
-    font-weight: 700;
-    box-shadow: var(--glass-specular-sm), 0 3px 10px rgba(15, 23, 42, 0.07);
+    border-radius: 10px;
+    padding: 6px 11px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    box-shadow: var(--glass-specular);
     text-decoration: none;
-    transition: transform .16s cubic-bezier(0.22, 1, 0.36, 1), background .18s ease, box-shadow .18s ease;
-  }
-  [data-theme="dark"] .btn-hdr {
-    background-image: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.02) 55%, rgba(255,255,255,0.08) 100%);
+    transition: background .15s ease, border-color .15s ease, transform .12s ease;
   }
   .btn-hdr:hover {
     background: var(--glass-bg-hover);
-    transform: translateY(-1.5px);
-    box-shadow: var(--glass-specular), 0 8px 20px rgba(15, 23, 42, 0.12);
+    border-color: rgba(37, 99, 235, 0.35);
   }
-  .btn-hdr:active { transform: scale(0.96); }
+  .btn-hdr:active { transform: scale(0.97); }
   .btn-hdr.highlight {
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(14, 165, 233, 0.26));
-    border-color: rgba(52, 211, 153, 0.62);
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(16, 185, 129, 0.38);
     color: #047857;
-    box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.75), 0 4px 16px rgba(16, 185, 129, 0.22);
+    font-weight: 700;
   }
   [data-theme="dark"] .btn-hdr.highlight {
-    color: #a7f3d0;
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.34), rgba(14, 165, 233, 0.26));
-    border-color: rgba(52, 211, 153, 0.62);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.38), 0 4px 18px rgba(16, 185, 129, 0.28);
+    background: rgba(16, 185, 129, 0.20);
+    border-color: rgba(52, 211, 153, 0.42);
+    color: #6ee7b7;
   }
 
-  /* iOS 26/27 Floating Capsule Tab Bar with Sliding Liquid-Glass Lens */
+  /* Refined Segmented Glass Navigation Capsule */
   .nav-tabs {
     position: relative;
-    display: flex;
-    gap: 4px;
-    padding: 4px;
-    border-radius: 999px;
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 13px;
     background: var(--glass-nav-track);
     border: 1px solid var(--glass-border);
-    box-shadow:
-      inset 0 1.5px 4px rgba(15, 23, 42, 0.08),
-      inset 0 1px 0 rgba(255, 255, 255, 0.55),
-      0 4px 14px rgba(15, 23, 42, 0.05);
-    width: fit-content;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
     max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
@@ -1594,82 +1588,69 @@
   .nav-tabs::-webkit-scrollbar { display: none; }
   .nav-glass-lens {
     position: absolute;
-    top: 4px;
-    bottom: 4px;
+    top: 3px;
+    bottom: 3px;
     left: 0;
-    border-radius: 999px;
+    border-radius: 10px;
     pointer-events: none;
     z-index: 0;
     background: var(--glass-nav-active);
-    background-image: linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.22) 52%, rgba(191,219,254,0.22) 100%);
     border: 1px solid var(--glass-border);
     box-shadow:
-      inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
-      inset 0 -1px 0 rgba(56, 189, 248, 0.25),
-      0 5px 18px rgba(0, 122, 255, 0.16),
-      0 2px 6px rgba(15, 23, 42, 0.08);
-    transition: transform 0.36s cubic-bezier(0.22, 1.16, 0.36, 1), width 0.36s cubic-bezier(0.22, 1.16, 0.36, 1), opacity 0.2s ease;
+      inset 0 1px 0 rgba(255, 255, 255, 0.90),
+      0 2px 8px rgba(15, 23, 42, 0.08);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform, width;
   }
   [data-theme="dark"] .nav-glass-lens {
-    background-image: linear-gradient(180deg, rgba(255,255,255,0.30) 0%, rgba(147,197,253,0.12) 52%, rgba(56,189,248,0.16) 100%);
     box-shadow:
-      inset 0 1.5px 0 rgba(255, 255, 255, 0.50),
-      inset 0 -1px 0 rgba(56, 189, 248, 0.30),
-      0 6px 20px rgba(0, 0, 0, 0.42),
-      0 0 16px rgba(56, 163, 255, 0.22);
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 2px 10px rgba(0, 0, 0, 0.35);
   }
   .nav-tab {
     position: relative;
     z-index: 1;
-    border: 1px solid transparent;
-    border-bottom: 1px solid transparent;
+    border: none;
+    border-bottom: none;
     background: transparent;
     color: var(--muted);
-    padding: 8px 15px;
-    border-radius: 999px;
-    font-size: 0.82rem;
-    font-weight: 700;
-    transition: color .18s ease, background .18s ease, transform .15s ease;
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 0.81rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    transition: color .15s ease;
   }
-  .nav-tab:hover {
-    color: var(--text);
-    background: rgba(255, 255, 255, 0.28);
-  }
-  [data-theme="dark"] .nav-tab:hover {
-    background: rgba(255, 255, 255, 0.08);
-  }
+  .nav-tab:hover { color: var(--text); background: transparent; }
   .nav-tab.active {
-    color: var(--primary);
+    color: var(--text);
+    font-weight: 700;
     background: transparent;
-    border-color: transparent;
-    box-shadow: none;
+    border-radius: 10px;
   }
   .nav-tabs:not(.lens-ready) .nav-tab.active {
     background: var(--glass-nav-active);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-specular-sm), 0 4px 14px rgba(15, 23, 42, 0.10);
-  }
-  [data-theme="dark"] .nav-tab.active {
-    color: #ffffff;
-    text-shadow: 0 0 12px rgba(147, 197, 253, 0.45);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
   }
 
-  /* Floating Liquid Glass Sticky Control Bars (Keep position: sticky!) */
+  /* ==================== FLOATING STICKY CONTROL BAR ==================== */
   .sticky-bar {
+    position: sticky;
     top: 10px;
+    z-index: 30;
     background: var(--glass-bg-strong);
-    background-image: var(--glass-sheen-grad);
+    background-image: var(--glass-sheen);
     -webkit-backdrop-filter: var(--glass-blur-heavy);
     backdrop-filter: var(--glass-blur-heavy);
     border: 1px solid var(--glass-border);
-    border-radius: 22px;
+    border-radius: 16px;
     padding: 10px 14px;
+    margin-bottom: 16px;
     box-shadow: var(--glass-specular), var(--glass-shadow-float);
-    overflow: clip;
   }
 
-  /* Primary Dynamic Shiny Liquid Glass Surfaces */
+  /* ==================== TIER-2 PRIMARY CARDS & KPIS ==================== */
+  /* Specular highlight sits strictly BEHIND content (z-index: 0) — NEVER washes out text! */
   .card,
   .kpi,
   .sleep-card,
@@ -1678,41 +1659,41 @@
   .ins-card,
   .rec-card {
     position: relative;
-    overflow: clip;
     background: var(--glass-bg);
-    background-image: var(--glass-sheen-grad);
+    background-image: var(--glass-sheen);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
     border: 1px solid var(--glass-border);
     border-radius: var(--radius);
     box-shadow: var(--glass-specular), var(--glass-shadow);
-    transition: transform .22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .22s ease, border-color .22s ease;
+    transition: box-shadow .18s ease, border-color .18s ease, transform .18s ease;
   }
-  .kpi, .ins-card, .rec-card { border-radius: 20px; }
-  .kpi:hover, .ins-card:hover, .rec-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--glass-specular), var(--glass-shadow-float);
-  }
-  .kpi::before {
-    width: 4px;
-    border-radius: 999px;
-    top: 10px;
-    bottom: 10px;
-    left: 5px;
-    z-index: 2;
-    box-shadow: 0 0 10px var(--kpi-accent, var(--primary));
-  }
-  .kpi .kpi-lbl, .kpi .kpi-val, .kpi .kpi-sub, .kpi .kpi-bar { padding-left: 5px; }
+  .card { padding: 18px 20px; margin-bottom: 18px; }
+  .card-hdr { margin-bottom: 14px; }
+  .card-title { font-size: 0.96rem; font-weight: 700; letter-spacing: -0.015em; }
+  .card-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
 
-  /* Real-Time Cursor-Reactive Specular Glare Overlay */
+  .card > *,
+  .kpi > *,
+  .sleep-card > *,
+  .goal-card > *,
+  .daily-goal-banner > *,
+  .ins-card > *,
+  .rec-card > *,
+  .quad > *,
+  .bank-tile > *,
+  .cc-tile > *,
+  .inv-card > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Tactile Under-Glass Specular Glow (Behind Text!) */
   .card::after,
   .kpi::after,
   .sleep-card::after,
-  .goal-card::after,
-  .daily-goal-banner::after,
   .ins-card::after,
   .rec-card::after,
-  .sticky-bar::after,
   .quad::after,
   .bank-tile::after,
   .cc-tile::after,
@@ -1722,103 +1703,282 @@
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
-    z-index: 3;
+    z-index: 0;
     opacity: var(--gh, 0);
     background: radial-gradient(
-      340px circle at var(--gx, 50%) var(--gy, 0%),
-      var(--glass-spot-inner) 0%,
-      var(--glass-spot-mid) 34%,
+      320px circle at var(--gx, 50%) var(--gy, 0%),
+      var(--glass-spot) 0%,
       transparent 70%
-    );
-    transition: opacity 0.28s ease;
-  }
-
-  /* Financial Hero Banner — Living Prismatic Sapphire Crystal Glass */
-  .fin-overview-card {
-    position: relative;
-    overflow: hidden;
-    background:
-      linear-gradient(
-        calc(130deg + var(--shine-tilt)),
-        rgba(14, 72, 158, 0.80) 0%,
-        rgba(6, 132, 206, 0.74) 48%,
-        rgba(79, 70, 229, 0.72) 100%
-      );
-    -webkit-backdrop-filter: var(--glass-blur-heavy);
-    backdrop-filter: var(--glass-blur-heavy);
-    border: 1px solid rgba(255, 255, 255, 0.52);
-    border-radius: 26px;
-    box-shadow:
-      inset 0 2px 0 rgba(255, 255, 255, 0.65),
-      inset 0 4px 24px rgba(255, 255, 255, 0.22),
-      inset 0 -1.5px 0 rgba(56, 189, 248, 0.45),
-      0 18px 46px rgba(14, 62, 140, 0.30);
-  }
-  .fin-overview-card::before {
-    content: "";
-    position: absolute;
-    top: -10%;
-    bottom: -10%;
-    left: 0;
-    width: 44%;
-    pointer-events: none;
-    z-index: 1;
-    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.34) 48%, rgba(186,230,253,0.22) 60%, transparent 100%);
-    animation: heroAmbientGlint 9.5s ease-in-out infinite;
-  }
-  .fin-overview-card::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    z-index: 2;
-    opacity: var(--gh, 0);
-    background: radial-gradient(
-      420px circle at var(--gx, 50%) var(--gy, 20%),
-      rgba(255, 255, 255, 0.34) 0%,
-      rgba(125, 211, 252, 0.16) 36%,
-      transparent 72%
     );
     transition: opacity 0.25s ease;
   }
-  .fin-overview-card > * { position: relative; z-index: 3; }
-  [data-theme="dark"] .fin-overview-card {
-    background:
-      linear-gradient(
-        calc(130deg + var(--shine-tilt)),
-        rgba(20, 56, 128, 0.72) 0%,
-        rgba(14, 102, 166, 0.64) 50%,
-        rgba(67, 56, 202, 0.62) 100%
-      );
-    border: 1px solid rgba(255, 255, 255, 0.30);
-    box-shadow:
-      inset 0 1.5px 0 rgba(255, 255, 255, 0.42),
-      inset 0 4px 22px rgba(125, 211, 252, 0.16),
-      0 20px 52px rgba(0, 0, 0, 0.52);
+
+  .kpi {
+    border-radius: 16px;
+    padding: 14px 16px;
+    font-variant-numeric: tabular-nums;
   }
-  .fin-overview-card .btn-hdr {
-    background: rgba(255, 255, 255, 0.18);
-    color: #fff;
-    border-color: rgba(255, 255, 255, 0.44);
-    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.50), 0 4px 12px rgba(0, 0, 0, 0.12);
+  .kpi:hover, .ins-card.clickable:hover {
+    transform: translateY(-1.5px);
+    box-shadow: var(--glass-specular), var(--glass-shadow-float);
   }
-  .fin-overview-card .btn-hdr:hover { background: rgba(255, 255, 255, 0.30); }
-  .fin-ov-stat {
-    background: rgba(255, 255, 255, 0.15);
-    background-image: linear-gradient(155deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.03) 65%);
-    border: 1px solid rgba(255, 255, 255, 0.34);
-    border-radius: 18px;
-    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.48), 0 4px 14px rgba(0, 0, 0, 0.10);
-    transition: transform .18s ease, background .18s ease;
+  .kpi::before {
+    width: 3.5px;
+    border-radius: 999px;
+    top: 12px;
+    bottom: 12px;
+    left: 0;
+    z-index: 2;
   }
-  .fin-ov-stat:hover {
-    transform: translateY(-2px);
-    background: rgba(255, 255, 255, 0.22);
+  .kpi-lbl { font-size: 0.68rem; font-weight: 700; letter-spacing: .04em; color: var(--muted); }
+  .kpi-val { font-size: 1.42rem; font-weight: 800; letter-spacing: -0.025em; margin-top: 4px; }
+  .kpi-bar { height: 5px; background: var(--divider); border-radius: 999px; margin-top: 8px; }
+
+  /* ==================== DAILY LOG REDESIGN (CLEAN TIMELINE SHEET) ==================== */
+  .daily-schedule-card { padding: 18px 20px; }
+  .daily-card-top { margin-bottom: 12px; }
+
+  .quick-fill-drawer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--glass-border);
+  }
+  .qf-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-end;
+  }
+  .qf-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 115px;
+  }
+  .qf-field.qf-grow { flex: 1; min-width: 210px; }
+  .qf-field label {
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .qf-field select, .qf-field input { width: 100%; }
+  .qf-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+  .slot-sheet-hdr {
+    display: grid;
+    grid-template-columns: 128px minmax(160px, 1.7fr) 144px 72px 72px 86px 136px 46px 32px;
+    gap: 8px;
+    padding: 8px 12px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    border-radius: 12px 12px 0 0;
+  }
+  @media (max-width: 1180px) {
+    .slot-sheet-hdr { display: none; }
   }
 
-  /* Inner Glossy Translucent Tiles (Zero Nested Backdrop-Blur for 60fps Scrolling) */
-  .slot-card,
+  .slot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.50);
+  }
+  [data-theme="dark"] .slot-list {
+    background: rgba(11, 18, 34, 0.42);
+  }
+  @media (max-width: 1180px) {
+    .slot-list {
+      border-top: 1px solid var(--border);
+      border-radius: 12px;
+      gap: 8px;
+      background: transparent;
+      border: none;
+      overflow: visible;
+    }
+  }
+
+  .slot-card {
+    display: grid;
+    grid-template-columns: 128px minmax(160px, 1.7fr) 144px 72px 72px 86px 136px 46px 32px;
+    gap: 8px;
+    align-items: center;
+    padding: 7px 12px;
+    border: none;
+    border-bottom: 1px solid var(--divider);
+    border-left: 3px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    transition: background .12s ease;
+  }
+  .slot-card:last-child { border-bottom: none; }
+  .slot-card:hover { background: rgba(37, 99, 235, 0.045); }
+  [data-theme="dark"] .slot-card:hover { background: rgba(255, 255, 255, 0.035); }
+  .slot-card.filled {
+    background: rgba(255, 255, 255, 0.65);
+    border-left: 3px solid var(--primary);
+  }
+  [data-theme="dark"] .slot-card.filled {
+    background: rgba(30, 44, 74, 0.36);
+  }
+  .slot-card.q1 { border-left: 3px solid var(--q1); }
+  .slot-card.q2 { border-left: 3px solid var(--q2); }
+  .slot-card.q3 { border-left: 3px solid var(--q3); }
+  .slot-card.q4 { border-left: 3px solid var(--q4); }
+
+  @media (max-width: 1180px) {
+    .slot-card {
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-left: 3px solid transparent;
+      border-radius: 12px;
+      background: var(--glass-bg-subtle);
+    }
+    .slot-card:last-child { border-bottom: 1px solid var(--border); }
+    .slot-time-wrap { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
+    .slot-task-wrap { grid-column: 1 / -1; }
+    .slot-cat-select { grid-column: 1 / -1; width: 100%; }
+  }
+
+  .slot-time {
+    font-size: 0.73rem;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: -0.01em;
+  }
+  .slot-card.filled .slot-time { color: var(--text); font-weight: 700; }
+
+  .slot-task-input {
+    width: 100%;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+    border-radius: 8px !important;
+    padding: 5px 8px !important;
+    font-size: 0.83rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .slot-task-input::placeholder { color: var(--muted); opacity: 0.55; }
+  .slot-task-input:hover { background: rgba(15, 23, 42, 0.03) !important; }
+  [data-theme="dark"] .slot-task-input:hover { background: rgba(255, 255, 255, 0.04) !important; }
+  .slot-task-input:focus {
+    background: var(--glass-bg-strong) !important;
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16) !important;
+  }
+  .slot-card.filled .slot-task-input { font-weight: 600; }
+
+  .slot-cat-select {
+    background: transparent;
+    border: 1px solid var(--divider);
+    border-radius: 8px;
+    padding: 5px 7px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    box-shadow: none;
+  }
+  .slot-cat-select:hover, .slot-cat-select:focus {
+    background: var(--glass-bg-strong);
+    border-color: var(--primary);
+  }
+
+  /* Quiet Tap Toggles in Daily Log (Low-Noise Until Active) */
+  .tap-grp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    background: rgba(15, 23, 42, 0.04);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 2px;
+    box-shadow: none;
+  }
+  [data-theme="dark"] .tap-grp { background: rgba(255, 255, 255, 0.05); }
+  .tap-lbl { display: none; }
+  @media (max-width: 1180px) { .tap-lbl { display: inline; font-size: 0.64rem; padding: 0 4px; } }
+  .tbtn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 4px 6px;
+    border-radius: 6px;
+    font-size: 0.70rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .12s, color .12s;
+  }
+  .tbtn:hover { background: rgba(15, 23, 42, 0.06); color: var(--text); }
+  [data-theme="dark"] .tbtn:hover { background: rgba(255, 255, 255, 0.10); }
+  .qtag {
+    font-size: 0.69rem;
+    font-weight: 800;
+    border-radius: 6px;
+    padding: 3px 5px;
+    background: transparent;
+  }
+  .copy-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 7px;
+    width: 26px;
+    height: 26px;
+    opacity: 0.55;
+    transition: all .14s;
+  }
+  .slot-card:hover .copy-btn { opacity: 1; border-color: var(--border); background: var(--glass-bg-subtle); }
+
+  /* ==================== FINANCIAL HERO BANNER ==================== */
+  .fin-overview-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #132f5e 0%, #1d4b8f 55%, #0f6292 100%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 20px;
+    padding: 20px 22px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 14px 36px -6px rgba(15, 42, 92, 0.28);
+  }
+  [data-theme="dark"] .fin-overview-card {
+    background: linear-gradient(135deg, #0f2347 0%, #173a70 55%, #0e4a6e 100%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 16px 40px -6px rgba(0, 0, 0, 0.52);
+  }
+  .fin-overview-card .btn-hdr {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.26);
+    box-shadow: none;
+  }
+  .fin-overview-card .btn-hdr:hover { background: rgba(255, 255, 255, 0.24); }
+  .fin-ov-stat {
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20);
+  }
+
+  /* ==================== TIER-3 INNER TILES & LISTS (CLEAN & QUIET) ==================== */
   .tx-row,
   .bank-tile,
   .cc-tile,
@@ -1837,7 +1997,6 @@
   .wk-chunk,
   .dy-row,
   .dg-item,
-  .bulk-box,
   .lent-mode-bar,
   .pay-impact-hint,
   .hist-stat,
@@ -1845,120 +2004,65 @@
   .cat-mgr-row {
     position: relative;
     background: var(--glass-bg-subtle);
-    background-image: linear-gradient(160deg, rgba(255,255,255,0.46) 0%, rgba(255,255,255,0.08) 55%, rgba(255,255,255,0.22) 100%);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-specular-sm), 0 3px 10px rgba(15, 23, 42, 0.04);
-    border-radius: 16px;
-    transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+    border: 1px solid var(--border);
+    box-shadow: none;
+    border-radius: 12px;
+    transition: border-color .14s ease, background .14s ease, transform .14s ease;
   }
-  .bank-tile, .cc-tile, .inv-card { overflow: clip; }
+  .bank-tile, .cc-tile, .inv-card {
+    border-radius: 15px;
+    padding: 15px 16px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
   .bank-tile:hover, .cc-tile:hover, .inv-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--glass-specular), 0 10px 26px rgba(15, 23, 42, 0.10);
+    border-color: rgba(37, 99, 235, 0.30);
+    transform: translateY(-1px);
   }
-  [data-theme="dark"] .slot-card,
-  [data-theme="dark"] .tx-row,
-  [data-theme="dark"] .bank-tile,
-  [data-theme="dark"] .cc-tile,
-  [data-theme="dark"] .inv-card,
-  [data-theme="dark"] .inv-sec-block,
-  [data-theme="dark"] .inv-kpi-box,
-  [data-theme="dark"] .sleep-stat,
-  [data-theme="dark"] .sleep-chart-box,
-  [data-theme="dark"] .h2h-card,
-  [data-theme="dark"] .hcard,
-  [data-theme="dark"] .bar-row,
-  [data-theme="dark"] .leg-item,
-  [data-theme="dark"] .tt-item,
-  [data-theme="dark"] .day-card,
-  [data-theme="dark"] .cat-group-card,
-  [data-theme="dark"] .wk-chunk,
-  [data-theme="dark"] .dy-row,
-  [data-theme="dark"] .dg-item,
-  [data-theme="dark"] .bulk-box,
-  [data-theme="dark"] .lent-mode-bar,
-  [data-theme="dark"] .pay-impact-hint,
-  [data-theme="dark"] .hist-stat,
-  [data-theme="dark"] .hist-row,
-  [data-theme="dark"] .cat-mgr-row {
-    background-image: linear-gradient(160deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.02) 55%, rgba(147,197,253,0.06) 100%);
-    box-shadow: var(--glass-specular-sm), 0 4px 12px rgba(0, 0, 0, 0.24);
+  .tx-row:hover, .tt-item:hover, .bar-row:hover, .leg-item:hover {
+    border-color: rgba(37, 99, 235, 0.28);
+    background: var(--glass-bg-hover);
   }
   .goal-card-hdr,
   .wk-chunk-hdr,
   .inv-sec-hdr,
   .cat-group-hdr,
   .day-card-hdr {
-    background: rgba(255, 255, 255, 0.36);
-  }
-  [data-theme="dark"] .goal-card-hdr,
-  [data-theme="dark"] .wk-chunk-hdr,
-  [data-theme="dark"] .inv-sec-hdr,
-  [data-theme="dark"] .cat-group-hdr,
-  [data-theme="dark"] .day-card-hdr {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--surface-2);
   }
   .cc-nums, .inv-nums-bar {
-    background: rgba(255, 255, 255, 0.50);
-    border-color: var(--glass-border);
-    border-radius: 13px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.85);
-  }
-  [data-theme="dark"] .cc-nums, [data-theme="dark"] .inv-nums-bar {
-    background: rgba(8, 15, 30, 0.48);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
+    background: var(--glass-bg-strong);
+    border-color: var(--divider);
+    border-radius: 10px;
   }
   .cc-pool-card {
-    background: linear-gradient(135deg, rgba(0, 122, 255, 0.16), rgba(56, 189, 248, 0.14));
-    border: 1px solid rgba(56, 189, 248, 0.46);
-    border-radius: 18px;
-    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.72), 0 6px 18px rgba(0, 122, 255, 0.10);
-  }
-  [data-theme="dark"] .cc-pool-card {
-    background: linear-gradient(135deg, rgba(56, 163, 255, 0.22), rgba(14, 165, 233, 0.14));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 22px rgba(0, 0, 0, 0.30);
+    background: var(--primary-soft);
+    border: 1px solid rgba(37, 99, 235, 0.28);
+    border-radius: 14px;
   }
 
-  /* Eisenhower Matrix Glossy Jewel Glass Quadrants */
+  /* ==================== EISENHOWER MATRIX QUADRANTS ==================== */
   .quad {
     position: relative;
-    overflow: clip;
-    border-radius: 20px;
-    box-shadow:
-      inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
-      inset 0 2px 14px rgba(255, 255, 255, 0.30),
-      0 8px 24px rgba(15, 23, 42, 0.08);
-    transition: transform .18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .18s ease, opacity .16s ease;
+    border-radius: 16px;
+    border-width: 1.5px;
+    padding: 15px 16px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 2px 10px rgba(15, 23, 42, 0.04);
+    transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
   }
   .quad:hover {
-    transform: translateY(-3px);
-    box-shadow:
-      inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
-      inset 0 3px 18px rgba(255, 255, 255, 0.40),
-      0 14px 32px rgba(15, 23, 42, 0.12);
+    transform: translateY(-2px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.80), 0 8px 22px rgba(15, 23, 42, 0.08);
   }
   [data-theme="dark"] .quad {
-    box-shadow:
-      inset 0 1.5px 0 rgba(255, 255, 255, 0.26),
-      inset 0 2px 14px rgba(255, 255, 255, 0.06),
-      0 10px 26px rgba(0, 0, 0, 0.36);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 16px rgba(0, 0, 0, 0.28);
   }
-  .quad.q1 { background: linear-gradient(145deg, rgba(254, 215, 215, 0.74), rgba(254, 242, 242, 0.46)); }
-  .quad.q2 { background: linear-gradient(145deg, rgba(187, 247, 208, 0.74), rgba(236, 253, 245, 0.46)); }
-  .quad.q3 { background: linear-gradient(145deg, rgba(253, 230, 138, 0.72), rgba(255, 251, 235, 0.46)); }
-  .quad.q4 { background: linear-gradient(145deg, rgba(226, 232, 240, 0.68), rgba(241, 245, 249, 0.44)); }
-  [data-theme="dark"] .quad.q1 { background: linear-gradient(145deg, rgba(239, 68, 68, 0.26), rgba(239, 68, 68, 0.09)); }
-  [data-theme="dark"] .quad.q2 { background: linear-gradient(145deg, rgba(16, 185, 129, 0.26), rgba(16, 185, 129, 0.09)); }
-  [data-theme="dark"] .quad.q3 { background: linear-gradient(145deg, rgba(245, 158, 11, 0.26), rgba(245, 158, 11, 0.09)); }
-  [data-theme="dark"] .quad.q4 { background: linear-gradient(145deg, rgba(148, 163, 184, 0.22), rgba(148, 163, 184, 0.08)); }
   .mtx-axis-col, .mtx-axis-row {
     background: var(--glass-bg-subtle);
-    border: 1px solid var(--glass-border);
-    border-radius: 15px;
-    box-shadow: var(--glass-specular-sm);
+    border: 1px solid var(--border);
+    border-radius: 12px;
   }
 
-  /* Polished Liquid Glass Inputs, Selects & Glowing Focus Halo */
+  /* ==================== CRISP INPUTS, BUTTONS & PILLS (APPLE HIG) ==================== */
   select,
   input[type="date"],
   input[type="text"],
@@ -1966,11 +2070,13 @@
   input[type="email"],
   input[type="password"],
   input[type="url"] {
-    background: rgba(255, 255, 255, 0.58);
-    border: 1px solid rgba(255, 255, 255, 0.78);
-    border-radius: 13px;
-    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 0 0.5px rgba(15, 23, 42, 0.08);
-    transition: border-color .16s, box-shadow .16s, background .16s;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 0.82rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    transition: border-color .15s, box-shadow .15s, background .15s;
   }
   [data-theme="dark"] select,
   [data-theme="dark"] input[type="date"],
@@ -1979,9 +2085,9 @@
   [data-theme="dark"] input[type="email"],
   [data-theme="dark"] input[type="password"],
   [data-theme="dark"] input[type="url"] {
-    background: rgba(10, 18, 36, 0.56);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.40), 0 1px 0 rgba(255, 255, 255, 0.08);
+    background: rgba(11, 18, 34, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
     color: var(--text);
   }
   [data-theme="dark"] select option, [data-theme="dark"] select optgroup {
@@ -1990,192 +2096,146 @@
   }
   select:focus, input:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3.5px rgba(0, 122, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.90);
-    background: rgba(255, 255, 255, 0.90);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    background: #ffffff;
   }
   [data-theme="dark"] select:focus, [data-theme="dark"] input:focus {
-    background: rgba(15, 26, 48, 0.88);
-    box-shadow: 0 0 0 3.5px rgba(71, 173, 255, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    background: rgba(15, 25, 46, 0.96);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
   }
 
-  /* Ultra-Shiny Liquid Glass Capsule Buttons with Specular Glint Sweep */
+  /* Clean Rounded-Rect Controls (Proper macOS Geometry) */
   .btn, .btn-xs, .mn-type-btn, .dow-btn {
-    position: relative;
-    overflow: hidden;
-    border-radius: 999px;
-    background: var(--glass-bg-subtle);
-    background-image: linear-gradient(180deg, rgba(255,255,255,0.52) 0%, rgba(255,255,255,0.06) 52%, rgba(255,255,255,0.18) 100%);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-specular-sm), 0 3px 8px rgba(15, 23, 42, 0.06);
-    transition: transform .15s cubic-bezier(0.22, 1, 0.36, 1), background .16s ease, box-shadow .16s ease, border-color .16s ease;
+    border-radius: 10px;
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--border);
+    box-shadow: inset 0 1px 0 var(--glass-rim), 0 1px 2px rgba(15, 23, 42, 0.04);
+    font-weight: 600;
+    transition: background .14s ease, border-color .14s ease, transform .12s ease, box-shadow .14s ease;
   }
-  [data-theme="dark"] .btn,
-  [data-theme="dark"] .btn-xs,
-  [data-theme="dark"] .mn-type-btn,
-  [data-theme="dark"] .dow-btn {
-    background-image: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.02) 52%, rgba(255,255,255,0.08) 100%);
-  }
+  .btn { padding: 7px 13px; font-size: 0.79rem; }
+  .btn-xs { border-radius: 8px; padding: 4px 9px; font-size: 0.72rem; }
   .btn:hover, .btn-xs:hover, .mn-type-btn:hover {
     background: var(--glass-bg-hover);
-    border-color: rgba(0, 122, 255, 0.48);
-    transform: translateY(-1px);
-    box-shadow: var(--glass-specular), 0 6px 16px rgba(0, 122, 255, 0.14);
+    border-color: rgba(37, 99, 235, 0.38);
+    color: var(--primary);
   }
   .btn:active, .btn-xs:active, .mn-type-btn:active, .pill:active {
-    transform: scale(0.96);
+    transform: scale(0.97);
   }
   .btn-primary {
-    background: linear-gradient(180deg, #40a5ff 0%, #007aff 52%, #005fd1 100%);
-    border-color: rgba(255, 255, 255, 0.56);
+    background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+    border-color: #1d4ed8;
     color: #fff;
-    box-shadow:
-      inset 0 1.5px 0 rgba(255, 255, 255, 0.72),
-      inset 0 -1.5px 0 rgba(0, 48, 128, 0.35),
-      0 6px 20px rgba(0, 122, 255, 0.36);
-  }
-  .btn-primary::after,
-  .btn-hdr.highlight::after,
-  .cat-pill.active::after {
-    content: "";
-    position: absolute;
-    top: -15%;
-    bottom: -15%;
-    left: 0;
-    width: 46%;
-    pointer-events: none;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.56), transparent);
-    transform: translateX(-140%) skewX(-24deg);
-    opacity: 0;
-  }
-  .btn-primary:hover::after,
-  .btn-hdr.highlight:hover::after,
-  .cat-pill.active:hover::after {
-    animation: liquidSheenSweep 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    font-weight: 700;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 2px 8px rgba(37, 99, 235, 0.28);
   }
   .btn-primary:hover {
-    background: linear-gradient(180deg, #5cb4ff 0%, #0a84ff 52%, #0066db 100%);
+    background: linear-gradient(180deg, #4f8ff8 0%, #1d4ed8 100%);
     color: #fff;
-    border-color: rgba(255, 255, 255, 0.75);
-    box-shadow:
-      inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
-      0 10px 26px rgba(0, 122, 255, 0.44);
+    border-color: #1e40af;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 4px 12px rgba(37, 99, 235, 0.34);
   }
   .btn-dirty {
-    background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 55%, #d97706 100%);
-    border-color: rgba(255, 255, 255, 0.58);
-    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.68), 0 6px 20px rgba(245, 158, 11, 0.40);
+    background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+    border-color: #b45309;
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 2px 8px rgba(245, 158, 11, 0.30);
   }
 
-  .pill-group, .tap-grp {
-    border-radius: 999px;
+  /* Segmented Controls (Pill Geometry Where It Belongs) */
+  .pill-group {
+    border-radius: 10px;
     background: var(--glass-nav-track);
-    border: 1px solid var(--glass-border);
-    padding: 3px;
-    box-shadow: inset 0 1.5px 3px rgba(15, 23, 42, 0.08), 0 1px 0 rgba(255, 255, 255, 0.45);
+    border: 1px solid var(--border);
+    padding: 2px;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
   }
-  .pill, .tbtn {
-    border-radius: 999px;
-    transition: all .18s cubic-bezier(0.22, 1, 0.36, 1);
+  .pill {
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    transition: background .15s, color .15s, box-shadow .15s;
   }
   .pill.active {
     background: var(--glass-nav-active);
-    background-image: linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.22) 100%);
-    color: var(--primary);
-    box-shadow: var(--glass-specular-sm), 0 4px 12px rgba(15, 23, 42, 0.12);
+    color: var(--text);
+    font-weight: 700;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10);
   }
   [data-theme="dark"] .pill.active {
     color: #ffffff;
-    background-image: linear-gradient(180deg, rgba(255,255,255,0.26) 0%, rgba(147,197,253,0.12) 100%);
-    box-shadow: var(--glass-specular-sm), 0 4px 14px rgba(0, 0, 0, 0.38);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
   }
+
   .cat-pill {
-    position: relative;
-    overflow: hidden;
-    background: var(--glass-bg-subtle);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-specular-sm), 0 3px 10px rgba(15, 23, 42, 0.06);
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   }
   .cat-pill.active {
-    background: linear-gradient(180deg, #3ba0ff 0%, #007aff 60%, #0062cc 100%);
-    border-color: rgba(255, 255, 255, 0.58);
-    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.68), 0 6px 18px rgba(0, 122, 255, 0.34);
+    background: var(--primary);
+    border-color: var(--primary);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
   }
-  .copy-btn { border-radius: 999px; background: var(--glass-bg-subtle); border-color: var(--glass-border); box-shadow: var(--glass-specular-sm); }
 
-  /* Weekly Planner & Comparison Tables — Crisp Frosted Sticky Headers */
+  /* ==================== TABLES, MODALS & TOAST ==================== */
   .wk-wrap, .cmp-wrap {
-    border-radius: 18px;
-    border: 1px solid var(--glass-border);
-    background: rgba(255, 255, 255, 0.34);
-    box-shadow: var(--glass-specular-sm);
-  }
-  [data-theme="dark"] .wk-wrap, [data-theme="dark"] .cmp-wrap {
-    background: rgba(15, 23, 42, 0.34);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--glass-bg-strong);
   }
   table.wk-tbl th,
   table.wk-tbl th.wk-col-time,
   table.wk-tbl td.wk-col-time,
   table.cmp-tbl th {
-    background: rgba(242, 247, 255, 0.92);
+    background: rgba(244, 247, 252, 0.96);
   }
   [data-theme="dark"] table.wk-tbl th,
   [data-theme="dark"] table.wk-tbl th.wk-col-time,
   [data-theme="dark"] table.wk-tbl td.wk-col-time,
   [data-theme="dark"] table.cmp-tbl th {
-    background: rgba(14, 23, 42, 0.92);
+    background: rgba(15, 23, 42, 0.96);
   }
-  table.wk-tbl td { background: rgba(255, 255, 255, 0.38); }
-  table.wk-tbl td.wknd { background: rgba(224, 236, 255, 0.44); }
-  [data-theme="dark"] table.wk-tbl td { background: rgba(18, 29, 52, 0.44); }
-  [data-theme="dark"] table.wk-tbl td.wknd { background: rgba(28, 42, 70, 0.50); }
-  table.wk-tbl tfoot td {
-    background: rgba(220, 238, 255, 0.94);
-  }
-  [data-theme="dark"] table.wk-tbl tfoot td {
-    background: rgba(20, 40, 74, 0.94);
-  }
+  table.wk-tbl td { background: rgba(255, 255, 255, 0.72); }
+  table.wk-tbl td.wknd { background: rgba(235, 241, 250, 0.65); }
+  [data-theme="dark"] table.wk-tbl td { background: rgba(17, 25, 43, 0.68); }
+  [data-theme="dark"] table.wk-tbl td.wknd { background: rgba(24, 36, 60, 0.72); }
+  table.wk-tbl tfoot td { background: rgba(232, 241, 255, 0.96); }
+  [data-theme="dark"] table.wk-tbl tfoot td { background: rgba(22, 39, 70, 0.96); }
 
-  /* High-Gloss Liquid Glass Modals & Dynamic Island Toast */
   .modal-backdrop {
-    background: rgba(15, 23, 42, 0.30);
-    -webkit-backdrop-filter: blur(12px) saturate(160%);
-    backdrop-filter: blur(12px) saturate(160%);
+    background: rgba(15, 23, 42, 0.42);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
   }
-  [data-theme="dark"] .modal-backdrop {
-    background: rgba(2, 6, 18, 0.58);
-  }
+  [data-theme="dark"] .modal-backdrop { background: rgba(2, 6, 18, 0.64); }
   .modal {
     background: var(--glass-bg-strong);
-    background-image: var(--glass-sheen-grad);
     -webkit-backdrop-filter: var(--glass-blur-heavy);
     backdrop-filter: var(--glass-blur-heavy);
     border: 1px solid var(--glass-border);
-    border-radius: 28px;
-    box-shadow: var(--glass-specular), 0 28px 72px rgba(15, 23, 42, 0.28);
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: var(--glass-specular), 0 24px 60px rgba(15, 23, 42, 0.22);
   }
   [data-theme="dark"] .modal {
-    box-shadow: var(--glass-specular), 0 30px 80px rgba(0, 0, 0, 0.68);
+    box-shadow: var(--glass-specular), 0 28px 72px rgba(0, 0, 0, 0.65);
   }
 
   .toast {
-    background: rgba(12, 20, 38, 0.78);
-    background-image: linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.02) 60%);
-    -webkit-backdrop-filter: blur(22px) saturate(200%);
-    backdrop-filter: blur(22px) saturate(200%);
-    border: 1px solid rgba(255, 255, 255, 0.30);
-    border-radius: 999px;
-    padding: 10px 20px;
-    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.38), 0 16px 40px rgba(0, 0, 0, 0.38);
+    background: rgba(15, 23, 42, 0.90);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    padding: 10px 16px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    body::before,
-    .fin-overview-card::before,
-    .btn-primary:hover::after,
-    .btn-hdr.highlight:hover::after,
-    .cat-pill.active:hover::after {
-      animation: none !important;
-    }
+    body::before { animation: none !important; }
     .nav-glass-lens { transition: none !important; }
   }
 
@@ -2212,27 +2272,35 @@
 <header>
   <div class="container">
     <div class="hdr-top">
-      <div class="hdr-title">
-        <h1>Time, Energy &amp; Productivity App</h1>
-        <p><span class="status-dot" id="statusDot"></span><span id="syncMeta">Initializing...</span></p>
+      <div class="hdr-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15.5 14"></polyline>
+          </svg>
+        </div>
+        <div class="hdr-title">
+          <h1>Life Tracker</h1>
+          <p class="sync-pill"><span class="status-dot" id="statusDot"></span><span id="syncMeta">Initializing...</span></p>
+        </div>
       </div>
       <div class="hdr-actions">
         <button class="btn-hdr" id="btnCatModal" title="Define and manage your custom task categories">Categories</button>
         <a class="btn-hdr" id="repoHistoryLink" href="#" target="_blank" rel="noopener" style="display:none" title="View your private GitHub data files & commit history">History</a>
         <button class="btn-hdr highlight" id="btnCloudModal">Neon Login</button>
-        <button class="btn-hdr" id="btnRefresh">Sync Now</button>
-        <button class="btn-hdr" id="btnGlassMode" title="Cycle Liquid Glass style: Shiny, Crystal, or Tinted">Glass: Shiny</button>
-        <button class="btn-hdr" id="btnTheme">Dark Mode</button>
+        <button class="btn-hdr" id="btnRefresh" title="Sync latest data">Sync</button>
+        <button class="btn-hdr" id="btnGlassMode" title="Switch glass look: Refined, Shiny, or Frosted">Glass: Refined</button>
+        <button class="btn-hdr" id="btnTheme" title="Toggle Dark / Light theme">Dark</button>
       </div>
     </div>
-    <nav class="nav-tabs" id="mainNav">
-      <button class="nav-tab active" data-view="daily">Daily Log (30-Min)</button>
-      <button class="nav-tab" data-view="weekly">Weekly Planner</button>
-      <button class="nav-tab" data-view="dashboard">Dashboard &amp; Matrix</button>
-      <button class="nav-tab" data-view="tasks">Task Dashboard</button>
-      <button class="nav-tab" data-view="goals">Goals &amp; Chunking</button>
-      <button class="nav-tab" data-view="money">Money Tracker</button>
-      <button class="nav-tab" data-view="money-dash">Money Dashboard</button>
+    <nav class="nav-tabs" id="mainNav" aria-label="Main navigation">
+      <button class="nav-tab active" data-view="daily">Daily Log</button>
+      <button class="nav-tab" data-view="weekly">Weekly Plan</button>
+      <button class="nav-tab" data-view="dashboard">Dashboard</button>
+      <button class="nav-tab" data-view="tasks">Tasks</button>
+      <button class="nav-tab" data-view="goals">Goals</button>
+      <button class="nav-tab" data-view="money">Money</button>
+      <button class="nav-tab" data-view="money-dash">Wealth</button>
     </nav>
   </div>
 </header>
@@ -2267,26 +2335,47 @@
 
     <div class="daily-goal-banner" id="dailyGoalBanner" style="display:none"></div>
 
-    <div class="card">
-      <div class="card-hdr">
+    <div class="card daily-schedule-card">
+      <div class="card-hdr daily-card-top">
         <div>
-          <div class="card-title">Quick Fill Block</div>
-          <div class="card-sub">Fill multiple consecutive 30-min slots in one click (e.g., Sleep 04:00 AM–08:00 AM or Deep Work)</div>
+          <div class="card-title">30-Minute Daily Schedule</div>
+          <div class="card-sub">Click any slot to log your activity, category, priority, energy, and productivity</div>
+        </div>
+        <div class="controls">
+          <button type="button" class="btn" id="btnToggleQuickFill" aria-expanded="false">⚡ Quick Fill Block ▾</button>
+          <button type="button" class="btn" id="btnDailyCats" title="Add or edit your categories">+ Categories</button>
         </div>
       </div>
-      <div class="bulk-box">
-        <label>From</label><select id="bfStart"></select>
-        <label>To</label><select id="bfEnd"></select>
-        <input type="text" id="bfTask" placeholder="Task name (e.g., Sleep, Exercise, Deep Work)" style="flex:1;min-width:160px">
-        <select id="bfCat"><option value="">Category</option></select>
-        <select id="bfUrg"><option value="">Urg?</option><option value="Y">Urg: Y</option><option value="N">Urg: N</option></select>
-        <select id="bfImp"><option value="">Imp?</option><option value="Y">Imp: Y</option><option value="N">Imp: N</option></select>
-        <select id="bfEng"><option value="">Energy</option><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option></select>
-        <select id="bfProd"><option value="">Status</option><option value="Productive">Productive</option><option value="Neutral">Neutral</option><option value="Not Productive">Not Productive</option></select>
-        <button class="btn btn-primary" id="btnBulkFill">Apply Block</button>
-        <button class="btn" id="btnDailyCats" title="Add or edit your categories">+ Categories</button>
+
+      <div class="bulk-box quick-fill-drawer" id="quickFillDrawer" style="display:none">
+        <div class="qf-row">
+          <div class="qf-field"><label for="bfStart">From</label><select id="bfStart"></select></div>
+          <div class="qf-field"><label for="bfEnd">To</label><select id="bfEnd"></select></div>
+          <div class="qf-field qf-grow"><label for="bfTask">Task / Activity</label><input type="text" id="bfTask" placeholder="e.g., Sleep, Exercise, Deep Work"></div>
+          <div class="qf-field"><label for="bfCat">Category</label><select id="bfCat"><option value="">Category</option></select></div>
+        </div>
+        <div class="qf-row">
+          <div class="qf-field"><label for="bfUrg">Urgent</label><select id="bfUrg"><option value="">—</option><option value="Y">Yes</option><option value="N">No</option></select></div>
+          <div class="qf-field"><label for="bfImp">Important</label><select id="bfImp"><option value="">—</option><option value="Y">Yes</option><option value="N">No</option></select></div>
+          <div class="qf-field"><label for="bfEng">Energy</label><select id="bfEng"><option value="">—</option><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option></select></div>
+          <div class="qf-field"><label for="bfProd">Status</label><select id="bfProd"><option value="">—</option><option value="Productive">Productive</option><option value="Neutral">Neutral</option><option value="Not Productive">Not Productive</option></select></div>
+          <div class="qf-actions">
+            <button type="button" class="btn btn-primary" id="btnBulkFill">Apply to Slots</button>
+          </div>
+        </div>
       </div>
 
+      <div class="slot-sheet-hdr" aria-hidden="true">
+        <span>Time Slot</span>
+        <span>Task / Activity</span>
+        <span>Category</span>
+        <span>Urg</span>
+        <span>Imp</span>
+        <span>Energy</span>
+        <span>Productivity</span>
+        <span style="text-align:center">Quad</span>
+        <span></span>
+      </div>
       <div class="slot-list" id="dailySlotList"></div>
     </div>
 
@@ -6078,15 +6167,15 @@
   const btnGlassMode = document.getElementById("btnGlassMode");
   function setTheme(t) {
     document.documentElement.setAttribute("data-theme", t);
-    btnTheme.textContent = t === "dark" ? "Light Mode" : "Dark Mode";
+    btnTheme.textContent = t === "dark" ? "Light" : "Dark";
     const metaTc = document.getElementById("metaThemeColor");
-    if (metaTc) metaTc.setAttribute("content", t === "dark" ? "#0b1428" : "#dbeafe");
+    if (metaTc) metaTc.setAttribute("content", t === "dark" ? "#0b1222" : "#eef3fb");
     try { localStorage.setItem("tm_sb_theme", t); } catch (e) {}
   }
-  const GLASS_MODES = ["shiny", "crystal", "tinted"];
-  const GLASS_LABELS = { shiny: "Glass: Shiny", crystal: "Glass: Crystal", tinted: "Glass: Tinted" };
+  const GLASS_MODES = ["refined", "shiny", "frosted"];
+  const GLASS_LABELS = { refined: "Glass: Refined", shiny: "Glass: Shiny", frosted: "Glass: Frosted" };
   function setGlassMode(g) {
-    const mode = GLASS_MODES.includes(g) ? g : "shiny";
+    const mode = GLASS_MODES.includes(g) ? g : "refined";
     document.documentElement.setAttribute("data-glass", mode);
     if (btnGlassMode) btnGlassMode.textContent = GLASS_LABELS[mode];
     try { localStorage.setItem("tm_glass_mode", mode); } catch (e) {}
@@ -6095,20 +6184,32 @@
   try {
     const savedGlass = localStorage.getItem("tm_glass_mode");
     if (savedGlass && GLASS_MODES.includes(savedGlass)) setGlassMode(savedGlass);
-    else setGlassMode("shiny");
-  } catch (e) { setGlassMode("shiny"); }
+    else setGlassMode("refined");
+  } catch (e) { setGlassMode("refined"); }
   btnTheme.addEventListener("click", () => setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
   if (btnGlassMode) {
     btnGlassMode.addEventListener("click", () => {
-      const cur = document.documentElement.getAttribute("data-glass") || "shiny";
+      const cur = document.documentElement.getAttribute("data-glass") || "refined";
       const next = GLASS_MODES[(GLASS_MODES.indexOf(cur) + 1) % GLASS_MODES.length];
       setGlassMode(next);
-      toast(next === "crystal" ? "Liquid Glass: Ultra-Shiny Crystal mode" : next === "tinted" ? "Liquid Glass: Tinted Frosted mode" : "Liquid Glass: Dynamic Shiny mode");
+      toast(next === "shiny" ? "Glass: Glossy Shiny mode" : next === "frosted" ? "Glass: High-Contrast Frosted mode" : "Glass: Refined Balanced mode");
+    });
+  }
+
+  // Collapsible Quick Fill Block drawer in Daily Log
+  const btnToggleQf = document.getElementById("btnToggleQuickFill");
+  const qfDrawer = document.getElementById("quickFillDrawer");
+  if (btnToggleQf && qfDrawer) {
+    btnToggleQf.addEventListener("click", () => {
+      const open = qfDrawer.style.display === "none";
+      qfDrawer.style.display = open ? "flex" : "none";
+      btnToggleQf.setAttribute("aria-expanded", open ? "true" : "false");
+      btnToggleQf.textContent = open ? "⚡ Quick Fill Block ▴" : "⚡ Quick Fill Block ▾";
     });
   }
 
   // ==================== DYNAMIC LIQUID GLASS PHYSICS & SPECULAR ENGINE ====================
-  const GLASS_SURFACE_SEL = ".card, .kpi, .sleep-card, .goal-card, .daily-goal-banner, .ins-card, .rec-card, .sticky-bar, .fin-overview-card, .quad, .bank-tile, .cc-tile, .inv-card";
+  const GLASS_SURFACE_SEL = ".card, .kpi, .sleep-card, .ins-card, .rec-card, .quad, .bank-tile, .cc-tile, .inv-card";
   let _activeGlassEl = null;
   let _glassRafPending = false;
   let _lastPtr = { x: window.innerWidth * 0.5, y: 120, target: null };
@@ -6159,7 +6260,7 @@
     requestAnimationFrame(() => {
       _scrollRaf = false;
       const sy = window.scrollY || 0;
-      const tilt = Math.sin(sy / 220) * 18;
+      const tilt = Math.sin(sy / 260) * 10;
       document.documentElement.style.setProperty("--shine-tilt", tilt.toFixed(2) + "deg");
     });
   }, { passive: true });
@@ -6188,6 +6289,7 @@
   }
   window.addEventListener("resize", () => updateNavLens(true));
   requestAnimationFrame(() => updateNavLens(true));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => updateNavLens(true));
 
   // Main Navigation
   document.getElementById("mainNav").querySelectorAll(".nav-tab").forEach(btn => {
