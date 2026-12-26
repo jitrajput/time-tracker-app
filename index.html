@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.neon.tech; object-src 'none'; base-uri 'self'; form-action 'none';">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" id="metaThemeColor" content="#f4f6fa">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2537,6 +2539,70 @@
     .wk-wrap { max-height: 62vh; }
     .toast { bottom: 14px; right: 12px; left: 12px; text-align: center; }
   }
+
+  /* ==================== LONG-TERM PERFORMANCE & PRIVACY LOCK ==================== */
+  /* Offscreen row skipping for butter-smooth scrolling even with 10+ years of history */
+  .tx-row, .tt-item, .day-card, .cat-group-card, .hist-row {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 56px;
+  }
+  .load-more-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0 4px;
+    flex-wrap: wrap;
+  }
+
+  /* Opt-in App Privacy PIN Lock Overlay */
+  body.app-locked > header,
+  body.app-locked > main {
+    filter: blur(18px);
+    pointer-events: none;
+    user-select: none;
+  }
+  .pin-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(10, 15, 28, 0.72);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+  .pin-overlay.open { display: flex; }
+  .pin-box {
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 24px 22px;
+    max-width: 340px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+  .pin-box h2 { font-size: 1.08rem; font-weight: 800; margin-bottom: 4px; }
+  .pin-box p { font-size: 0.77rem; color: var(--muted); margin-bottom: 14px; }
+  .pin-input {
+    width: 100%;
+    text-align: center;
+    font-size: 1.35rem !important;
+    letter-spacing: 0.45em;
+    font-weight: 800;
+    padding: 10px 12px !important;
+    margin-bottom: 10px;
+  }
+  .pin-err {
+    font-size: 0.75rem;
+    color: var(--q1);
+    font-weight: 700;
+    min-height: 18px;
+    margin-bottom: 8px;
+  }
 </style>
 </head>
 <body>
@@ -2562,6 +2628,7 @@
         <button class="btn-hdr highlight" id="btnCloudModal">Neon Login</button>
         <button class="btn-hdr" id="btnRefresh" title="Sync latest data">Sync</button>
         <button class="btn-hdr" id="btnGlassMode" title="Switch surface style: Crisp Glass, Clear Glass, or Solid">Glass: Crisp</button>
+        <button class="btn-hdr" id="btnLockNow" style="display:none" title="Lock app now with your PIN">Lock</button>
         <button class="btn-hdr" id="btnTheme" title="Toggle Dark / Light theme">Dark</button>
       </div>
     </div>
@@ -4565,6 +4632,7 @@
         <button type="button" class="btn" id="btnPushLocal">Push Local Data</button>
         <button type="button" class="btn" id="btnCopyMobileSetup" title="Copies your Neon Auth URL, Data API URL & Email (no password) so you can paste on mobile in 1 tap">Copy URLs for Mobile</button>
         <button type="button" class="btn btn-danger" id="btnNeonSignOut">Sign Out</button>
+        <button type="button" class="btn btn-danger" id="btnSignOutWipe" title="Signs out and erases all offline cached data on this browser (for shared devices)">Wipe Device Cache</button>
       </div>
       <div id="neonDiagBox" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border)"></div>
       <p style="font-size:0.72rem;color:var(--muted);margin-top:8px">
@@ -4589,6 +4657,41 @@
         <strong>2-Layer Hybrid Architecture:</strong> Neon Cloud PostgreSQL (1 GB free, never pauses for 7-day inactivity) + Per-user IndexedDB cache + Laptop SQLite mirror via <code>neon_to_sqlite_sync.py</code>.
       </p>
     </div>
+
+    <hr class="divider">
+
+    <div id="appLockSection">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+        <strong style="font-size:0.84rem">Device Privacy Lock (Optional PIN)</strong>
+        <span class="vault-pill-ok" id="pinStatusBadge">Off</span>
+      </div>
+      <p style="font-size:0.72rem;color:var(--muted);margin-bottom:8px">
+        Protect financial &amp; personal data on this device with a salted SHA-256 PIN (stored locally as a hash, never in plaintext).
+      </p>
+      <div class="controls" style="margin-bottom:8px">
+        <input type="password" inputmode="numeric" maxlength="8" id="inpNewPin" placeholder="4–8 digit PIN" style="width:130px" autocomplete="off">
+        <select id="selPinTimeout" title="Auto-lock after inactivity">
+          <option value="0">Manual lock only</option>
+          <option value="5">Auto-lock: 5 min</option>
+          <option value="15" selected>Auto-lock: 15 min</option>
+          <option value="30">Auto-lock: 30 min</option>
+        </select>
+        <button type="button" class="btn btn-primary" id="btnSetPin">Set / Update PIN</button>
+        <button type="button" class="btn btn-danger" id="btnRemovePin" style="display:none">Disable PIN</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APP PRIVACY PIN OVERLAY ==================== -->
+<div class="pin-overlay" id="pinOverlay" role="dialog" aria-modal="true" aria-labelledby="pinOverlayTitle">
+  <div class="pin-box">
+    <div style="font-size:1.5rem;margin-bottom:6px">🔒</div>
+    <h2 id="pinOverlayTitle">Life Tracker Locked</h2>
+    <p>Enter your device privacy PIN to view your schedule &amp; finances.</p>
+    <input type="password" inputmode="numeric" maxlength="8" class="pin-input" id="inpUnlockPin" placeholder="••••" autocomplete="off">
+    <div class="pin-err" id="pinErrMsg"></div>
+    <button type="button" class="btn btn-primary" id="btnUnlockPin" style="width:100%">Unlock</button>
   </div>
 </div>
 
@@ -4846,7 +4949,26 @@
     return (prefix || "id") + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
   }
   function esc(s) {
-    return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;")
+      .replace(/`/g, "&#96;");
+  }
+  function safeColor(col, fallback) {
+    const s = String(col || "").trim();
+    if (/^#[0-9a-fA-F]{3,8}$/.test(s)) return s;
+    if (/^var\(--[a-zA-Z0-9-]+\)$/.test(s)) return s;
+    return fallback || "#64748b";
+  }
+  function debounce(fn, delayMs) {
+    let t = null;
+    return function (...args) {
+      clearTimeout(t);
+      t = setTimeout(() => { t = null; fn.apply(this, args); }, delayMs);
+    };
   }
   function getQuad(u, imp) {
     const c = (u || "") + (imp || "");
@@ -5251,30 +5373,58 @@
     return { exists: rows.length > 0, sha: null, transactions };
   }
 
+  // Direct row-level PostgreSQL patch (zero full-year download on single txn save/delete!)
   async function commitMoneyYearPatch(year, applyPatchFn, commitMsg) {
     const yr = Number(year);
-    const remote = await fetchRemoteMoneyYearFile(yr);
-    const before = remote.transactions;
-    const merged = Object.assign({}, before);
-    applyPatchFn(merged);
+    const yrPrefix = String(yr) + "-";
+    const base = {};
+    const beforeSnap = {};
+    Object.entries(store.moneyTxns || {}).forEach(([id, tx]) => {
+      if (tx && tx.date && tx.date.startsWith(yrPrefix)) {
+        base[id] = Object.assign({}, tx);
+        beforeSnap[id] = JSON.stringify(tx);
+      }
+    });
+
+    const explicitSets = new Set();
+    const explicitDeletes = new Set();
+    const proxy = new Proxy(base, {
+      set(target, prop, value) {
+        if (typeof prop === "string") {
+          explicitSets.add(prop);
+          explicitDeletes.delete(prop);
+        }
+        target[prop] = value;
+        return true;
+      },
+      deleteProperty(target, prop) {
+        if (typeof prop === "string") {
+          explicitDeletes.add(prop);
+          explicitSets.delete(prop);
+        }
+        delete target[prop];
+        return true;
+      }
+    });
+
+    applyPatchFn(proxy);
 
     const toUpsert = [];
-    Object.entries(merged).forEach(([id, tx]) => {
+    Object.entries(base).forEach(([id, tx]) => {
       if (!tx || !tx.date) return;
-      const prev = before[id];
-      if (!prev || JSON.stringify(prev) !== JSON.stringify(tx)) {
+      if (explicitSets.has(id) || beforeSnap[id] !== JSON.stringify(tx)) {
         toUpsert.push(mapTxnAppToRow(tx));
       }
     });
-    const toDelete = Object.keys(before).filter(id => !(id in merged));
+    const toDelete = [...explicitDeletes].filter(id => !(id in base));
 
     if (toUpsert.length) await sbUpsertChunks("money_txns", toUpsert, "user_id,id");
     for (const delId of toDelete) {
       await sbRest(`money_txns?id=eq.${encodeURIComponent(delId)}`, { method: "DELETE" });
     }
-    Object.keys(merged).forEach(id => { store.moneyTxns[id] = merged[id]; });
+    Object.keys(base).forEach(id => { store.moneyTxns[id] = base[id]; });
     toDelete.forEach(id => { delete store.moneyTxns[id]; });
-    return { year: yr, transactions: merged };
+    return { year: yr, transactions: base };
   }
 
   async function fetchRemoteReceivables() {
@@ -5605,7 +5755,7 @@
   function getCategoryColor(name) {
     if (!name) return "#94a3b8";
     const found = (store.categories || []).find(c => c.name.toLowerCase() === String(name).toLowerCase());
-    return found ? found.color : "#64748b";
+    return found ? safeColor(found.color, "#64748b") : "#64748b";
   }
 
   function getCategoryNames() {
@@ -5666,66 +5816,106 @@
     }
   }
 
-  async function commitYearPatch(year, applyPatchFn, commitMsg) {
+  // Direct row-level PostgreSQL patch (never downloads the whole year just to save 1 day or 1 week!)
+  async function commitYearPatch(year, applyPatchFn, commitMsg, opts) {
     const yr = Number(year);
-    const remote = await fetchRemoteYearFile(yr);
-    const beforeLogs = Object.assign({}, remote.content.logs);
-    const beforeRefs = Object.assign({}, remote.content.reflections);
-    const beforeWks = Object.assign({}, remote.content.weeklyGoals);
+    const yrPrefix = String(yr) + "-";
+    const replaceDate = opts && opts.replaceDate ? String(opts.replaceDate) : "";
 
-    const merged = {
-      logs: Object.assign({}, beforeLogs),
-      reflections: Object.assign({}, beforeRefs),
-      weeklyGoals: Object.assign({}, beforeWks)
+    const baseLogs = {}, beforeLogsSnap = {};
+    Object.entries(store.logsMap).forEach(([k, v]) => {
+      if (v && v.date && v.date.startsWith(yrPrefix)) {
+        baseLogs[k] = Object.assign({}, v);
+        beforeLogsSnap[k] = JSON.stringify(v);
+      }
+    });
+    const baseRefs = {}, beforeRefsSnap = {};
+    Object.entries(store.reflections).forEach(([dt, r]) => {
+      if (dt.startsWith(yrPrefix)) {
+        baseRefs[dt] = Object.assign({}, r);
+        beforeRefsSnap[dt] = JSON.stringify(r);
+      }
+    });
+    const baseWks = {}, beforeWksSnap = {};
+    Object.entries(store.weeklyGoals).forEach(([wk, g]) => {
+      if (wk.startsWith(yrPrefix)) {
+        baseWks[wk] = g;
+        beforeWksSnap[wk] = g;
+      }
+    });
+
+    const makeTracked = obj => {
+      const sets = new Set(), dels = new Set();
+      const proxy = new Proxy(obj, {
+        set(t, p, v) { if (typeof p === "string") { sets.add(p); dels.delete(p); } t[p] = v; return true; },
+        deleteProperty(t, p) { if (typeof p === "string") { dels.add(p); sets.delete(p); } delete t[p]; return true; }
+      });
+      return { proxy, sets, dels };
     };
-    applyPatchFn(merged);
+    const trLogs = makeTracked(baseLogs);
+    const trRefs = makeTracked(baseRefs);
+    const trWks = makeTracked(baseWks);
+
+    applyPatchFn({ logs: trLogs.proxy, reflections: trRefs.proxy, weeklyGoals: trWks.proxy });
 
     const logsToUpsert = [];
-    Object.entries(merged.logs).forEach(([k, e]) => {
+    Object.entries(baseLogs).forEach(([k, e]) => {
       if (!e || !e.date || !e.slot) return;
-      if (!beforeLogs[k] || JSON.stringify(beforeLogs[k]) !== JSON.stringify(e)) {
+      if (trLogs.sets.has(k) || beforeLogsSnap[k] !== JSON.stringify(e)) {
         logsToUpsert.push(mapLogAppToRow(e));
       }
     });
-    const logsToDelete = Object.keys(beforeLogs).filter(k => !(k in merged.logs));
+    const logsToDeleteSet = new Set([...trLogs.dels].filter(k => !(k in baseLogs)));
+
+    // For single-day saves, fetch only that 1 date's slot names (< 800 bytes) so cleared slots always delete on Neon
+    if (replaceDate) {
+      try {
+        const remoteDaySlots = await sbFetchAll("time_logs", `select=slot&date=eq.${encodeURIComponent(replaceDate)}`);
+        remoteDaySlots.forEach(r => {
+          const k = replaceDate + "|" + r.slot;
+          if (!(k in baseLogs)) logsToDeleteSet.add(k);
+        });
+      } catch (e) {}
+    }
+
     if (logsToUpsert.length) await sbUpsertChunks("time_logs", logsToUpsert, "user_id,date,slot");
-    for (const k of logsToDelete) {
+    for (const k of logsToDeleteSet) {
       const [dt, sl] = k.split("|");
       await sbRest(`time_logs?date=eq.${encodeURIComponent(dt)}&slot=eq.${encodeURIComponent(sl)}`, { method: "DELETE" });
     }
 
     const refsToUpsert = [];
-    Object.entries(merged.reflections).forEach(([dt, r]) => {
-      if (!beforeRefs[dt] || JSON.stringify(beforeRefs[dt]) !== JSON.stringify(r)) {
+    Object.entries(baseRefs).forEach(([dt, r]) => {
+      if (trRefs.sets.has(dt) || beforeRefsSnap[dt] !== JSON.stringify(r)) {
         refsToUpsert.push({
           user_id: ghCfg.userId, date: dt, year: Number(dt.slice(0, 4)), year_month: dt.slice(0, 7),
           happy: r.happy || "", takeaway: r.takeaway || ""
         });
       }
     });
-    const refsToDelete = Object.keys(beforeRefs).filter(dt => !(dt in merged.reflections));
+    const refsToDelete = [...trRefs.dels].filter(dt => !(dt in baseRefs));
     if (refsToUpsert.length) await sbUpsertChunks("reflections", refsToUpsert, "user_id,date");
     for (const dt of refsToDelete) {
       await sbRest(`reflections?date=eq.${encodeURIComponent(dt)}`, { method: "DELETE" });
     }
 
     const wksToUpsert = [];
-    Object.entries(merged.weeklyGoals).forEach(([wk, g]) => {
-      if (beforeWks[wk] !== g) {
+    Object.entries(baseWks).forEach(([wk, g]) => {
+      if (trWks.sets.has(wk) || beforeWksSnap[wk] !== g) {
         wksToUpsert.push({ user_id: ghCfg.userId, week_key: wk, year: Number(wk.slice(0, 4)), goal: g || "" });
       }
     });
-    const wksToDelete = Object.keys(beforeWks).filter(wk => !(wk in merged.weeklyGoals));
+    const wksToDelete = [...trWks.dels].filter(wk => !(wk in baseWks));
     if (wksToUpsert.length) await sbUpsertChunks("weekly_goals", wksToUpsert, "user_id,week_key");
     for (const wk of wksToDelete) {
       await sbRest(`weekly_goals?week_key=eq.${encodeURIComponent(wk)}`, { method: "DELETE" });
     }
 
-    mergeYearIntoStore(merged);
-    logsToDelete.forEach(k => { delete store.logsMap[k]; });
+    mergeYearIntoStore({ logs: baseLogs, reflections: baseRefs, weeklyGoals: baseWks });
+    logsToDeleteSet.forEach(k => { delete store.logsMap[k]; });
     refsToDelete.forEach(dt => { delete store.reflections[dt]; });
     wksToDelete.forEach(wk => { delete store.weeklyGoals[wk]; });
-    return merged;
+    return { logs: baseLogs, reflections: baseRefs, weeklyGoals: baseWks };
   }
 
   function mergeYearIntoStore(yearData) {
@@ -6786,7 +6976,8 @@
     trendUnit: "total",         // "total" | "avg"
     catMetric: "avg",           // "avg" | "total" | "prod"
     viewMode: "bycat",          // "bycat" | "grouped" | "timeline"
-    mergeSlots: true
+    mergeSlots: true,
+    listLimit: 0
   };
 
   // Goals & Chunking State
@@ -6815,7 +7006,8 @@
     invSection: "all",
     pendStatus: "pending",
     recTiming: "new",           // "new" (deduct from bank/card) | "past" (do NOT deduct)
-    mcTab: "expense"
+    mcTab: "expense",
+    ledgerLimit: 60
   };
 
   const mdState = {
@@ -6867,6 +7059,10 @@
     }
     if (/\.apirest\./i.test(authUrl)) {
       showModalMsg("Your Neon Auth URL looks like a Data API URL (.apirest.). Swap the two URLs and try again.", "err");
+      return;
+    }
+    if (!authUrl.startsWith("https://") || !dataApiUrl.startsWith("https://")) {
+      showModalMsg("Security requirement: Both Neon Auth URL and Neon Data API URL must start with https://", "err");
       return;
     }
     document.getElementById("inpNeonAuthUrl").value = authUrl;
@@ -7480,7 +7676,7 @@
     const ref = store.reflections[dayDate] || { happy: "", takeaway: "" };
     if (!ref.happy && !ref.takeaway) delete store.reflections[dayDate];
 
-    persistLocal();
+    persistLocal({ logYear: yr });
     populateYearFilter();
 
     if (ghCfg && ghConnected) {
@@ -7494,8 +7690,8 @@
           Object.keys(dayEntries).forEach(k => { merged.logs[k] = dayEntries[k]; });
           if (ref.happy || ref.takeaway) merged.reflections[dayDate] = { happy: ref.happy || "", takeaway: ref.takeaway || "" };
           else delete merged.reflections[dayDate];
-        }, `Update daily log ${dayDate}`);
-        persistLocal();
+        }, `Update daily log ${dayDate}`, { replaceDate: dayDate });
+        persistLocal({ logYear: yr });
         markDailyDirty(false);
         updateCloudUI();
         toast(`Saved ${dayDate} to Neon PostgreSQL!`);
@@ -8229,11 +8425,17 @@
     if (yrs.includes(Number(cur))) sel.value = cur;
   }
 
+  const _dateInfoCache = new Map();
   function parseDateInfo(ds) {
+    let cached = _dateInfoCache.get(ds);
+    if (cached) return cached;
     const [y, m, d] = ds.split("-").map(Number);
     const dt = new Date(Date.UTC(y, m - 1, d));
     const dow = (dt.getUTCDay() + 6) % 7;
-    return { year: y, month: m, quarter: Math.ceil(m / 3), dow: dow, isWeekend: dow >= 5, ym: ds.slice(0, 7), wk: isoWeekKey(ds) };
+    cached = { year: y, month: m, quarter: Math.ceil(m / 3), dow: dow, isWeekend: dow >= 5, ym: ds.slice(0, 7), wk: isoWeekKey(ds) };
+    if (_dateInfoCache.size > 4000) _dateInfoCache.clear();
+    _dateInfoCache.set(ds, cached);
+    return cached;
   }
 
   // Shared Period Statistics Helper (Normalized Averages + 0-100 Scores for Month/Year Comparisons)
@@ -10059,7 +10261,10 @@
         if (cn) g.catCnt[cn] = (g.catCnt[cn] || 0) + h;
       });
       const items = [...map.values()].sort((a, b) => b.hrs - a.hrs);
-      body.innerHTML = items.map(g => {
+      const tLim = Math.max(60, Number(tdState.listLimit || 60));
+      const visItems = items.slice(0, tLim);
+      const remItems = items.length - visItems.length;
+      body.innerHTML = visItems.map(g => {
         let domQ = "", bestQ = 0;
         Object.keys(g.qCnt).forEach(q => { if (g.qCnt[q] > bestQ) { bestQ = g.qCnt[q]; domQ = q; } });
         let domCat = "", bestC = 0;
@@ -10071,7 +10276,11 @@
           <div>${bQ(domQ)}</div>
           <div style="text-align:right;font-weight:800">${g.hrs.toFixed(1)}h</div>
         </div>`;
-      }).join("");
+      }).join("") + (remItems > 0
+        ? `<div class="load-more-wrap"><button type="button" class="btn" id="btnTdLoadMore">Load ${Math.min(60, remItems)} More Tasks (${visItems.length} of ${items.length})</button></div>`
+        : "");
+      const btnTdMore = document.getElementById("btnTdLoadMore");
+      if (btnTdMore) btnTdMore.addEventListener("click", () => { tdState.listLimit = tLim + 60; renderTasksView(); });
       body.querySelectorAll(".tt-item").forEach(el => {
         el.addEventListener("click", () => { tdState.search = el.dataset.tn; tdState.viewMode = "timeline"; renderTasksView(); });
       });
@@ -10084,7 +10293,11 @@
     const byDay = new Map();
     sorted.forEach(r => { if (!byDay.has(r.date)) byDay.set(r.date, []); byDay.get(r.date).push(r); });
 
-    body.innerHTML = [...byDay.entries()].map(([ds, dayList]) => {
+    const dayEntries = [...byDay.entries()];
+    const dLim = Math.max(25, Number(tdState.listLimit || 25));
+    const visDays = dayEntries.slice(0, dLim);
+    const remDays = dayEntries.length - visDays.length;
+    body.innerHTML = visDays.map(([ds, dayList]) => {
       const ref = store.reflections[ds] || {};
       const dh = dayList.reduce((s, r) => s + (r.hours || 0.5), 0);
       // Merge consecutive blocks if checked
@@ -10125,7 +10338,11 @@
           </div>`;
         }).join("")}
       </div>`;
-    }).join("");
+    }).join("") + (remDays > 0
+      ? `<div class="load-more-wrap"><button type="button" class="btn" id="btnTlLoadMore">Load ${Math.min(25, remDays)} More Days (${visDays.length} of ${dayEntries.length} days)</button></div>`
+      : "");
+    const btnTlMore = document.getElementById("btnTlLoadMore");
+    if (btnTlMore) btnTlMore.addEventListener("click", () => { tdState.listLimit = dLim + 25; renderTasksView(); });
   }
 
   // ==================== FILTER & EVENT BINDINGS ====================
@@ -10146,7 +10363,7 @@
   bindFilterPills("hmMode", "hmMode");
   bindFilterPills("sideTab", "sideTab");
 
-  document.getElementById("fSearch").addEventListener("input", e => { ui.search = e.target.value.trim(); renderDashboard(); });
+  document.getElementById("fSearch").addEventListener("input", debounce(e => { ui.search = e.target.value.trim(); renderDashboard(); }, 180));
   document.getElementById("fCategory").addEventListener("change", e => { ui.category = e.target.value; renderDashboard(); });
   document.getElementById("fYear").addEventListener("change", async e => {
     ui.year = e.target.value;
@@ -10210,7 +10427,7 @@
     renderTasksView();
   });
 
-  document.getElementById("tvSearch").addEventListener("input", e => { tdState.search = e.target.value.trim(); renderTasksView(); });
+  document.getElementById("tvSearch").addEventListener("input", debounce(e => { tdState.search = e.target.value.trim(); tdState.listLimit = 0; renderTasksView(); }, 180));
   document.getElementById("tdCatSelect").addEventListener("change", e => { tdState.category = e.target.value; renderTasksView(); });
   document.getElementById("tdQuadSelect").addEventListener("change", e => { tdState.quad = e.target.value; renderTasksView(); });
   document.getElementById("tdProdSelect").addEventListener("change", e => { tdState.prod = e.target.value; renderTasksView(); });
@@ -11298,7 +11515,7 @@
     const found = (store.moneyCategories || []).find(c =>
       c.name.toLowerCase() === String(name).toLowerCase() && (!type || c.type === type)
     ) || (store.moneyCategories || []).find(c => c.name.toLowerCase() === String(name).toLowerCase());
-    return found ? found.color : "#64748b";
+    return found ? safeColor(found.color, "#64748b") : "#64748b";
   }
 
   function getMoneyCatsByType(type) {
@@ -12834,7 +13051,11 @@
         : (t === "card_payment" ? `<span class="badge b-bill">Card Bill</span>`
           : (t === "transfer" ? `<span class="badge b-trf">Transfer</span>` : `<span class="badge b-exp">Expense</span>`)));
 
-    body.innerHTML = `<div class="tx-list">${txns.map(t => {
+    const lim = Math.max(60, Number(moneyState.ledgerLimit || 60));
+    const visibleTxns = txns.slice(0, lim);
+    const remainingTxns = txns.length - visibleTxns.length;
+
+    body.innerHTML = `<div class="tx-list">${visibleTxns.map(t => {
       const prefix = t.type === "income" ? "+" : (t.type === "expense" ? "-" : "");
       const acctTxt = (t.type === "card_payment" || t.type === "transfer")
         ? `${t.fromAccountName || "Bank"} → ${t.toAccountName || (t.type === "card_payment" ? "Card" : "Bank")}`
@@ -12860,7 +13081,17 @@
           <button class="btn-xs danger tx-del" data-id="${t.id}">✕</button>
         </div>
       </div>`;
-    }).join("")}</div>`;
+    }).join("")}</div>` + (remainingTxns > 0
+      ? `<div class="load-more-wrap">
+          <button type="button" class="btn" id="btnMnLoadMore">Load ${Math.min(60, remainingTxns)} More (${visibleTxns.length} of ${txns.length} shown)</button>
+          <button type="button" class="btn" id="btnMnShowAll">Show All (${txns.length})</button>
+        </div>`
+      : "");
+
+    const btnMnMore = document.getElementById("btnMnLoadMore");
+    if (btnMnMore) btnMnMore.addEventListener("click", () => { moneyState.ledgerLimit = lim + 60; renderMoneyLedger(); });
+    const btnMnAll = document.getElementById("btnMnShowAll");
+    if (btnMnAll) btnMnAll.addEventListener("click", () => { moneyState.ledgerLimit = txns.length; renderMoneyLedger(); });
 
     body.querySelectorAll(".tx-ret-date").forEach(b => b.addEventListener("click", () => openSetReturnDateModal(b.dataset.rid)));
     body.querySelectorAll(".tx-edit").forEach(b => b.addEventListener("click", () => {
@@ -13940,7 +14171,7 @@
     renderMoneyView();
     toast(`Approved & saved ${saved} Gmail transaction(s)!`);
   });
-  document.getElementById("mnSearch").addEventListener("input", e => { moneyState.search = e.target.value.trim(); renderMoneyLedger(); });
+  document.getElementById("mnSearch").addEventListener("input", debounce(e => { moneyState.search = e.target.value.trim(); moneyState.ledgerLimit = 60; renderMoneyLedger(); }, 180));
   document.getElementById("mnFType").addEventListener("change", e => { moneyState.fType = e.target.value; moneyState.fCat = "all"; refreshMoneyCategoryDropdowns(); renderMoneyLedger(); });
   document.getElementById("mnFCat").addEventListener("change", e => { moneyState.fCat = e.target.value; renderMoneyLedger(); });
   document.getElementById("mnFPayMethod").addEventListener("change", e => { moneyState.fPayMethod = e.target.value; renderMoneyLedger(); });
@@ -15792,7 +16023,7 @@
 
   document.getElementById("btnCloseAcctHist").addEventListener("click", () => acctHistoryModal.classList.remove("open"));
   acctHistoryModal.addEventListener("click", e => { if (e.target === acctHistoryModal) acctHistoryModal.classList.remove("open"); });
-  document.getElementById("ahSearch").addEventListener("input", renderAcctHistoryModal);
+  document.getElementById("ahSearch").addEventListener("input", debounce(renderAcctHistoryModal, 180));
   document.getElementById("ahMonthFilter").addEventListener("change", renderAcctHistoryModal);
   document.getElementById("btnAhExportCsv").addEventListener("click", () => {
     if (!activeHistRef) return;
@@ -16034,6 +16265,211 @@
     setMoneyQuickAddOpen(_mnQuickOpen);
   }
   window._openMoneyQuickAdd = () => setMoneyQuickAddOpen(true);
+
+  // ==================== DEVICE PRIVACY PIN LOCK (SALTED SHA-256) & WIPE CACHE ====================
+  const PIN_CFG_KEY = "tm_device_pin_v1";
+  let _pinFailCount = 0;
+  let _pinLockoutUntil = 0;
+  let _lastActivityTs = Date.now();
+  let _idleCheckTimer = null;
+
+  function getPinConfig() {
+    try {
+      const cfg = JSON.parse(localStorage.getItem(PIN_CFG_KEY) || "null");
+      if (cfg && cfg.hash && cfg.salt) return cfg;
+    } catch (e) {}
+    return null;
+  }
+
+  async function hashPinSalted(pin, salt) {
+    const data = new TextEncoder().encode(salt + ":" + pin);
+    if (window.crypto && window.crypto.subtle) {
+      const digest = await window.crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    // Fallback deterministic mixer if subtle unavailable (only on non-HTTPS local file)
+    let h = 2166136261;
+    for (let i = 0; i < data.length; i++) { h ^= data[i]; h = Math.imul(h, 16777619); }
+    return "fnv_" + (h >>> 0).toString(16);
+  }
+
+  function makeRandomSalt() {
+    if (window.crypto && window.crypto.getRandomValues) {
+      const arr = new Uint8Array(16);
+      window.crypto.getRandomValues(arr);
+      return Array.from(arr).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    return makeId("salt") + Math.random().toString(36).slice(2);
+  }
+
+  function updatePinUI() {
+    const cfg = getPinConfig();
+    const badge = document.getElementById("pinStatusBadge");
+    const btnRem = document.getElementById("btnRemovePin");
+    const btnLock = document.getElementById("btnLockNow");
+    const selTo = document.getElementById("selPinTimeout");
+    if (cfg) {
+      if (badge) { badge.className = "vault-pill-ok"; badge.textContent = cfg.timeoutMin > 0 ? `Active (${cfg.timeoutMin}m idle)` : "Active (Manual)"; }
+      if (btnRem) btnRem.style.display = "inline-block";
+      if (btnLock) btnLock.style.display = "inline-flex";
+      if (selTo) selTo.value = String(cfg.timeoutMin || 0);
+    } else {
+      if (badge) { badge.className = "vault-pill-warn"; badge.textContent = "Off"; }
+      if (btnRem) btnRem.style.display = "none";
+      if (btnLock) btnLock.style.display = "none";
+    }
+  }
+
+  function lockAppNow() {
+    if (!getPinConfig()) return;
+    document.body.classList.add("app-locked");
+    const ov = document.getElementById("pinOverlay");
+    const inp = document.getElementById("inpUnlockPin");
+    const err = document.getElementById("pinErrMsg");
+    if (err) err.textContent = "";
+    if (inp) inp.value = "";
+    if (ov) ov.classList.add("open");
+    setTimeout(() => { if (inp) inp.focus(); }, 60);
+  }
+
+  function unlockAppUI() {
+    document.body.classList.remove("app-locked");
+    const ov = document.getElementById("pinOverlay");
+    if (ov) ov.classList.remove("open");
+    _lastActivityTs = Date.now();
+    _pinFailCount = 0;
+  }
+
+  async function tryUnlockPin() {
+    const cfg = getPinConfig();
+    if (!cfg) { unlockAppUI(); return; }
+    const err = document.getElementById("pinErrMsg");
+    const now = Date.now();
+    if (now < _pinLockoutUntil) {
+      const secs = Math.ceil((_pinLockoutUntil - now) / 1000);
+      if (err) err.textContent = `Too many attempts. Try again in ${secs}s.`;
+      return;
+    }
+    const inp = document.getElementById("inpUnlockPin");
+    const val = (inp ? inp.value : "").trim();
+    if (!val) { if (err) err.textContent = "Enter your PIN."; return; }
+    const h = await hashPinSalted(val, cfg.salt);
+    if (h === cfg.hash) {
+      unlockAppUI();
+      toast("Unlocked!");
+    } else {
+      _pinFailCount++;
+      if (inp) inp.value = "";
+      if (_pinFailCount >= 5) {
+        _pinLockoutUntil = Date.now() + 30000;
+        _pinFailCount = 0;
+        if (err) err.textContent = "5 wrong attempts — locked for 30 seconds.";
+      } else {
+        if (err) err.textContent = `Incorrect PIN (${5 - _pinFailCount} tries left).`;
+      }
+    }
+  }
+
+  const _btnSetPin = document.getElementById("btnSetPin");
+  if (_btnSetPin) {
+    _btnSetPin.addEventListener("click", async () => {
+      const raw = (document.getElementById("inpNewPin").value || "").trim();
+      const timeoutMin = Number(document.getElementById("selPinTimeout").value || 0);
+      const existing = getPinConfig();
+      if (!raw && existing) {
+        existing.timeoutMin = timeoutMin;
+        try { localStorage.setItem(PIN_CFG_KEY, JSON.stringify(existing)); } catch (e) {}
+        updatePinUI();
+        toast("Updated auto-lock timer!");
+        return;
+      }
+      if (!/^\d{4,8}$/.test(raw)) {
+        showModalMsg("PIN must be 4 to 8 digits (numbers only).", "err");
+        return;
+      }
+      const salt = makeRandomSalt();
+      const hash = await hashPinSalted(raw, salt);
+      try { localStorage.setItem(PIN_CFG_KEY, JSON.stringify({ salt, hash, timeoutMin })); } catch (e) {}
+      document.getElementById("inpNewPin").value = "";
+      updatePinUI();
+      showModalMsg("Device Privacy PIN enabled! Use the Lock button anytime or let idle auto-lock protect it.", "ok");
+      toast("Device Privacy PIN saved!");
+    });
+  }
+  const _btnRemovePin = document.getElementById("btnRemovePin");
+  if (_btnRemovePin) {
+    _btnRemovePin.addEventListener("click", () => {
+      if (!confirm("Disable the Device Privacy PIN on this device?")) return;
+      localStorage.removeItem(PIN_CFG_KEY);
+      unlockAppUI();
+      updatePinUI();
+      showModalMsg("Device Privacy PIN disabled.", "ok");
+      toast("PIN lock disabled.");
+    });
+  }
+  const _btnLockNow = document.getElementById("btnLockNow");
+  if (_btnLockNow) _btnLockNow.addEventListener("click", lockAppNow);
+  const _btnUnlockPin = document.getElementById("btnUnlockPin");
+  if (_btnUnlockPin) _btnUnlockPin.addEventListener("click", tryUnlockPin);
+  const _inpUnlockPin = document.getElementById("inpUnlockPin");
+  if (_inpUnlockPin) _inpUnlockPin.addEventListener("keydown", e => { if (e.key === "Enter") tryUnlockPin(); });
+
+  // Idle auto-lock tracker
+  ["pointerdown", "keydown", "touchstart"].forEach(evt => {
+    window.addEventListener(evt, () => { _lastActivityTs = Date.now(); }, { passive: true });
+  });
+  _idleCheckTimer = setInterval(() => {
+    const cfg = getPinConfig();
+    if (!cfg || !cfg.timeoutMin || document.body.classList.contains("app-locked")) return;
+    if (Date.now() - _lastActivityTs >= cfg.timeoutMin * 60000) lockAppNow();
+  }, 15000);
+
+  // If PIN is enabled, lock on startup before revealing data
+  updatePinUI();
+  if (getPinConfig()) lockAppNow();
+
+  // Sign Out & Wipe Local Device Cache (for shared computers/browsers)
+  const _btnSignOutWipe = document.getElementById("btnSignOutWipe");
+  if (_btnSignOutWipe) {
+    _btnSignOutWipe.addEventListener("click", async () => {
+      if (!confirm("Sign out and erase ALL offline cached data & saved Neon URLs from this browser? (Your cloud data in Neon PostgreSQL stays completely safe.)")) return;
+      const dbNameToDelete = getVaultDbName();
+      if (ghCfg && ghCfg.authUrl) {
+        try { await neonAuthFetch("sign-out", "POST", {}); } catch (e) {}
+      }
+      ghCfg = null;
+      ghConnected = false;
+      lastSyncReport = null;
+      try {
+        localStorage.removeItem(LOCAL_CFG_KEY);
+        localStorage.removeItem(LOCAL_DATA_KEY);
+        localStorage.removeItem(PIN_CFG_KEY);
+      } catch (e) {}
+      try {
+        if (_vaultDbPromise) {
+          const opened = await _vaultDbPromise.catch(() => null);
+          if (opened) opened.close();
+        }
+        if (typeof indexedDB !== "undefined") {
+          indexedDB.deleteDatabase(dbNameToDelete);
+          indexedDB.deleteDatabase("TimeTrackerNeonVault_guest");
+        }
+      } catch (e) {}
+      resetInMemoryStore();
+      document.getElementById("inpNeonAuthUrl").value = "";
+      document.getElementById("inpNeonDataUrl").value = "";
+      document.getElementById("inpNeonName").value = "";
+      document.getElementById("inpNeonEmail").value = "";
+      document.getElementById("inpNeonPass").value = "";
+      await loadFromLocal();
+      updateCloudUI();
+      renderVaultHealthUI();
+      renderNeonDiagBox();
+      updatePinUI();
+      showModalMsg("Signed out and wiped all local cache on this device. Cloud data in Neon is untouched.", "ok");
+      toast("Device cache wiped cleanly.");
+    });
+  }
 
   initApp();
 })();
