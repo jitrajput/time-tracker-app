@@ -1742,7 +1742,8 @@
     border-radius: 0;
     background: transparent;
     box-shadow: none;
-    transition: background .12s ease;
+    contain: layout style;
+    transition: background-color .10s ease;
   }
   .slot-card:last-child { border-bottom: none; }
   .slot-card:hover { background: rgba(37, 99, 235, 0.04); }
@@ -1858,10 +1859,28 @@
     font-size: 0.70rem;
     font-weight: 700;
     cursor: pointer;
-    transition: background .12s, color .12s;
+    transition: background-color .10s ease, color .10s ease, filter .10s ease;
   }
-  .tbtn:hover { background: rgba(15, 23, 42, 0.06); color: var(--text); }
-  [data-theme="dark"] .tbtn:hover { background: rgba(255, 255, 255, 0.09); }
+  .tbtn:not(.on-y):not(.on-n):not(.on-eh):not(.on-em):not(.on-el):not(.on-pr):not(.on-ne):not(.on-np):hover {
+    background: rgba(15, 23, 42, 0.07);
+    color: var(--text);
+  }
+  [data-theme="dark"] .tbtn:not(.on-y):not(.on-n):not(.on-eh):not(.on-em):not(.on-el):not(.on-pr):not(.on-ne):not(.on-np):hover {
+    background: rgba(255, 255, 255, 0.11);
+    color: #fff;
+  }
+  .tbtn.on-y,  .tbtn.on-y:hover  { background: var(--primary); color: #fff; }
+  .tbtn.on-n,  .tbtn.on-n:hover  { background: #64748b; color: #fff; }
+  .tbtn.on-eh, .tbtn.on-eh:hover { background: var(--ehigh); color: #fff; }
+  .tbtn.on-em, .tbtn.on-em:hover { background: var(--emed); color: #fff; }
+  .tbtn.on-el, .tbtn.on-el:hover { background: #64748b; color: #fff; }
+  .tbtn.on-pr, .tbtn.on-pr:hover { background: var(--prod); color: #fff; }
+  .tbtn.on-ne, .tbtn.on-ne:hover { background: var(--neut); color: #fff; }
+  .tbtn.on-np, .tbtn.on-np:hover { background: var(--nprod); color: #fff; }
+  .tbtn.on-y:hover, .tbtn.on-n:hover, .tbtn.on-eh:hover, .tbtn.on-em:hover,
+  .tbtn.on-el:hover, .tbtn.on-pr:hover, .tbtn.on-ne:hover, .tbtn.on-np:hover {
+    filter: brightness(1.08);
+  }
   .qtag {
     font-size: 0.69rem;
     font-weight: 800;
@@ -2042,11 +2061,17 @@
   }
   .btn { padding: 7px 13px; font-size: 0.79rem; }
   .btn-xs { border-radius: 7px; padding: 4px 9px; font-size: 0.72rem; }
-  .btn:hover, .btn-xs:hover, .mn-type-btn:hover {
+  .btn:not(.btn-primary):not(.btn-dirty):not(.btn-danger):hover,
+  .btn-xs:not(.primary):not(.danger):hover,
+  .mn-type-btn:not(.active):hover {
     background: var(--glass-bg-hover);
     border-color: rgba(37, 99, 235, 0.36);
     color: var(--primary);
   }
+  .btn-dirty:hover { filter: brightness(1.06); color: #fff; }
+  .btn-danger:hover { background: var(--q1); color: #fff; border-color: var(--q1); }
+  .mn-type-btn.active:hover { filter: brightness(1.07); color: #fff; }
+  .dow-btn.on:hover { filter: brightness(1.07); color: #fff; }
   .btn:active, .btn-xs:active, .mn-type-btn:active, .pill:active { transform: scale(0.97); }
 
   .btn-primary {
@@ -6657,9 +6682,11 @@
 
   // ==================== VIEW 1: DAILY LOG ====================
   function markDailyDirty(isDirty) {
+    if (ui.dailyDirty === isDirty) return;
     ui.dailyDirty = isDirty;
     ["btnSaveDay", "btnSaveDayBottom"].forEach(id => {
       const b = document.getElementById(id);
+      if (!b) return;
       b.classList.toggle("btn-dirty", isDirty);
       b.textContent = isDirty ? "Save Day *" : "Save Day";
     });
@@ -6674,6 +6701,139 @@
     return store.logsMap[k];
   }
 
+  function updateDailySummaryPill() {
+    let loggedCount = 0;
+    const prefix = ui.dailyDate + "|";
+    for (let i = 0; i < SLOTS.length; i++) {
+      const e = store.logsMap[prefix + SLOTS[i]];
+      if (e && (e.actual || e.planned || e.category || e.urgent || e.important || e.energy || e.prod)) loggedCount++;
+    }
+    const pill = document.getElementById("dailySummaryPill");
+    if (pill) pill.textContent = (loggedCount * 0.5).toFixed(1) + " hrs logged today";
+  }
+
+  // Zero-lag in-place update for a single 30-min slot row (avoids rebuilding all 34/48 rows!)
+  function syncDailySlotCard(card, si, updateInputs) {
+    const sl = SLOTS[si];
+    const e = store.logsMap[ui.dailyDate + "|" + sl] || { planned: "", actual: "", category: "", urgent: "", important: "", energy: "", prod: "" };
+    const displayTask = e.actual || e.planned || "";
+    const catVal = e.category || "";
+    const q = getQuad(e.urgent, e.important);
+    const filled = Boolean(displayTask || catVal || e.urgent || e.important || e.energy || e.prod);
+
+    card.classList.toggle("filled", filled);
+    card.classList.remove("q1", "q2", "q3", "q4");
+    if (q) card.classList.add(q);
+
+    if (updateInputs) {
+      const inp = card.querySelector(".slot-task-input");
+      if (inp && document.activeElement !== inp) inp.value = displayTask;
+      const catSel = card.querySelector(".slot-cat-select");
+      if (catSel) {
+        catSel.value = catVal;
+        const catColor = catVal ? getCategoryColor(catVal) : "";
+        catSel.style.borderLeft = catColor ? ("3px solid " + catColor) : "";
+      }
+    }
+
+    const btns = card.querySelectorAll(".tbtn");
+    for (let i = 0; i < btns.length; i++) {
+      const b = btns[i];
+      const f = b.dataset.field;
+      const v = b.dataset.val;
+      const on = (e[f] === v);
+      if (f === "urgent" || f === "important") {
+        b.classList.toggle("on-y", on && v === "Y");
+        b.classList.toggle("on-n", on && v === "N");
+      } else if (f === "energy") {
+        b.classList.toggle("on-eh", on && v === "High");
+        b.classList.toggle("on-em", on && v === "Medium");
+        b.classList.toggle("on-el", on && v === "Low");
+      } else if (f === "prod") {
+        b.classList.toggle("on-pr", on && v === "Productive");
+        b.classList.toggle("on-ne", on && v === "Neutral");
+        b.classList.toggle("on-np", on && v === "Not Productive");
+      }
+    }
+
+    const qtag = card.querySelector(".qtag");
+    if (qtag) {
+      qtag.className = "qtag" + (q ? " " + q : "");
+      qtag.textContent = q ? q.toUpperCase() : "—";
+    }
+    updateDailySummaryPill();
+  }
+
+  // Single delegated event listeners on #dailySlotList (attached once — instant response!)
+  const _dailySlotListEl = document.getElementById("dailySlotList");
+  _dailySlotListEl.addEventListener("click", ev => {
+    const tbtn = ev.target.closest(".tbtn");
+    if (tbtn) {
+      const card = tbtn.closest(".slot-card");
+      if (!card) return;
+      const si = Number(card.dataset.si);
+      const entry = getOrInitEntry(ui.dailyDate, SLOTS[si]);
+      const f = tbtn.dataset.field, val = tbtn.dataset.val;
+      entry[f] = (entry[f] === val) ? "" : val;
+      markDailyDirty(true);
+      syncDailySlotCard(card, si, false);
+      return;
+    }
+    const copyBtn = ev.target.closest(".copy-btn");
+    if (copyBtn) {
+      const card = copyBtn.closest(".slot-card");
+      if (!card) return;
+      const si = Number(card.dataset.si);
+      if (si <= 0) return;
+      const prev = store.logsMap[ui.dailyDate + "|" + SLOTS[si - 1]];
+      if (!prev) return;
+      const entry = getOrInitEntry(ui.dailyDate, SLOTS[si]);
+      entry.actual = prev.actual || prev.planned || "";
+      entry.category = prev.category || "";
+      entry.urgent = prev.urgent; entry.important = prev.important;
+      entry.energy = prev.energy; entry.prod = prev.prod;
+      markDailyDirty(true);
+      syncDailySlotCard(card, si, true);
+    }
+  });
+
+  _dailySlotListEl.addEventListener("input", ev => {
+    const inp = ev.target.closest(".slot-task-input");
+    if (!inp) return;
+    const card = inp.closest(".slot-card");
+    if (!card) return;
+    const si = Number(card.dataset.si);
+    const entry = getOrInitEntry(ui.dailyDate, SLOTS[si]);
+    const v = inp.value.trim();
+    if (entry.planned && v === entry.planned) { entry.actual = ""; }
+    else { entry.actual = v; if (!v) entry.planned = ""; }
+    const filled = Boolean((entry.actual || entry.planned) || entry.category || entry.urgent || entry.important || entry.energy || entry.prod);
+    card.classList.toggle("filled", filled);
+    markDailyDirty(true);
+    updateDailySummaryPill();
+  });
+
+  _dailySlotListEl.addEventListener("change", ev => {
+    const catSel = ev.target.closest(".slot-cat-select");
+    if (!catSel) return;
+    const card = catSel.closest(".slot-card");
+    if (!card) return;
+    const si = Number(card.dataset.si);
+    const sl = SLOTS[si];
+    if (catSel.value === "__manage__") {
+      const cur = store.logsMap[ui.dailyDate + "|" + sl];
+      catSel.value = cur ? (cur.category || "") : "";
+      openCatModal();
+      return;
+    }
+    const entry = getOrInitEntry(ui.dailyDate, sl);
+    entry.category = catSel.value;
+    const catColor = entry.category ? getCategoryColor(entry.category) : "";
+    catSel.style.borderLeft = catColor ? ("3px solid " + catColor) : "";
+    markDailyDirty(true);
+    syncDailySlotCard(card, si, false);
+  });
+
   function renderDaily() {
     document.getElementById("dailyDate").value = ui.dailyDate;
     const indices = ui.dailyRange === "day"
@@ -6683,21 +6843,14 @@
     refreshCategoryDropdowns();
     renderDailyGoalBanner();
     renderDailyRecurringBanner();
+    updateDailySummaryPill();
     const catNames = getCategoryNames();
-
-    let loggedCount = 0;
-    SLOTS.forEach(sl => {
-      const e = store.logsMap[ui.dailyDate + "|" + sl];
-      if (e && (e.actual || e.planned || e.category || e.urgent || e.important || e.energy || e.prod)) loggedCount++;
-    });
-    document.getElementById("dailySummaryPill").textContent = (loggedCount * 0.5).toFixed(1) + " hrs logged today";
 
     const isViewingToday = ui.dailyDate === todayStr();
     const nowObj = new Date();
     const curSlotIdx = isViewingToday ? Math.floor((((nowObj.getHours() * 60 + nowObj.getMinutes()) - 240 + 1440) % 1440) / 30) : -1;
 
-    const listEl = document.getElementById("dailySlotList");
-    listEl.innerHTML = indices.map(si => {
+    _dailySlotListEl.innerHTML = indices.map(si => {
       const sl = SLOTS[si];
       const e = store.logsMap[ui.dailyDate + "|" + sl] || { planned: "", actual: "", category: "", urgent: "", important: "", energy: "", prod: "" };
       const displayTask = e.actual || e.planned || "";
@@ -6721,76 +6874,29 @@
         <select class="slot-cat-select" ${catBorder} title="Task Category">${catOpts}</select>
         <div class="tap-grp">
           <span class="tap-lbl">Urg</span>
-          <button class="tbtn ${e.urgent==="Y"?"on-y":""}" data-field="urgent" data-val="Y">Y</button>
-          <button class="tbtn ${e.urgent==="N"?"on-n":""}" data-field="urgent" data-val="N">N</button>
+          <button type="button" class="tbtn ${e.urgent==="Y"?"on-y":""}" data-field="urgent" data-val="Y">Y</button>
+          <button type="button" class="tbtn ${e.urgent==="N"?"on-n":""}" data-field="urgent" data-val="N">N</button>
         </div>
         <div class="tap-grp">
           <span class="tap-lbl">Imp</span>
-          <button class="tbtn ${e.important==="Y"?"on-y":""}" data-field="important" data-val="Y">Y</button>
-          <button class="tbtn ${e.important==="N"?"on-n":""}" data-field="important" data-val="N">N</button>
+          <button type="button" class="tbtn ${e.important==="Y"?"on-y":""}" data-field="important" data-val="Y">Y</button>
+          <button type="button" class="tbtn ${e.important==="N"?"on-n":""}" data-field="important" data-val="N">N</button>
         </div>
         <div class="tap-grp">
           <span class="tap-lbl">Eng</span>
-          <button class="tbtn ${e.energy==="High"?"on-eh":""}" data-field="energy" data-val="High">H</button>
-          <button class="tbtn ${e.energy==="Medium"?"on-em":""}" data-field="energy" data-val="Medium">M</button>
-          <button class="tbtn ${e.energy==="Low"?"on-el":""}" data-field="energy" data-val="Low">L</button>
+          <button type="button" class="tbtn ${e.energy==="High"?"on-eh":""}" data-field="energy" data-val="High">H</button>
+          <button type="button" class="tbtn ${e.energy==="Medium"?"on-em":""}" data-field="energy" data-val="Medium">M</button>
+          <button type="button" class="tbtn ${e.energy==="Low"?"on-el":""}" data-field="energy" data-val="Low">L</button>
         </div>
         <div class="tap-grp">
-          <button class="tbtn ${e.prod==="Productive"?"on-pr":""}" data-field="prod" data-val="Productive">Prod</button>
-          <button class="tbtn ${e.prod==="Neutral"?"on-ne":""}" data-field="prod" data-val="Neutral">Neut</button>
-          <button class="tbtn ${e.prod==="Not Productive"?"on-np":""}" data-field="prod" data-val="Not Productive">No</button>
+          <button type="button" class="tbtn ${e.prod==="Productive"?"on-pr":""}" data-field="prod" data-val="Productive">Prod</button>
+          <button type="button" class="tbtn ${e.prod==="Neutral"?"on-ne":""}" data-field="prod" data-val="Neutral">Neut</button>
+          <button type="button" class="tbtn ${e.prod==="Not Productive"?"on-np":""}" data-field="prod" data-val="Not Productive">No</button>
         </div>
         <span class="qtag ${q}">${q ? q.toUpperCase() : "—"}</span>
-        <button class="copy-btn" title="Copy previous 30-min slot" data-copy="${si}">↓</button>
+        <button type="button" class="copy-btn" title="Copy previous 30-min slot" data-copy="${si}">↓</button>
       </div>`;
     }).join("");
-
-    listEl.querySelectorAll(".slot-card").forEach(card => {
-      const si = Number(card.dataset.si);
-      const sl = SLOTS[si];
-      const inp = card.querySelector(".slot-task-input");
-      inp.addEventListener("input", () => {
-        const entry = getOrInitEntry(ui.dailyDate, sl);
-        const v = inp.value.trim();
-        if (entry.planned && v === entry.planned) { entry.actual = ""; }
-        else { entry.actual = v; if (!v) entry.planned = ""; }
-        markDailyDirty(true);
-      });
-      card.querySelectorAll(".tbtn").forEach(b => {
-        b.addEventListener("click", () => {
-          const entry = getOrInitEntry(ui.dailyDate, sl);
-          const f = b.dataset.field, val = b.dataset.val;
-          entry[f] = (entry[f] === val) ? "" : val;
-          markDailyDirty(true);
-          renderDaily();
-        });
-      });
-      const catSel = card.querySelector(".slot-cat-select");
-      catSel.addEventListener("change", () => {
-        if (catSel.value === "__manage__") {
-          const cur = store.logsMap[ui.dailyDate + "|" + sl];
-          catSel.value = cur ? (cur.category || "") : "";
-          openCatModal();
-          return;
-        }
-        const entry = getOrInitEntry(ui.dailyDate, sl);
-        entry.category = catSel.value;
-        markDailyDirty(true);
-        renderDaily();
-      });
-      card.querySelector(".copy-btn").addEventListener("click", () => {
-        if (si === 0) return;
-        const prev = store.logsMap[ui.dailyDate + "|" + SLOTS[si - 1]];
-        if (!prev) return;
-        const entry = getOrInitEntry(ui.dailyDate, sl);
-        entry.actual = prev.actual || prev.planned || "";
-        entry.category = prev.category || "";
-        entry.urgent = prev.urgent; entry.important = prev.important;
-        entry.energy = prev.energy; entry.prod = prev.prod;
-        markDailyDirty(true);
-        renderDaily();
-      });
-    });
 
     const ref = store.reflections[ui.dailyDate] || { happy: "", takeaway: "" };
     document.getElementById("refTakeaway").value = ref.takeaway || "";
@@ -6845,8 +6951,10 @@
     b.addEventListener("click", () => {
       if (!store.reflections[ui.dailyDate]) store.reflections[ui.dailyDate] = { happy: "", takeaway: "" };
       store.reflections[ui.dailyDate].happy = b.dataset.val;
+      document.getElementById("refHappyPills").querySelectorAll(".pill").forEach(x => {
+        x.classList.toggle("active", x.dataset.val === b.dataset.val);
+      });
       markDailyDirty(true);
-      renderDaily();
     });
   });
   document.getElementById("refTakeaway").addEventListener("input", e => {
