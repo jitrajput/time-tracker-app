@@ -4401,9 +4401,10 @@
     <div id="connectedActions" style="display:none">
       <p style="font-size:0.82rem;margin-bottom:10px">Signed in as: <strong id="lblRepoSlug"></strong></p>
       <div class="controls">
-        <button class="btn btn-primary" id="btnPushLocal">Push All Local Data to Neon</button>
-        <button class="btn" id="btnPullCloud">Pull Latest</button>
-        <button class="btn btn-danger" id="btnNeonSignOut">Sign Out</button>
+        <button type="button" class="btn btn-primary" id="btnContinueApp">Done — Continue to App</button>
+        <button type="button" class="btn" id="btnPullCloud">Pull Latest</button>
+        <button type="button" class="btn" id="btnPushLocal">Push Local Data</button>
+        <button type="button" class="btn btn-danger" id="btnNeonSignOut">Sign Out</button>
       </div>
       <p style="font-size:0.72rem;color:var(--muted);margin-top:8px">
         Tip: To migrate your existing GitHub history, export <strong>Download Full Archive (.json)</strong> from your GitHub app, then click <strong>Task Dashboard → Restore JSON</strong> here!
@@ -4707,6 +4708,8 @@
   // ==================== NEON AUTH (MANAGED BETTER AUTH) + NEON DATA API ENGINE ====================
   let ghCfg = null;         // { authUrl, dataApiUrl, jwt, sessionToken, expiresAt, userId, email, name }
   let ghConnected = false;
+  let _authInFlight = false;
+  let _storageWarned = false;
   const yearShas = {};      // kept for compatibility
 
   function parseJwtPayload(jwt) {
@@ -4715,8 +4718,26 @@
       if (parts.length < 2) return null;
       let b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
       while (b64.length % 4) b64 += "=";
-      return JSON.parse(atob(b64));
+      const bin = atob(b64);
+      try {
+        const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+        return JSON.parse(new TextDecoder().decode(bytes));
+      } catch (e2) {
+        return JSON.parse(bin);
+      }
     } catch (e) { return null; }
+  }
+
+  function looksLikeJwt(str) {
+    return typeof str === "string" && str.split(".").length === 3 && str.length > 40;
+  }
+
+  function cleanNeonUrl(u, kind) {
+    let s = String(u || "").replace(/[\s\u200B-\u200D\uFEFF]+/g, "").replace(/\/+$/, "");
+    if (kind === "auth") {
+      s = s.replace(/\/(sign-in\/email|sign-up\/email|get-session|token|sign-out)$/i, "");
+    }
+    return s;
   }
 
   function getSavedConfig() {
@@ -4724,8 +4745,8 @@
       const ls = JSON.parse(localStorage.getItem(LOCAL_CFG_KEY) || "null");
       if (ls && ls.authUrl && ls.dataApiUrl) {
         return {
-          authUrl: String(ls.authUrl).trim().replace(/\/+$/, ""),
-          dataApiUrl: String(ls.dataApiUrl).trim().replace(/\/+$/, ""),
+          authUrl: cleanNeonUrl(ls.authUrl, "auth"),
+          dataApiUrl: cleanNeonUrl(ls.dataApiUrl, "data"),
           jwt: ls.jwt || "",
           sessionToken: ls.sessionToken || "",
           expiresAt: Number(ls.expiresAt || 0),
@@ -4739,8 +4760,17 @@
   }
 
   function saveNeonConfig() {
-    if (!ghCfg) return;
-    try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(ghCfg)); } catch (e) {}
+    if (!ghCfg) return true;
+    try {
+      localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(ghCfg));
+      return true;
+    } catch (e) {
+      if (!_storageWarned) {
+        _storageWarned = true;
+        toast("Note: Browser storage is restricted (Private mode). Login will last until this tab closes.");
+      }
+      return false;
+    }
   }
 
   function currentUserId() {
@@ -4748,7 +4778,7 @@
   }
 
   function applyNeonJwt(jwt) {
-    if (!jwt || !ghCfg) return false;
+    if (!jwt || !ghCfg || !looksLikeJwt(jwt)) return false;
     const payload = parseJwtPayload(jwt);
     if (!payload) return false;
     ghCfg.jwt = jwt;
@@ -4759,14 +4789,14 @@
     return true;
   }
 
-  async function neonAuthFetch(endpoint, method, payload) {
+  async function neonAuthFetch(endpoint, method, payload, credMode) {
     if (!ghCfg || !ghCfg.authUrl) throw new Error("Enter your Neon Auth URL first.");
     const headers = { "Accept": "application/json" };
     if (payload !== undefined && payload !== null) headers["Content-Type"] = "application/json";
     if (ghCfg.sessionToken) headers["Authorization"] = "Bearer " + ghCfg.sessionToken;
     const res = await fetch(`${ghCfg.authUrl}/${endpoint}`, {
       method: method || "GET",
-      credentials: "include",
+      credentials: credMode || "include",
       cache: "no-store",
       headers,
       body: payload !== undefined && payload !== null ? JSON.stringify(payload) : undefined
@@ -4782,44 +4812,84 @@
       if (String(code).includes("INVALID_ORIGIN") || String(msg).toLowerCase().includes("origin")) {
         msg += ` — Add ${window.location.origin} to Neon Console -> Auth -> Configuration -> Domains!`;
       }
-      throw new Error(msg);
+      const err = new Error(msg);
+      err.httpStatus = res.status;
+      throw err;
     }
     return { data, headerJwt, headerSessTok, status: res.status };
   }
 
-  // Fetches or refreshes a 15-min EdDSA JWT from Neon Managed Better Auth
-  async function ensureValidAccessToken(forceRefresh) {
-    if (!ghCfg || !ghCfg.authUrl) throw new Error("Not signed in.");
-    const nowSec = Math.floor(Date.now() / 1000);
-    if (!forceRefresh && ghCfg.jwt && ghCfg.expiresAt && nowSec < ghCfg.expiresAt - 60) {
-      return ghCfg.jwt;
+  function extractTokensFromAuthResponse(r) {
+    if (!r || !ghCfg) return "";
+    const d = r.data || {};
+    const sess = d.session || {};
+    const tokCand = r.headerSessTok || (d.token && !looksLikeJwt(d.token) ? d.token : "") || sess.token || "";
+    if (tokCand) ghCfg.sessionToken = String(tokCand);
+
+    if (d.user) {
+      if (d.user.id) ghCfg.userId = String(d.user.id);
+      if (d.user.email) ghCfg.email = String(d.user.email);
+      if (d.user.name) ghCfg.name = String(d.user.name);
     }
-    // 1) Try GET /get-session (returns fresh JWT in set-auth-jwt header)
-    try {
-      const r = await neonAuthFetch("get-session", "GET");
-      if (r.headerSessTok) { ghCfg.sessionToken = r.headerSessTok; saveNeonConfig(); }
-      if (r.data && r.data.user) {
-        if (r.data.user.id) ghCfg.userId = String(r.data.user.id);
-        if (r.data.user.email) ghCfg.email = String(r.data.user.email);
-        if (r.data.user.name) ghCfg.name = String(r.data.user.name);
-        saveNeonConfig();
-      }
-      const candJwt = r.headerJwt || (r.data && r.data.session && r.data.session.access_token) || "";
-      if (candJwt && applyNeonJwt(candJwt)) return ghCfg.jwt;
-    } catch (e) {}
+    if (!ghCfg.userId && sess.userId) ghCfg.userId = String(sess.userId);
 
-    // 2) Fallback: Better Auth JWT plugin GET /token -> { token: "eyJ..." }
-    try {
-      const r2 = await neonAuthFetch("token", "GET");
-      const candJwt2 = (r2.data && r2.data.token) || r2.headerJwt || "";
-      if (candJwt2 && applyNeonJwt(candJwt2)) return ghCfg.jwt;
-    } catch (e) {}
-
-    throw new Error("Session expired — please open Neon Login and sign in again.");
+    const jwtCand = r.headerJwt
+      || (looksLikeJwt(d.jwt) ? d.jwt : "")
+      || (looksLikeJwt(d.token) ? d.token : "")
+      || (looksLikeJwt(sess.access_token) ? sess.access_token : "")
+      || (looksLikeJwt(d.access_token) ? d.access_token : "");
+    if (jwtCand && applyNeonJwt(jwtCand)) return ghCfg.jwt;
+    saveNeonConfig();
+    return "";
   }
 
-  // Neon Data API (PostgREST-compatible) client — auto-retries once on 401 token expiry
-  async function sbRest(path, options, isRetry) {
+  // Fetches or refreshes a 15-min EdDSA JWT from Neon Managed Better Auth
+  // Mobile-resilient: supports both cookie mode ("include") and cookie-free Bearer mode ("omit") for Safari ITP / Mobile Chrome
+  async function ensureValidAccessToken(forceRefresh) {
+    if (!ghCfg || !ghCfg.authUrl) {
+      const e = new Error("Not signed in."); e.isAuthError = true; throw e;
+    }
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (!forceRefresh && ghCfg.jwt && looksLikeJwt(ghCfg.jwt) && ghCfg.expiresAt && nowSec < ghCfg.expiresAt - 30) {
+      return ghCfg.jwt;
+    }
+
+    const attempts = [
+      ["get-session", "include"],
+      ["token", "include"]
+    ];
+    // On mobile browsers that block cross-site third-party cookies, retry with Bearer token only (credentials: "omit")
+    if (ghCfg.sessionToken) {
+      attempts.push(["get-session", "omit"], ["token", "omit"]);
+    }
+
+    let lastErr = null;
+    for (const [ep, cred] of attempts) {
+      try {
+        const r = await neonAuthFetch(ep, "GET", null, cred);
+        const got = extractTokensFromAuthResponse(r);
+        if (got) return got;
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+
+    // If we still hold an unexpired JWT (e.g. mobile clock or cold network during non-401 check), keep using it
+    if (!forceRefresh && ghCfg.jwt && looksLikeJwt(ghCfg.jwt) && (!ghCfg.expiresAt || nowSec < ghCfg.expiresAt)) {
+      return ghCfg.jwt;
+    }
+
+    const err = new Error(
+      "Session expired — please sign in again."
+      + (lastErr && lastErr.message ? ` (${lastErr.message})` : "")
+    );
+    err.isAuthError = true;
+    throw err;
+  }
+
+  // Neon Data API (PostgREST-compatible) client — auto-retries on 401 token expiry & transient mobile/cold-start errors
+  async function sbRest(path, options, isRetry, netRetry) {
+    const retryNum = Number(netRetry || 0);
     const token = await ensureValidAccessToken(Boolean(isRetry));
     const opts = Object.assign({ method: "GET", cache: "no-store" }, options || {});
     const headers = Object.assign({
@@ -4828,16 +4898,35 @@
     }, opts.headers || {});
     if (opts.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
     opts.headers = headers;
-    const res = await fetch(`${ghCfg.dataApiUrl}/${path}`, opts);
-    if (res.status === 401 && !isRetry) {
-      return sbRest(path, options, true);
+
+    let res;
+    try {
+      res = await fetch(`${ghCfg.dataApiUrl}/${path}`, opts);
+    } catch (netErr) {
+      if (retryNum < 2) {
+        await new Promise(r => setTimeout(r, 650 * (retryNum + 1)));
+        return sbRest(path, options, isRetry, retryNum + 1);
+      }
+      throw new Error("Network error reaching Neon Data API (" + (netErr && netErr.message ? netErr.message : "offline") + ")");
     }
+
+    if (res.status === 401 && !isRetry) {
+      return sbRest(path, options, true, retryNum);
+    }
+    if ((res.status === 502 || res.status === 503 || res.status === 504 || res.status === 429) && retryNum < 2) {
+      await new Promise(r => setTimeout(r, 750 * (retryNum + 1)));
+      return sbRest(path, options, isRetry, retryNum + 1);
+    }
+
     const text = await res.text();
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch (e) { data = { message: text }; }
     if (!res.ok) {
       const msg = (data && (data.message || data.hint || data.details)) || `Neon Data API HTTP ${res.status}`;
-      throw new Error(msg);
+      const err = new Error(msg);
+      err.httpStatus = res.status;
+      if (res.status === 401) err.isAuthError = true;
+      throw err;
     }
     return { status: res.status, data, headers: res.headers };
   }
@@ -5885,18 +5974,23 @@
   }
 
   async function loadFromGitHub() {
-    if (!ghCfg || !ghCfg.authUrl || !ghCfg.dataApiUrl) { await loadFromLocal(); return; }
+    if (!ghCfg || !ghCfg.authUrl || !ghCfg.dataApiUrl) {
+      await loadFromLocal();
+      return { ok: false, authFailed: true, error: "Neon URLs not configured." };
+    }
     document.getElementById("syncMeta").textContent = "Waking Neon Postgres & syncing...";
     try {
       await loadFromLocal(true);
-      await ensureValidAccessToken();
+      await ensureValidAccessToken(false);
       ghConnected = true;
+      updateCloudUI();
 
       if (getPendingSyncCount() > 0) {
         document.getElementById("syncMeta").textContent = "Uploading offline changes to Neon...";
         await retryPendingSync();
       }
 
+      const partialErrors = [];
       let yearFiles = [];
       let moneyYearFiles = [];
       try {
@@ -5906,6 +6000,7 @@
           moneyYearFiles = (rpcRes.data.money_years || []).map(String);
         }
       } catch (e) {
+        if (e && e.isAuthError) throw e;
         const cy = new Date().getFullYear();
         yearFiles = [String(cy - 1), String(cy)];
         moneyYearFiles = [String(cy - 1), String(cy)];
@@ -5914,12 +6009,18 @@
       yearFiles.forEach(y => vaultState.availableLogYears.add(y));
       moneyYearFiles.forEach(y => vaultState.availableMoneyYears.add(y));
 
+      const safeFetch = (fn, label) => fn().catch(e => {
+        if (e && e.isAuthError) throw e;
+        partialErrors.push(`${label}: ${e && e.message ? e.message : "failed"}`);
+        return null;
+      });
+
       const [remoteSettings, remoteGoals, remoteRecs, remoteAccts, remoteInvs, remotePend, remoteRecPlans] = await Promise.all([
-        fetchRemoteSettings().catch(() => null),
-        fetchRemoteGoals().catch(() => null),
-        fetchRemoteReceivables().catch(() => null),
-        fetchRemoteMoneyAccounts().catch(() => null),
-        fetchRemoteMoneyInvestments().catch(() => null),
+        safeFetch(fetchRemoteSettings, "settings"),
+        safeFetch(fetchRemoteGoals, "goals"),
+        safeFetch(fetchRemoteReceivables, "receivables"),
+        safeFetch(fetchRemoteMoneyAccounts, "accounts"),
+        safeFetch(fetchRemoteMoneyInvestments, "investments"),
         fetchRemoteMoneyPending().catch(() => null),
         fetchRemoteRecurringPlans().catch(() => null)
       ]);
@@ -5940,28 +6041,46 @@
       const recentLogYears = getRecentStartupYears(yearFiles);
 
       if (recentMoneyYears.length > 0) {
-        const loadedMoney = await Promise.all(recentMoneyYears.map(yr => fetchRemoteMoneyYearFile(yr).then(res => ({ yr, res }))));
-        const fetchedMonSet = new Set(recentMoneyYears);
+        const loadedMoney = await Promise.all(recentMoneyYears.map(yr =>
+          fetchRemoteMoneyYearFile(yr)
+            .then(res => ({ yr, res }))
+            .catch(e => {
+              if (e && e.isAuthError) throw e;
+              partialErrors.push(`money ${yr}: ${e && e.message ? e.message : "failed"}`);
+              return null;
+            })
+        ));
+        const okMoney = loadedMoney.filter(Boolean);
+        const fetchedMonSet = new Set(okMoney.map(x => x.yr));
         Object.keys(store.moneyTxns || {}).forEach(id => {
           const tx = store.moneyTxns[id];
           if (tx && tx.date && fetchedMonSet.has(tx.date.slice(0, 4))) delete store.moneyTxns[id];
         });
-        loadedMoney.forEach(({ yr, res }) => {
+        okMoney.forEach(({ yr, res }) => {
           vaultState.loadedMoneyYears.add(yr);
           Object.entries(res.transactions || {}).forEach(([id, tx]) => { store.moneyTxns[id] = tx; });
         });
       }
 
       if (recentLogYears.length > 0) {
-        const loadedYears = await Promise.all(recentLogYears.map(yr => fetchRemoteYearFile(yr).then(res => ({ yr, res }))));
-        const fetchedLogSet = new Set(recentLogYears);
+        const loadedYears = await Promise.all(recentLogYears.map(yr =>
+          fetchRemoteYearFile(yr)
+            .then(res => ({ yr, res }))
+            .catch(e => {
+              if (e && e.isAuthError) throw e;
+              partialErrors.push(`logs ${yr}: ${e && e.message ? e.message : "failed"}`);
+              return null;
+            })
+        ));
+        const okLogs = loadedYears.filter(Boolean);
+        const fetchedLogSet = new Set(okLogs.map(x => x.yr));
         Object.keys(store.logsMap).forEach(k => {
           const v = store.logsMap[k];
           if (v && v.date && fetchedLogSet.has(v.date.slice(0, 4))) delete store.logsMap[k];
         });
         Object.keys(store.reflections).forEach(d => { if (fetchedLogSet.has(d.slice(0, 4))) delete store.reflections[d]; });
         Object.keys(store.weeklyGoals).forEach(wk => { if (fetchedLogSet.has(wk.slice(0, 4))) delete store.weeklyGoals[wk]; });
-        loadedYears.forEach(({ yr, res }) => {
+        okLogs.forEach(({ yr, res }) => {
           vaultState.loadedLogYears.add(yr);
           mergeYearIntoStore(res.content);
         });
@@ -5975,11 +6094,17 @@
       updateCloudUI();
       renderCurrentView();
       renderVaultHealthUI();
+      return { ok: partialErrors.length === 0, authFailed: false, partialErrors, error: partialErrors.join("; ") };
     } catch (err) {
-      ghConnected = false;
-      toast("Offline / Neon sync notice: " + err.message);
+      const isAuthErr = Boolean(err && err.isAuthError);
+      // Only log out if authentication actually failed; keep signed in during transient network blips if we hold a valid JWT
+      const hasValidSession = Boolean(ghCfg && ghCfg.userId && ghCfg.jwt && !isAuthErr);
+      ghConnected = hasValidSession;
+      toast((isAuthErr ? "Session expired: " : "Neon sync notice: ") + (err && err.message ? err.message : "error"));
       await loadFromLocal();
       updateCloudUI();
+      renderVaultHealthUI();
+      return { ok: false, authFailed: isAuthErr || !hasValidSession, error: err && err.message ? err.message : "Sync failed" };
     }
   }
 
@@ -6058,6 +6183,10 @@
       document.getElementById("inpNeonDataUrl").value = ghCfg.dataApiUrl || "";
       document.getElementById("inpNeonEmail").value = ghCfg.email || "";
       document.getElementById("inpNeonName").value = ghCfg.name || "";
+      if (!ghCfg.userId && ghCfg.jwt) {
+        const pl = parseJwtPayload(ghCfg.jwt);
+        if (pl && pl.sub) { ghCfg.userId = String(pl.sub); saveNeonConfig(); }
+      }
       if (ghCfg.userId && (ghCfg.jwt || ghCfg.sessionToken)) {
         await loadFromGitHub();
         return;
@@ -6448,13 +6577,28 @@
 
   // Modal Events (Neon Managed Better Auth + Vault Controls)
   const modal = document.getElementById("cloudModal");
-  document.getElementById("btnCloudModal").addEventListener("click", () => { showModalMsg("", ""); renderVaultHealthUI(); modal.classList.add("open"); });
-  document.getElementById("btnCloseModal").addEventListener("click", () => modal.classList.remove("open"));
-  modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
+  function closeCloudModalSafe() {
+    if (_authInFlight) {
+      toast("Finishing sign-in & sync — please wait a second...");
+      return;
+    }
+    modal.classList.remove("open");
+    updateCloudUI();
+  }
+  document.getElementById("btnCloudModal").addEventListener("click", () => {
+    showModalMsg("", "");
+    updateCloudUI();
+    renderVaultHealthUI();
+    modal.classList.add("open");
+  });
+  document.getElementById("btnCloseModal").addEventListener("click", closeCloudModalSafe);
+  document.getElementById("btnContinueApp").addEventListener("click", closeCloudModalSafe);
+  modal.addEventListener("click", e => { if (e.target === modal) closeCloudModalSafe(); });
 
   async function doNeonAuth(mode) {
-    const authUrl = document.getElementById("inpNeonAuthUrl").value.trim().replace(/\/+$/, "");
-    const dataApiUrl = document.getElementById("inpNeonDataUrl").value.trim().replace(/\/+$/, "");
+    if (_authInFlight) return;
+    const authUrl = cleanNeonUrl(document.getElementById("inpNeonAuthUrl").value, "auth");
+    const dataApiUrl = cleanNeonUrl(document.getElementById("inpNeonDataUrl").value, "data");
     const name = document.getElementById("inpNeonName").value.trim();
     const email = document.getElementById("inpNeonEmail").value.trim();
     const password = document.getElementById("inpNeonPass").value;
@@ -6466,36 +6610,66 @@
       showModalMsg("Enter a valid email and password (Neon Better Auth requires at least 8 characters).", "err");
       return;
     }
+
+    _authInFlight = true;
+    const btnIn = document.getElementById("btnNeonSignIn");
+    const btnUp = document.getElementById("btnNeonSignUp");
+    if (btnIn) { btnIn.disabled = true; btnIn.textContent = mode === "signin" ? "Signing in..." : "Sign In"; }
+    if (btnUp) { btnUp.disabled = true; btnUp.textContent = mode === "signup" ? "Creating..." : "Create Account"; }
+
     ghCfg = { authUrl, dataApiUrl, jwt: "", sessionToken: "", expiresAt: 0, userId: "", email, name: name || email.split("@")[0] };
     showModalMsg(mode === "signup" ? "Creating Neon account..." : "Signing in to Neon...", "ok");
+
     try {
       const endpoint = mode === "signup" ? "sign-up/email" : "sign-in/email";
       const body = mode === "signup"
         ? { email, password, name: ghCfg.name }
         : { email, password };
-      const r = await neonAuthFetch(endpoint, "POST", body);
+      const r = await neonAuthFetch(endpoint, "POST", body, "include");
 
       resetInMemoryStore();
-      if (r.headerSessTok) ghCfg.sessionToken = r.headerSessTok;
-      if (r.data && r.data.token && !ghCfg.sessionToken) ghCfg.sessionToken = r.data.token;
-      if (r.data && r.data.user) {
-        ghCfg.userId = String(r.data.user.id || "");
-        ghCfg.email = String(r.data.user.email || email);
-        ghCfg.name = String(r.data.user.name || ghCfg.name);
-      }
-      if (r.headerJwt) applyNeonJwt(r.headerJwt);
+      extractTokensFromAuthResponse(r);
       saveNeonConfig();
 
-      // Retrieve fresh 15-min JWT via /get-session or /token
-      await ensureValidAccessToken(true);
+      // Only call /get-session or /token if sign-in/email didn't already give us a fresh JWT!
+      await ensureValidAccessToken(!ghCfg.jwt);
+      if (!ghCfg.userId) {
+        const pl = parseJwtPayload(ghCfg.jwt);
+        if (pl && pl.sub) ghCfg.userId = String(pl.sub);
+      }
+      saveNeonConfig();
+
       ghConnected = true;
       document.getElementById("inpNeonPass").value = "";
-      await loadFromGitHub();
-      showModalMsg(`Signed in as ${ghCfg.email}! Your data is isolated in Neon Postgres via RLS.`, "ok");
+      updateCloudUI();
+      showModalMsg("Authenticated! Syncing your data from Neon Postgres...", "ok");
+
+      const syncRes = await loadFromGitHub();
+      if (syncRes && syncRes.authFailed) {
+        ghConnected = false;
+        updateCloudUI();
+        showModalMsg("Login succeeded, but Neon Data API rejected the sync: " + (syncRes.error || "Check your Neon Data API URL."), "err");
+        return;
+      }
+
+      ghConnected = true;
+      updateCloudUI();
+      renderVaultHealthUI();
+
+      if (syncRes && syncRes.partialErrors && syncRes.partialErrors.length) {
+        showModalMsg(`Signed in as ${ghCfg.email}! Some tables synced partially (${syncRes.partialErrors[0]}). Tap Pull Latest anytime.`, "ok");
+      } else {
+        showModalMsg(`Signed in as ${ghCfg.email}! Tap "Done — Continue to App" or ✕ to close.`, "ok");
+      }
       toast(`Welcome, ${ghCfg.name || ghCfg.email}!`);
     } catch (err) {
       ghConnected = false;
-      showModalMsg("Neon Auth error: " + err.message, "err");
+      updateCloudUI();
+      showModalMsg("Neon Auth error: " + (err && err.message ? err.message : "Sign-in failed"), "err");
+    } finally {
+      _authInFlight = false;
+      if (btnIn) { btnIn.disabled = false; btnIn.textContent = "Sign In"; }
+      if (btnUp) { btnUp.disabled = false; btnUp.textContent = "Create Account"; }
     }
   }
 
@@ -6503,6 +6677,7 @@
   document.getElementById("btnNeonSignUp").addEventListener("click", () => doNeonAuth("signup"));
 
   document.getElementById("btnNeonSignOut").addEventListener("click", async () => {
+    if (!confirm("Sign out of Neon Cloud on this device?")) return;
     if (ghCfg && ghCfg.authUrl) {
       try { await neonAuthFetch("sign-out", "POST", {}); } catch (e) {}
     }
