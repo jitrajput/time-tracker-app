@@ -2402,6 +2402,141 @@
   }
   [data-theme="dark"] .vault-pill-ok { color: #34d399; }
 
+
+  /* ==================== MOBILE COMPACT FILTERS & QUICK-ADD ERGONOMICS ==================== */
+  .mob-only { display: none !important; }
+  .mob-fab-save {
+    display: none;
+    position: fixed;
+    bottom: 18px;
+    right: 16px;
+    z-index: 60;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid #b45309;
+    background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 800;
+    box-shadow: 0 8px 24px rgba(180, 83, 9, 0.38);
+    cursor: pointer;
+  }
+  .mob-fab-save:active { transform: scale(0.96); }
+
+  @media (max-width: 860px) {
+    .mob-only { display: inline-flex !important; }
+    .mob-fab-save.visible { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Unlock sticky bars on mobile so filters & toolbars NEVER stay pinned over content */
+    .sticky-bar {
+      position: static !important;
+      top: auto !important;
+      padding: 8px 10px !important;
+      gap: 7px !important;
+      border-radius: 12px !important;
+      margin-bottom: 12px !important;
+      box-shadow: var(--glass-shadow) !important;
+    }
+
+    /* Compact header & chrome on mobile */
+    header { padding: 8px 0 8px; }
+    .hdr-top { padding-bottom: 7px; gap: 6px; }
+    .brand-mark { width: 29px; height: 29px; border-radius: 8px; }
+    .hdr-title h1 { font-size: 0.94rem; }
+    .sync-pill { font-size: 0.67rem; }
+    .btn-hdr { padding: 4px 8px; font-size: 0.70rem; border-radius: 7px; }
+    .nav-tab { padding: 5.5px 10px; font-size: 0.76rem; }
+    .view { padding-top: 12px; }
+    .card { padding: 13px 13px; margin-bottom: 12px; }
+    .daily-schedule-card { padding: 13px 12px; }
+    .card-hdr { margin-bottom: 10px; gap: 8px; }
+    .card-title { font-size: 0.9rem; }
+    .card-sub { font-size: 0.71rem; }
+
+    /* Tighter controls & form widgets on mobile */
+    .controls { gap: 5px; }
+    .btn { padding: 5.5px 9px; font-size: 0.74rem; border-radius: 8px; }
+    .pill { padding: 4px 7.5px; font-size: 0.71rem; }
+    select, input[type="date"], input[type="text"], input[type="search"],
+    input[type="email"], input[type="password"], input[type="url"] {
+      padding: 6px 8px;
+      font-size: 0.78rem;
+    }
+
+    /* Collapsible Filter Drawers inside sticky-bar on Mobile */
+    .mob-filter-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .mob-collapsible-filters {
+      display: none !important;
+      width: 100%;
+      padding-top: 7px;
+      margin-top: 2px;
+      border-top: 1px solid var(--border);
+    }
+    .sticky-bar.mob-filters-open .mob-collapsible-filters {
+      display: flex !important;
+    }
+    .sticky-bar .mob-collapsible-filters select,
+    .sticky-bar .mob-collapsible-filters input[type="search"] {
+      flex: 1 1 130px;
+      min-width: 0;
+      width: auto !important;
+    }
+
+    /* Compact Daily Log Quick Fill Drawer (2-column grid instead of tall stack) */
+    .quick-fill-drawer { padding: 10px 11px; gap: 8px; margin-bottom: 10px; }
+    .qf-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      align-items: end;
+    }
+    .qf-field { min-width: 0; }
+    .qf-field.qf-grow { grid-column: 1 / -1; min-width: 0; }
+    .qf-actions { grid-column: 1 / -1; margin-left: 0; justify-content: flex-end; }
+
+    /* Compact Money Quick-Add Section on Mobile */
+    .mn-type-pills {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 5px;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .mn-type-pills::-webkit-scrollbar { display: none; }
+    .mn-type-btn {
+      flex: 0 0 auto;
+      padding: 5.5px 10px;
+      font-size: 0.73rem;
+      white-space: nowrap;
+    }
+    .mn-form-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 7px !important;
+    }
+    .mn-form-grid > [style*="span 2"],
+    .mn-form-grid > [style*="span 3"] {
+      grid-column: 1 / -1 !important;
+    }
+    .mn-form-grid .field label { font-size: 0.65rem; margin-bottom: 2px; }
+    .mn-quick-card.mob-collapsed .card-hdr { margin-bottom: 0; }
+    .mn-quick-card.mob-collapsed .card-sub { display: none; }
+    .mn-quick-card.mob-collapsed #mnQuickAddBody { display: none; }
+
+    /* Compact KPI grids & weekly table on mobile */
+    .kpi { padding: 10px 11px; }
+    .kpi-val { font-size: 1.18rem; }
+    .wk-wrap { max-height: 62vh; }
+    .toast { bottom: 14px; right: 12px; left: 12px; text-align: center; }
+  }
 </style>
 </head>
 <body>
@@ -2445,18 +2580,20 @@
 <main class="container">
   <!-- ==================== VIEW 1: DAILY LOG ==================== -->
   <section class="view active" id="view-daily">
-    <div class="sticky-bar">
+    <div class="sticky-bar" id="dailyStickyBar">
       <div class="controls">
         <button class="btn" id="btnPrevDay">&lt; Prev</button>
         <input type="date" id="dailyDate">
         <button class="btn" id="btnToday">Today</button>
         <button class="btn" id="btnNextDay">Next &gt;</button>
+        <button type="button" class="btn mob-only mob-filter-toggle" data-target="dailyStickyBar" data-label="Options">Options ▾</button>
+        <button class="btn btn-primary mob-only" id="btnSaveDayMob" style="margin-left:auto">Save</button>
+      </div>
+      <div class="controls mob-collapsible-filters">
         <div class="pill-group" id="dailyRangeToggle">
           <button class="pill active" data-val="day">06:00 AM – 11:00 PM</button>
           <button class="pill" data-val="all24">Full 24 Hrs</button>
         </div>
-      </div>
-      <div class="controls">
         <span id="dailySummaryPill" style="font-size:0.78rem;color:var(--muted);font-weight:700">0.0 hrs logged</span>
         <select id="icsAlertDay" title="Calendar reminder timing" style="padding:6px 8px;font-size:0.78rem">
           <option value="5">Alert: 5m before</option>
@@ -2539,18 +2676,20 @@
 
   <!-- ==================== VIEW 2: WEEKLY PLANNER ==================== -->
   <section class="view" id="view-weekly">
-    <div class="sticky-bar">
+    <div class="sticky-bar" id="weeklyStickyBar">
       <div class="controls">
-        <button class="btn" id="btnPrevWeek">&lt; Prev Week</button>
-        <strong id="weekRangeLabel" style="font-size:0.88rem">Week</strong>
+        <button class="btn" id="btnPrevWeek">&lt; Prev</button>
+        <strong id="weekRangeLabel" style="font-size:0.86rem">Week</strong>
         <button class="btn" id="btnThisWeek">This Week</button>
-        <button class="btn" id="btnNextWeek">Next Week &gt;</button>
+        <button class="btn" id="btnNextWeek">Next &gt;</button>
+        <button type="button" class="btn mob-only mob-filter-toggle" data-target="weeklyStickyBar" data-label="Tools">Tools ▾</button>
+        <button class="btn btn-primary mob-only" id="btnSaveWeekMob" style="margin-left:auto">Save</button>
+      </div>
+      <div class="controls mob-collapsible-filters">
         <div class="pill-group" id="wkRangeToggle">
           <button class="pill active" data-val="all24">Full 24 Hrs</button>
           <button class="pill" data-val="day">06:00 AM – 11:00 PM</button>
         </div>
-      </div>
-      <div class="controls">
         <button class="btn" id="btnNewRecPlan" title="Create a Daily, Weekly, Monthly, or Yearly repeating task">+ Recurring Plan</button>
         <button class="btn" id="btnApplyRecWeek" title="Schedule all matching Daily, Weekly, Monthly &amp; Yearly recurring tasks into this week">↻ Apply to Week</button>
         <select id="icsAlertWeek" title="Calendar reminder timing" style="padding:6px 8px;font-size:0.78rem">
@@ -2604,8 +2743,12 @@
 
   <!-- ==================== VIEW 3: DASHBOARD & MATRIX ==================== -->
   <section class="view" id="view-dashboard">
-    <div class="sticky-bar">
-      <div class="controls">
+    <div class="sticky-bar" id="dashStickyBar">
+      <div class="mob-filter-bar mob-only">
+        <button type="button" class="btn mob-filter-toggle" data-target="dashStickyBar" data-label="Filters">🔍 Filters ▾</button>
+        <button type="button" class="btn" id="btnResetFiltersMob">Reset</button>
+      </div>
+      <div class="controls mob-collapsible-filters">
         <input type="search" id="fSearch" placeholder="Search tasks..." style="width:155px">
         <select id="fCategory"><option value="all">All Categories</option></select>
         <select id="fYear"><option value="all">All Years</option></select>
@@ -2752,7 +2895,7 @@
   <!-- ==================== VIEW 4: INTERACTIVE TASK DASHBOARD ==================== -->
   <section class="view" id="view-tasks">
     <!-- Period & Filter Sticky Bar -->
-    <div class="sticky-bar">
+    <div class="sticky-bar" id="tasksStickyBar">
       <div class="controls">
         <div class="pill-group" id="tdPeriodMode">
           <button class="pill active" data-val="daily">Daily</button>
@@ -2792,7 +2935,12 @@
         </div>
       </div>
 
-      <div class="controls">
+      <div class="mob-filter-bar mob-only">
+        <button type="button" class="btn mob-filter-toggle" data-target="tasksStickyBar" data-label="Filters &amp; Export">🔍 Filters &amp; Export ▾</button>
+        <button type="button" class="btn" id="tdResetFiltersMob">Clear</button>
+      </div>
+
+      <div class="controls mob-collapsible-filters">
         <button class="btn" id="btnTaskManageCats">+ Manage Categories</button>
         <button class="btn" id="btnExportCsv">Export CSV</button>
         <button class="btn" id="btnExportJson">Backup JSON</button>
@@ -2801,7 +2949,7 @@
       </div>
 
       <!-- Secondary Filters Row -->
-      <div class="controls" style="width:100%;padding-top:6px;border-top:1px solid var(--border)">
+      <div class="controls mob-collapsible-filters" style="width:100%;padding-top:6px;border-top:1px solid var(--border)">
         <input type="search" id="tvSearch" placeholder="Search tasks..." style="width:185px">
         <select id="tdCatSelect"><option value="all">All Categories</option></select>
         <select id="tdQuadSelect">
@@ -2946,7 +3094,7 @@
   </section>
   <!-- ==================== VIEW 5: GOALS & CHUNKING ==================== -->
   <section class="view" id="view-goals">
-    <div class="sticky-bar">
+    <div class="sticky-bar" id="goalsStickyBar">
       <div class="controls">
         <div class="pill-group" id="goalSubView">
           <button class="pill active" data-val="tree">All Goals (Chunk Tree)</button>
@@ -2972,11 +3120,12 @@
       </div>
 
       <div class="controls">
+        <button type="button" class="btn mob-only mob-filter-toggle" data-target="goalsStickyBar" data-label="Filters">🔍 Filters ▾</button>
         <button class="btn btn-primary" id="btnNewGoal">+ New Goal</button>
       </div>
 
       <!-- Filters Row -->
-      <div class="controls" style="width:100%;padding-top:6px;border-top:1px solid var(--border)">
+      <div class="controls mob-collapsible-filters" style="width:100%;padding-top:6px;border-top:1px solid var(--border)">
         <input type="search" id="gSearch" placeholder="Search goals, weekly or daily chunks..." style="width:220px">
         <select id="gStatusFilter">
           <option value="Active">Active Goals</option>
@@ -3010,19 +3159,21 @@
     <!-- Quick Summary Strip (Selected Month / Current Month) -->
     <div class="mn-summary-strip" id="mnQuickStrip"></div>
 
-    <!-- Fast Entry Card -->
-    <div class="card">
+    <!-- Fast Entry Card (Collapsible on mobile so Accounts & Transactions show immediately) -->
+    <div class="card mn-quick-card" id="mnQuickCard">
       <div class="card-hdr">
         <div>
           <div class="card-title" id="mnFormTitle">Add Money Entry</div>
           <div class="card-sub">Log expenses, salary &amp; income received, investments, or money lent to someone</div>
         </div>
         <div class="controls">
-          <button class="btn" id="btnMoneyCats">+ Money Categories</button>
-          <button class="btn" id="btnMnExportCsv">Export Money CSV</button>
+          <button type="button" class="btn btn-primary" id="btnToggleMnQuickAdd">Hide Form ▴</button>
+          <button class="btn" id="btnMoneyCats">+ Categories</button>
+          <button class="btn" id="btnMnExportCsv">Export CSV</button>
         </div>
       </div>
 
+      <div id="mnQuickAddBody">
       <!-- Entry Type Selector -->
       <div class="mn-type-pills" id="mnTypePills">
         <button type="button" class="mn-type-btn active" data-type="expense">Expense / Spend</button>
@@ -3295,6 +3446,7 @@
         </div>
         <div class="pay-impact-hint" id="mnTrfImpactHint" style="display:none"></div>
       </div>
+      </div>
     </div>
 
     <!-- Ledger & Receivables Section -->
@@ -3364,7 +3516,7 @@
 
   <!-- ==================== VIEW 7: MONEY DASHBOARD ==================== -->
   <section class="view" id="view-money-dash">
-    <div class="sticky-bar">
+    <div class="sticky-bar" id="mdStickyBar">
       <div class="controls">
         <div class="pill-group" id="mdPeriodMode">
           <button class="pill active" data-val="monthly">Monthly</button>
@@ -3397,6 +3549,10 @@
       </div>
 
       <div class="controls">
+        <button type="button" class="btn mob-only mob-filter-toggle" data-target="mdStickyBar" data-label="Filters">🔍 Filters ▾</button>
+        <button class="btn btn-primary mob-only" id="btnMdQuickAddMob">+ Add Entry</button>
+      </div>
+      <div class="controls mob-collapsible-filters">
         <select id="mdModeFilter">
           <option value="all">All Payment Methods</option>
         </select>
@@ -4436,6 +4592,7 @@
   </div>
 </div>
 
+<button type="button" class="mob-fab-save" id="mobFabSave">Save Changes *</button>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -6581,7 +6738,7 @@
     weekRange: "all24",
     weekDirty: false,
     rpFilter: "all",
-    rpOpen: true,
+    rpOpen: window.innerWidth > 860,
     search: "",
     year: "all",
     quarter: "all",
@@ -7010,15 +7167,30 @@
   });
 
   // ==================== VIEW 1: DAILY LOG ====================
+  function updateMobFabSave() {
+    const fab = document.getElementById("mobFabSave");
+    if (!fab) return;
+    if (ui.view === "daily" && ui.dailyDirty) {
+      fab.textContent = "Save Day *";
+      fab.classList.add("visible");
+    } else if (ui.view === "weekly" && ui.weekDirty) {
+      fab.textContent = "Save Week *";
+      fab.classList.add("visible");
+    } else {
+      fab.classList.remove("visible");
+    }
+  }
+
   function markDailyDirty(isDirty) {
     if (ui.dailyDirty === isDirty) return;
     ui.dailyDirty = isDirty;
-    ["btnSaveDay", "btnSaveDayBottom"].forEach(id => {
+    ["btnSaveDay", "btnSaveDayBottom", "btnSaveDayMob"].forEach(id => {
       const b = document.getElementById(id);
       if (!b) return;
       b.classList.toggle("btn-dirty", isDirty);
-      b.textContent = isDirty ? "Save Day *" : "Save Day";
+      b.textContent = id === "btnSaveDayMob" ? (isDirty ? "Save *" : "Save") : (isDirty ? "Save Day *" : "Save Day");
     });
+    updateMobFabSave();
   }
 
   function getOrInitEntry(dateStr, slot) {
@@ -7350,6 +7522,12 @@
     const b = document.getElementById("btnSaveWeek");
     b.classList.toggle("btn-dirty", isDirty);
     b.textContent = isDirty ? "Save Week Plan *" : "Save Week Plan";
+    const bm = document.getElementById("btnSaveWeekMob");
+    if (bm) {
+      bm.classList.toggle("btn-dirty", isDirty);
+      bm.textContent = isDirty ? "Save *" : "Save";
+    }
+    updateMobFabSave();
   }
 
   // ==================== RECURRING PLANS ENGINE (DAILY / WEEKLY / MONTHLY / YEARLY) ====================
@@ -10169,6 +10347,7 @@
   });
 
   function renderCurrentView() {
+    if (typeof updateMobFabSave === "function") updateMobFabSave();
     if (typeof updatePendingBadgeAndBanner === 'function') updatePendingBadgeAndBanner();
     if (ui.view === "daily") renderDaily();
     else if (ui.view === "weekly") renderWeekly();
@@ -11453,6 +11632,7 @@
     clearRecEdit();
     clearBillEdit();
     clearTrfEdit();
+    if (typeof window._openMoneyQuickAdd === "function") window._openMoneyQuickAdd();
     setMoneyEntryType("transfer");
     const fromSel = document.getElementById("mnTrfFrom");
     const toSel = document.getElementById("mnTrfTo");
@@ -11462,6 +11642,7 @@
       if (other) toSel.value = other.id;
     }
     updateTrfImpactHint();
+    if (typeof window._openMoneyQuickAdd === "function") window._openMoneyQuickAdd();
     renderMoneyView();
     window.scrollTo({ top: 0, behavior: "smooth" });
     setTimeout(() => { const inp = document.getElementById("mnTrfAmt"); if (inp) inp.focus(); }, 180);
@@ -12685,6 +12866,7 @@
     body.querySelectorAll(".tx-edit").forEach(b => b.addEventListener("click", () => {
       const t = store.moneyTxns[b.dataset.id];
       if (!t) return;
+      if (typeof window._openMoneyQuickAdd === "function") window._openMoneyQuickAdd();
       clearRecEdit();
       if (t.type === "transfer") {
         clearTxnEdit();
@@ -12894,6 +13076,7 @@
     body.querySelectorAll(".rec-edit").forEach(b => b.addEventListener("click", () => {
       const r = store.moneyReceivables.find(x => x.id === b.dataset.id);
       if (!r) return;
+      if (typeof window._openMoneyQuickAdd === "function") window._openMoneyQuickAdd();
       clearTxnEdit();
       setMoneyEntryType("lent");
       document.getElementById("mnEditRecId").value = r.id;
@@ -15797,6 +15980,60 @@
     }
     exportEventsToIcs(allEvents, `Weekly_Schedule_${wkKey}.ics`, `Weekly Schedule (${wkKey})`, mins, wkGoal ? "Weekly Goal: " + wkGoal : "");
   });
+
+  // ==================== MOBILE COMPACT FILTERS & QUICK-ADD CONTROLS ====================
+  // 1. Mobile Filter / Tool Bar Collapse Toggles
+  document.querySelectorAll(".mob-filter-toggle").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = document.getElementById(btn.dataset.target);
+      if (!target) return;
+      const isOpen = target.classList.toggle("mob-filters-open");
+      const baseLbl = btn.dataset.label || "Filters";
+      const prefix = btn.textContent.trim().startsWith("🔍") ? "🔍 " : "";
+      btn.textContent = isOpen ? `${prefix}Hide ${baseLbl} ▴` : `${prefix}${baseLbl} ▾`;
+    });
+  });
+
+  // Wire mobile shortcut buttons
+  const _btnSaveDayMob = document.getElementById("btnSaveDayMob");
+  if (_btnSaveDayMob) _btnSaveDayMob.addEventListener("click", saveCurrentDay);
+  const _btnSaveWeekMob = document.getElementById("btnSaveWeekMob");
+  if (_btnSaveWeekMob) _btnSaveWeekMob.addEventListener("click", () => document.getElementById("btnSaveWeek").click());
+  const _btnResetDashMob = document.getElementById("btnResetFiltersMob");
+  if (_btnResetDashMob) _btnResetDashMob.addEventListener("click", () => document.getElementById("btnResetFilters").click());
+  const _btnResetTdMob = document.getElementById("tdResetFiltersMob");
+  if (_btnResetTdMob) _btnResetTdMob.addEventListener("click", () => document.getElementById("tdResetFilters").click());
+  const _btnMdQuickAddMob = document.getElementById("btnMdQuickAddMob");
+  if (_btnMdQuickAddMob) _btnMdQuickAddMob.addEventListener("click", () => document.getElementById("btnMdQuickAdd").click());
+
+  const _mobFabSave = document.getElementById("mobFabSave");
+  if (_mobFabSave) {
+    _mobFabSave.addEventListener("click", () => {
+      if (ui.view === "daily") saveCurrentDay();
+      else if (ui.view === "weekly") document.getElementById("btnSaveWeek").click();
+    });
+  }
+
+  // 2. Money Quick-Add Collapsible Card (starts collapsed on mobile so accounts & ledger show first!)
+  const _mnQuickCard = document.getElementById("mnQuickCard");
+  const _mnQuickBody = document.getElementById("mnQuickAddBody");
+  const _btnToggleMnQuick = document.getElementById("btnToggleMnQuickAdd");
+  let _mnQuickOpen = window.innerWidth > 860;
+
+  function setMoneyQuickAddOpen(open) {
+    _mnQuickOpen = Boolean(open);
+    if (_mnQuickCard) _mnQuickCard.classList.toggle("mob-collapsed", !_mnQuickOpen);
+    if (_mnQuickBody) _mnQuickBody.style.display = _mnQuickOpen ? "block" : "none";
+    if (_btnToggleMnQuick) {
+      _btnToggleMnQuick.textContent = _mnQuickOpen ? "Hide Form ▴" : "+ Quick Add ▾";
+      _btnToggleMnQuick.classList.toggle("btn-primary", !_mnQuickOpen);
+    }
+  }
+  if (_btnToggleMnQuick) {
+    _btnToggleMnQuick.addEventListener("click", () => setMoneyQuickAddOpen(!_mnQuickOpen));
+    setMoneyQuickAddOpen(_mnQuickOpen);
+  }
+  window._openMoneyQuickAdd = () => setMoneyQuickAddOpen(true);
 
   initApp();
 })();
