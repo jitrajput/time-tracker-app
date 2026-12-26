@@ -2163,6 +2163,101 @@
   }
 
 
+  /* ==================== RECURRING PLANS (DAILY / WEEKLY / MONTHLY / YEARLY) ==================== */
+  .rp-card { margin-bottom: 16px; }
+  .rp-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .rp-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  @media (max-width: 860px) { .rp-list { grid-template-columns: 1fr; } }
+  .rp-item {
+    background: var(--glass-bg-subtle);
+    border: 1px solid var(--border);
+    border-left: 3.5px solid var(--primary);
+    border-radius: 12px;
+    padding: 11px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color .14s ease, opacity .14s ease;
+  }
+  .rp-item.paused { opacity: 0.58; border-left-color: var(--muted); }
+  .rp-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .rp-title { font-size: 0.88rem; font-weight: 700; color: var(--text); }
+  .rp-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .rp-freq-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.67rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .rp-f-daily   { background: rgba(16, 185, 129, 0.14); color: #059669; }
+  .rp-f-weekly  { background: rgba(37, 99, 235, 0.13); color: #2563eb; }
+  .rp-f-monthly { background: rgba(139, 92, 246, 0.14); color: #7c3aed; }
+  .rp-f-yearly  { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+  [data-theme="dark"] .rp-f-daily   { color: #34d399; }
+  [data-theme="dark"] .rp-f-weekly  { color: #60a5fa; }
+  [data-theme="dark"] .rp-f-monthly { color: #c084fc; }
+  [data-theme="dark"] .rp-f-yearly  { color: #fbbf24; }
+  .rp-item-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+  }
+  table.wk-tbl td.wk-rec-preview {
+    background: rgba(37, 99, 235, 0.065) !important;
+  }
+  [data-theme="dark"] table.wk-tbl td.wk-rec-preview {
+    background: rgba(59, 130, 246, 0.11) !important;
+  }
+  table.wk-tbl td.wk-rec-preview input.wk-inp::placeholder {
+    color: var(--primary);
+    opacity: 0.85;
+    font-weight: 600;
+  }
+  .daily-rec-banner {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-left: 4px solid var(--primary);
+    border-radius: 14px;
+    padding: 11px 15px;
+    margin-bottom: 14px;
+    box-shadow: var(--glass-specular), var(--glass-shadow);
+  }
+
   /* ==================== GMAIL PENDING APPROVAL QUEUE ==================== */
   .pend-banner {
     display: flex;
@@ -2351,6 +2446,7 @@
     </div>
 
     <div class="daily-goal-banner" id="dailyGoalBanner" style="display:none"></div>
+    <div class="daily-rec-banner" id="dailyRecBanner" style="display:none"></div>
 
     <div class="card daily-schedule-card">
       <div class="card-hdr daily-card-top">
@@ -2430,6 +2526,8 @@
         </div>
       </div>
       <div class="controls">
+        <button class="btn" id="btnNewRecPlan" title="Create a Daily, Weekly, Monthly, or Yearly repeating task">+ Recurring Plan</button>
+        <button class="btn" id="btnApplyRecWeek" title="Schedule all matching Daily, Weekly, Monthly &amp; Yearly recurring tasks into this week">↻ Apply to Week</button>
         <select id="icsAlertWeek" title="Calendar reminder timing" style="padding:6px 8px;font-size:0.78rem">
           <option value="5">Alert: 5m before</option>
           <option value="10">Alert: 10m before</option>
@@ -2439,6 +2537,32 @@
         </select>
         <button class="btn" id="btnIcsWeek" title="Download full week .ics file with reminders">Add Week to Calendar (.ics)</button>
         <button class="btn btn-primary" id="btnSaveWeek">Save Week Plan</button>
+      </div>
+    </div>
+
+    <!-- Recurring Schedules Manager (Daily / Weekly / Monthly / Yearly) -->
+    <div class="card rp-card" id="recPlansCard">
+      <div class="rp-hdr">
+        <div>
+          <div class="card-title">↻ Recurring Schedules <span id="rpCountBadge" style="font-size:0.76rem;font-weight:700;color:var(--muted)">(0 active)</span></div>
+          <div class="card-sub">Create repeating Daily, Weekly, Monthly, or Yearly plans. Matching tasks preview automatically in the grid below and apply in 1 click.</div>
+        </div>
+        <div class="controls">
+          <div class="pill-group" id="rpFilterPills">
+            <button type="button" class="pill active" data-val="all">All</button>
+            <button type="button" class="pill" data-val="daily">Daily</button>
+            <button type="button" class="pill" data-val="weekly">Weekly</button>
+            <button type="button" class="pill" data-val="monthly">Monthly</button>
+            <button type="button" class="pill" data-val="yearly">Yearly</button>
+          </div>
+          <label style="font-size:0.73rem;color:var(--muted);font-weight:600;display:inline-flex;align-items:center;gap:4px;cursor:pointer" title="When applying recurring rules to this week, replace slots that already have text">
+            <input type="checkbox" id="chkRpOverwrite"> Overwrite filled
+          </label>
+          <button type="button" class="btn" id="btnToggleRpBody">Hide Rules ▴</button>
+        </div>
+      </div>
+      <div id="rpBodyWrap">
+        <div id="rpListContainer"></div>
       </div>
     </div>
 
@@ -4041,6 +4165,137 @@
   </div>
 </div>
 
+<!-- ==================== CREATE / EDIT RECURRING PLAN MODAL ==================== -->
+<div class="modal-backdrop" id="recPlanModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h2 id="rpModalTitle">New Recurring Plan</h2>
+      <button class="btn" id="btnCloseRpModal" style="padding:3px 9px">✕</button>
+    </div>
+    <p class="sub">Schedule tasks that repeat Daily, Weekly, Monthly, or Yearly—automatically previewed in your Weekly Plan &amp; Daily Log.</p>
+    <div class="modal-msg" id="rpModalMsg"></div>
+    <input type="hidden" id="inpRpId">
+
+    <div class="field">
+      <label for="inpRpTitle">Task Name</label>
+      <input type="text" id="inpRpTitle" placeholder="e.g., Workout, Drop Daughter to School, Weekly Review, Car Insurance...">
+    </div>
+
+    <div class="field">
+      <label>Repeat Frequency</label>
+      <div class="pill-group" id="rpFreqPills" style="width:100%;display:grid;grid-template-columns:repeat(4,1fr)">
+        <button type="button" class="pill" data-val="daily">Daily</button>
+        <button type="button" class="pill active" data-val="weekly">Weekly</button>
+        <button type="button" class="pill" data-val="monthly">Monthly</button>
+        <button type="button" class="pill" data-val="yearly">Yearly</button>
+      </div>
+    </div>
+
+    <!-- Daily Options -->
+    <div class="field" id="rpOptDaily" style="display:none">
+      <label for="inpRpInterval">Repeat Every</label>
+      <select id="inpRpInterval" style="width:100%">
+        <option value="1">Every Day (Daily)</option>
+        <option value="2">Every 2 Days (Alternate Days)</option>
+        <option value="3">Every 3 Days</option>
+        <option value="4">Every 4 Days</option>
+        <option value="5">Every 5 Days</option>
+        <option value="7">Every 7 Days</option>
+      </select>
+    </div>
+
+    <!-- Weekly Options -->
+    <div class="field" id="rpOptWeekly">
+      <label>Repeat On Days</label>
+      <div class="controls" style="margin-bottom:6px">
+        <button type="button" class="btn-xs" id="rpPresetWkdays">Mon–Fri</button>
+        <button type="button" class="btn-xs" id="rpPresetMonSat">Mon–Sat</button>
+        <button type="button" class="btn-xs" id="rpPresetWknd">Sat–Sun</button>
+        <button type="button" class="btn-xs" id="rpPresetAll7">All 7 Days</button>
+      </div>
+      <div class="dow-picker" id="rpDowPicker">
+        <button type="button" class="dow-btn on" data-dow="0">Mon</button>
+        <button type="button" class="dow-btn on" data-dow="1">Tue</button>
+        <button type="button" class="dow-btn on" data-dow="2">Wed</button>
+        <button type="button" class="dow-btn on" data-dow="3">Thu</button>
+        <button type="button" class="dow-btn on" data-dow="4">Fri</button>
+        <button type="button" class="dow-btn" data-dow="5">Sat</button>
+        <button type="button" class="dow-btn" data-dow="6">Sun</button>
+      </div>
+    </div>
+
+    <!-- Monthly / Yearly Options -->
+    <div id="rpOptMonYr" style="display:none;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:11px">
+      <div class="field" id="rpMonthWrap" style="margin-bottom:0">
+        <label for="inpRpMonth">Month (Yearly)</label>
+        <select id="inpRpMonth" style="width:100%"></select>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label for="inpRpDom">Day of Month</label>
+        <select id="inpRpDom" style="width:100%"></select>
+      </div>
+    </div>
+
+    <!-- Time Slot Range -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="inpRpStartSlot">From Time</label>
+        <select id="inpRpStartSlot" style="width:100%"></select>
+      </div>
+      <div class="field">
+        <label for="inpRpEndSlot">To Time <span id="rpDurHint" style="color:var(--primary);font-weight:700"></span></label>
+        <select id="inpRpEndSlot" style="width:100%"></select>
+      </div>
+    </div>
+
+    <!-- Category & Eisenhower Matrix -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="inpRpCat">Category</label>
+        <select id="inpRpCat" style="width:100%"></select>
+      </div>
+      <div class="field">
+        <label for="inpRpQuad">Eisenhower Priority</label>
+        <select id="inpRpQuad" style="width:100%">
+          <option value="">None / Unclassified</option>
+          <option value="NY" selected>Q2: Schedule (Not Urg &amp; Imp)</option>
+          <option value="YY">Q1: Do First (Urg &amp; Imp)</option>
+          <option value="YN">Q3: Delegate (Urg &amp; Not Imp)</option>
+          <option value="NN">Q4: Eliminate (Not Urg &amp; Not Imp)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Active Date Range -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="inpRpStartDate">Effective From (Optional)</label>
+        <input type="date" id="inpRpStartDate">
+      </div>
+      <div class="field">
+        <label for="inpRpEndDate">Repeat Until (Blank = Forever)</label>
+        <input type="date" id="inpRpEndDate">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="inpRpNotes">Notes (Optional)</label>
+      <input type="text" id="inpRpNotes" placeholder="e.g., Gym Mon/Wed/Fri, Home bodyweight Tue/Thu...">
+    </div>
+
+    <label style="font-size:0.76rem;color:var(--text);font-weight:700;display:flex;align-items:center;gap:6px;margin:2px 0 12px;cursor:pointer">
+      <input type="checkbox" id="chkRpActive" checked>
+      <span>Active (show in Weekly Plan &amp; Daily Log schedules)</span>
+    </label>
+
+    <div class="controls" style="justify-content:flex-end">
+      <button type="button" class="btn" id="btnCancelRpModal">Cancel</button>
+      <button type="button" class="btn" id="btnSaveRpOnly">Save Rule</button>
+      <button type="button" class="btn btn-primary" id="btnSaveRpAndApply">Save &amp; Apply to Week</button>
+    </div>
+  </div>
+</div>
+
 <!-- ==================== CATEGORY MANAGER MODAL ==================== -->
 <div class="modal-backdrop" id="catModal">
   <div class="modal">
@@ -4932,6 +5187,72 @@
   let goalsSyncInFlight = false;
   let goalsSyncPendingMsg = null;
 
+  async function fetchRemoteRecurringPlans() {
+    const rows = await sbFetchAll("recurring_plans", "select=*&order=start_slot_idx.asc,title.asc");
+    const plans = rows.map(r => ({
+      id: r.id,
+      title: r.title || "",
+      freq: r.freq || "weekly",
+      intervalDays: Math.max(1, Number(r.interval_days || 1)),
+      daysOfWeek: Array.isArray(r.days_of_week) ? r.days_of_week.map(Number) : [],
+      dayOfMonth: Number(r.day_of_month !== undefined && r.day_of_month !== null ? r.day_of_month : 1),
+      monthOfYear: Math.max(1, Math.min(12, Number(r.month_of_year || 1))),
+      startSlotIdx: Number(r.start_slot_idx || 0),
+      endSlotIdx: Number(r.end_slot_idx !== undefined && r.end_slot_idx !== null ? r.end_slot_idx : (r.start_slot_idx || 0)),
+      category: r.category || "",
+      urgent: r.urgent || "",
+      important: r.important || "",
+      startDate: r.start_date || "",
+      endDate: r.end_date || "",
+      active: r.active !== false,
+      notes: r.notes || ""
+    }));
+    return { exists: true, plans };
+  }
+
+  async function saveRecurringPlansToGitHub(commitMsg) {
+    persistLocal();
+    if (!ghCfg || !ghConnected) return;
+    try {
+      const existing = await sbFetchAll("recurring_plans", "select=id");
+      const list = store.recurringPlans || [];
+      const keepIds = new Set(list.map(p => p.id));
+      if (list.length) {
+        await sbUpsertChunks("recurring_plans", list.map(p => ({
+          user_id: ghCfg.userId,
+          id: p.id,
+          title: p.title || "",
+          freq: p.freq || "weekly",
+          interval_days: Math.max(1, Number(p.intervalDays || 1)),
+          days_of_week: Array.isArray(p.daysOfWeek) ? p.daysOfWeek.map(Number) : [],
+          day_of_month: Number(p.dayOfMonth !== undefined && p.dayOfMonth !== null ? p.dayOfMonth : 1),
+          month_of_year: Math.max(1, Math.min(12, Number(p.monthOfYear || 1))),
+          start_slot_idx: Number(p.startSlotIdx || 0),
+          end_slot_idx: Number(p.endSlotIdx !== undefined && p.endSlotIdx !== null ? p.endSlotIdx : (p.startSlotIdx || 0)),
+          category: p.category || "",
+          urgent: p.urgent || "",
+          important: p.important || "",
+          start_date: p.startDate || "",
+          end_date: p.endDate || "",
+          active: p.active !== false,
+          notes: p.notes || ""
+        })), "user_id,id");
+      }
+      for (const ex of existing) {
+        if (!keepIds.has(ex.id)) await sbRest(`recurring_plans?id=eq.${encodeURIComponent(ex.id)}`, { method: "DELETE" });
+      }
+      clearPendingSync("recurringPlans");
+    } catch (err) {
+      markPendingSync("recurringPlans");
+      const msg = String(err && err.message || "");
+      if (msg.includes("recurring_plans") || msg.includes("404") || msg.includes("does not exist")) {
+        toast("Saved locally! Run neon_recurring_plans_schema.sql in Neon SQL Editor to sync across devices.");
+      } else {
+        toast("Recurring plan saved offline (will retry sync): " + msg);
+      }
+    }
+  }
+
   async function fetchRemoteGoals() {
     const rows = await sbFetchAll("goals", "select=*&order=created_at.desc");
     const goals = rows.map(g => ({
@@ -5054,6 +5375,12 @@
       const prev = inpGCat.value;
       inpGCat.innerHTML = `<option value="">-- Select Category --</option>` + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
       if (names.includes(prev)) inpGCat.value = prev;
+    }
+    const inpRpCat = document.getElementById("inpRpCat");
+    if (inpRpCat) {
+      const prev = inpRpCat.value;
+      inpRpCat.innerHTML = `<option value="">-- Category (Optional) --</option>` + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+      if (names.includes(prev)) inpRpCat.value = prev;
     }
   }
 
@@ -5187,7 +5514,8 @@
       accounts: false,
       investments: false,
       receivables: false,
-      categories: false
+      categories: false,
+      recurringPlans: false
     }
   };
 
@@ -5287,7 +5615,7 @@
     } else if (scope === "moneyYear" && yr) {
       p.moneyYears = p.moneyYears.filter(x => x !== String(yr));
     } else if (scope === "all") {
-      vaultState.pendingSync = { logYears: [], moneyYears: [], goals: false, accounts: false, investments: false, receivables: false, categories: false };
+      vaultState.pendingSync = { logYears: [], moneyYears: [], goals: false, accounts: false, investments: false, receivables: false, categories: false, recurringPlans: false };
     } else if (scope in p && typeof p[scope] === "boolean") {
       p[scope] = false;
     }
@@ -5298,7 +5626,7 @@
   function getPendingSyncCount() {
     const p = vaultState.pendingSync;
     let n = (p.logYears ? p.logYears.length : 0) + (p.moneyYears ? p.moneyYears.length : 0);
-    ["goals", "accounts", "investments", "receivables", "categories"].forEach(k => { if (p[k]) n++; });
+    ["goals", "accounts", "investments", "receivables", "categories", "recurringPlans"].forEach(k => { if (p[k]) n++; });
     return n;
   }
 
@@ -5341,6 +5669,7 @@
     if (p.accounts) { await saveMoneyAccountsToGitHub("Sync offline bank/cash/cards"); synced++; }
     if (p.investments) { await saveMoneyInvestmentsToGitHub("Sync offline investments"); synced++; }
     if (p.receivables) { await saveReceivablesToGitHub("Sync offline receivables"); synced++; }
+    if (p.recurringPlans) { await saveRecurringPlansToGitHub("Sync offline recurring plans"); synced++; }
     updateCloudUI();
     renderVaultHealthUI();
     return synced;
@@ -5560,13 +5889,14 @@
       yearFiles.forEach(y => vaultState.availableLogYears.add(y));
       moneyYearFiles.forEach(y => vaultState.availableMoneyYears.add(y));
 
-      const [remoteSettings, remoteGoals, remoteRecs, remoteAccts, remoteInvs, remotePend] = await Promise.all([
+      const [remoteSettings, remoteGoals, remoteRecs, remoteAccts, remoteInvs, remotePend, remoteRecPlans] = await Promise.all([
         fetchRemoteSettings().catch(() => null),
         fetchRemoteGoals().catch(() => null),
         fetchRemoteReceivables().catch(() => null),
         fetchRemoteMoneyAccounts().catch(() => null),
         fetchRemoteMoneyInvestments().catch(() => null),
-        fetchRemoteMoneyPending().catch(() => null)
+        fetchRemoteMoneyPending().catch(() => null),
+        fetchRemoteRecurringPlans().catch(() => null)
       ]);
 
       if (remoteSettings && remoteSettings.exists) {
@@ -5579,6 +5909,7 @@
       if (remoteAccts && remoteAccts.exists) store.moneyAccounts = normalizeMoneyAccounts(remoteAccts.accounts);
       if (remoteInvs && remoteInvs.exists) store.moneyInvestments = remoteInvs.investments;
       if (remotePend && remotePend.exists) store.moneyPending = remotePend.pending;
+      if (remoteRecPlans && remoteRecPlans.exists) store.recurringPlans = remoteRecPlans.plans;
 
       const recentMoneyYears = getRecentStartupYears(moneyYearFiles);
       const recentLogYears = getRecentStartupYears(yearFiles);
@@ -5661,6 +5992,7 @@
     await saveReceivablesToGitHub("Push receivables");
     await saveMoneyAccountsToGitHub("Push accounts");
     await saveMoneyInvestmentsToGitHub("Push investments");
+    await saveRecurringPlansToGitHub("Push recurring plans");
 
     clearPendingSync("all");
     persistLocal({ allLoaded: true });
@@ -5684,11 +6016,12 @@
     store.moneyAccounts = cloneDefaultAccounts();
     store.moneyInvestments = [];
     store.moneyPending = [];
+    store.recurringPlans = [];
     vaultState.availableLogYears.clear();
     vaultState.loadedLogYears.clear();
     vaultState.availableMoneyYears.clear();
     vaultState.loadedMoneyYears.clear();
-    vaultState.pendingSync = { logYears: [], moneyYears: [], goals: false, accounts: false, investments: false, receivables: false, categories: false };
+    vaultState.pendingSync = { logYears: [], moneyYears: [], goals: false, accounts: false, investments: false, receivables: false, categories: false, recurringPlans: false };
     _vaultDbPromise = null;
     _vaultDbNameOpen = "";
   }
@@ -5721,7 +6054,8 @@
     moneyReceivables: [],
     moneyAccounts: cloneDefaultAccounts(),
     moneyInvestments: [],
-    moneyPending: []
+    moneyPending: [],
+    recurringPlans: []
   };
 
   async function loadFromLocal(skipRender) {
@@ -5750,6 +6084,7 @@
           }
           if (Array.isArray(meta.moneyInvestments)) store.moneyInvestments = meta.moneyInvestments;
           if (Array.isArray(meta.moneyPending)) store.moneyPending = meta.moneyPending;
+          if (Array.isArray(meta.recurringPlans)) store.recurringPlans = meta.recurringPlans;
           if (meta.lastBackupAt) vaultState.lastBackupAt = meta.lastBackupAt;
           (meta.availableLogYears || []).forEach(y => vaultState.availableLogYears.add(String(y)));
           (meta.availableMoneyYears || []).forEach(y => vaultState.availableMoneyYears.add(String(y)));
@@ -5917,6 +6252,7 @@
             moneyAccounts: store.moneyAccounts,
             moneyInvestments: store.moneyInvestments,
             moneyPending: store.moneyPending || [],
+            recurringPlans: store.recurringPlans || [],
             availableLogYears: [...vaultState.availableLogYears].sort(),
             availableMoneyYears: [...vaultState.availableMoneyYears].sort(),
             lastBackupAt: vaultState.lastBackupAt || ""
@@ -5993,6 +6329,8 @@
     weekMonday: mondayOf(todayStr()),
     weekRange: "all24",
     weekDirty: false,
+    rpFilter: "all",
+    rpOpen: true,
     search: "",
     year: "all",
     quarter: "all",
@@ -6344,6 +6682,7 @@
 
     refreshCategoryDropdowns();
     renderDailyGoalBanner();
+    renderDailyRecurringBanner();
     const catNames = getCategoryNames();
 
     let loggedCount = 0;
@@ -6576,6 +6915,342 @@
     b.textContent = isDirty ? "Save Week Plan *" : "Save Week Plan";
   }
 
+  // ==================== RECURRING PLANS ENGINE (DAILY / WEEKLY / MONTHLY / YEARLY) ====================
+  function utcDaysBetween(startStr, endStr) {
+    const [y1, m1, d1] = startStr.split("-").map(Number);
+    const [y2, m2, d2] = endStr.split("-").map(Number);
+    return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
+  }
+
+  function recurringPlanMatchesDate(plan, dateStr) {
+    if (!plan || plan.active === false || !dateStr) return false;
+    if (plan.startDate && dateStr < plan.startDate) return false;
+    if (plan.endDate && dateStr > plan.endDate) return false;
+
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const freq = plan.freq || "weekly";
+
+    if (freq === "daily") {
+      const iv = Math.max(1, Number(plan.intervalDays || 1));
+      if (iv === 1) return true;
+      const anchor = plan.startDate || "2026-01-01";
+      const diff = utcDaysBetween(anchor, dateStr);
+      return diff >= 0 && (diff % iv === 0);
+    }
+    if (freq === "weekly") {
+      const di = parseDateInfo(dateStr);
+      const days = Array.isArray(plan.daysOfWeek) ? plan.daysOfWeek.map(Number) : [];
+      return days.includes(di.dow);
+    }
+    if (freq === "monthly") {
+      const daysInMo = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      const dom = Number(plan.dayOfMonth !== undefined && plan.dayOfMonth !== null ? plan.dayOfMonth : 1);
+      if (dom === 0) return d === daysInMo;
+      return d === Math.min(Math.max(1, dom), daysInMo);
+    }
+    if (freq === "yearly") {
+      const moy = Math.max(1, Math.min(12, Number(plan.monthOfYear || 1)));
+      if (m !== moy) return false;
+      const daysInMo = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      const dom = Number(plan.dayOfMonth !== undefined && plan.dayOfMonth !== null ? plan.dayOfMonth : 1);
+      if (dom === 0) return d === daysInMo;
+      return d === Math.min(Math.max(1, dom), daysInMo);
+    }
+    return false;
+  }
+
+  function getRecurringSlotMapForDate(dateStr) {
+    // Returns Map<slotIndex, plan> (first matching active rule per slot wins; more specific rules Yearly > Monthly > Weekly > Daily take priority)
+    const prio = { yearly: 4, monthly: 3, weekly: 2, daily: 1 };
+    const matched = (store.recurringPlans || [])
+      .filter(p => recurringPlanMatchesDate(p, dateStr))
+      .sort((a, b) => (prio[b.freq] || 0) - (prio[a.freq] || 0));
+    const slotMap = {};
+    matched.forEach(p => {
+      const s = Math.max(0, Math.min(47, Math.min(Number(p.startSlotIdx || 0), Number(p.endSlotIdx ?? p.startSlotIdx ?? 0))));
+      const e = Math.max(0, Math.min(47, Math.max(Number(p.startSlotIdx || 0), Number(p.endSlotIdx ?? p.startSlotIdx ?? 0))));
+      for (let i = s; i <= e; i++) {
+        if (!(i in slotMap)) slotMap[i] = p;
+      }
+    });
+    return slotMap;
+  }
+
+  function formatRecurringScheduleSummary(p) {
+    const freq = p.freq || "weekly";
+    if (freq === "daily") {
+      const iv = Math.max(1, Number(p.intervalDays || 1));
+      return iv === 1 ? "Every Day" : `Every ${iv} Days`;
+    }
+    if (freq === "weekly") {
+      const days = [...new Set((p.daysOfWeek || []).map(Number))].sort((a, b) => a - b);
+      if (days.length === 7) return "Weekly · Every Day";
+      if (days.join(",") === "0,1,2,3,4") return "Weekly · Mon–Fri";
+      if (days.join(",") === "0,1,2,3,4,5") return "Weekly · Mon–Sat";
+      if (days.join(",") === "5,6") return "Weekly · Sat–Sun";
+      return "Weekly · " + (days.map(i => DOW_NAMES[i]).join(", ") || "No days");
+    }
+    if (freq === "monthly") {
+      const dom = Number(p.dayOfMonth);
+      return dom === 0 ? "Monthly · Last Day" : `Monthly · Day ${dom}`;
+    }
+    if (freq === "yearly") {
+      const mo = MONTH_NAMES[Math.max(1, Math.min(12, Number(p.monthOfYear || 1))) - 1];
+      const dom = Number(p.dayOfMonth);
+      return `Yearly · ${mo} ${dom === 0 ? "Last Day" : dom}`;
+    }
+    return freq;
+  }
+
+  function formatRecurringTimeRange(p) {
+    const s = Math.max(0, Math.min(47, Math.min(Number(p.startSlotIdx || 0), Number(p.endSlotIdx ?? p.startSlotIdx ?? 0))));
+    const e = Math.max(0, Math.min(47, Math.max(Number(p.startSlotIdx || 0), Number(p.endSlotIdx ?? p.startSlotIdx ?? 0))));
+    const t1 = SLOTS[s].split(" - ")[0];
+    const t2 = SLOTS[e].split(" - ")[1];
+    const hrs = ((e - s + 1) * 0.5).toFixed(1);
+    return `${t1} – ${t2} (${hrs}h)`;
+  }
+
+  function renderDailyRecurringBanner() {
+    const banner = document.getElementById("dailyRecBanner");
+    if (!banner) return;
+    const dt = ui.dailyDate;
+    const matched = (store.recurringPlans || []).filter(p => recurringPlanMatchesDate(p, dt));
+    if (!matched.length) {
+      banner.style.display = "none";
+      banner.innerHTML = "";
+      return;
+    }
+
+    // Check which matched plans still have at least one unfilled slot on this date
+    const pendingPlans = [];
+    matched.forEach(p => {
+      const s = Math.max(0, Math.min(47, Math.min(Number(p.startSlotIdx || 0), Number(p.endSlotIdx ?? p.startSlotIdx ?? 0))));
+      const e = Math.max(0, Math.min(47, Math.max(Number(p.startSlotIdx || 0), Number(p.endSlotIdx ?? p.startSlotIdx ?? 0))));
+      let unfilled = 0;
+      for (let i = s; i <= e; i++) {
+        const ex = store.logsMap[dt + "|" + SLOTS[i]];
+        if (!ex || (!ex.actual && !ex.planned)) unfilled++;
+      }
+      if (unfilled > 0) pendingPlans.push({ p, unfilled, s, e });
+    });
+
+    if (!pendingPlans.length) {
+      banner.style.display = "none";
+      banner.innerHTML = "";
+      return;
+    }
+
+    banner.style.display = "block";
+    banner.innerHTML = `
+      <div class="daily-goal-hdr">
+        <span style="font-weight:800;font-size:0.84rem">↻ ${pendingPlans.length} Recurring Task${pendingPlans.length !== 1 ? "s" : ""} Ready for ${dt}</span>
+        <div class="controls">
+          <button type="button" class="btn-xs primary" id="btnFillAllRecDay">Fill All Into Today</button>
+        </div>
+      </div>
+      <div class="daily-goal-items">
+        ${pendingPlans.map(({ p }) => {
+          const col = p.category ? getCategoryColor(p.category) : "var(--primary)";
+          return `<div class="dg-item">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="rp-freq-pill rp-f-${esc(p.freq)}">${esc(formatRecurringScheduleSummary(p))}</span>
+              <strong>${esc(p.title)}</strong>
+              <span style="font-size:0.73rem;color:var(--muted)">${esc(formatRecurringTimeRange(p))}</span>
+              ${p.category ? `<span class="cat-badge" style="border-color:${col}44"><span class="cat-dot" style="background:${col}"></span>${esc(p.category)}</span>` : ""}
+            </div>
+            <button type="button" class="btn-xs rp-fill-one" data-rpid="${esc(p.id)}">+ Fill</button>
+          </div>`;
+        }).join("")}
+      </div>`;
+
+    const fillPlanIntoDay = p => {
+      const s = Math.max(0, Math.min(47, Math.min(Number(p.startSlotIdx || 0), Number(p.endSlotIdx ?? p.startSlotIdx ?? 0))));
+      const e = Math.max(0, Math.min(47, Math.max(Number(p.startSlotIdx || 0), Number(p.endSlotIdx ?? p.startSlotIdx ?? 0))));
+      let filled = 0;
+      for (let i = s; i <= e; i++) {
+        const entry = getOrInitEntry(dt, SLOTS[i]);
+        if (!entry.actual && !entry.planned) {
+          entry.planned = p.title;
+          if (p.category && !entry.category) entry.category = p.category;
+          if (p.urgent && !entry.urgent) entry.urgent = p.urgent;
+          if (p.important && !entry.important) entry.important = p.important;
+          filled++;
+        }
+      }
+      return filled;
+    };
+
+    const btnAll = document.getElementById("btnFillAllRecDay");
+    if (btnAll) {
+      btnAll.addEventListener("click", () => {
+        let totalSlots = 0;
+        pendingPlans.forEach(({ p }) => { totalSlots += fillPlanIntoDay(p); });
+        if (totalSlots > 0) {
+          markDailyDirty(true);
+          renderDaily();
+          toast(`Filled ${totalSlots} recurring slot(s) into ${dt} — click Save Day!`);
+        }
+      });
+    }
+    banner.querySelectorAll(".rp-fill-one").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const plan = (store.recurringPlans || []).find(x => x.id === btn.dataset.rpid);
+        if (!plan) return;
+        const n = fillPlanIntoDay(plan);
+        if (n > 0) {
+          markDailyDirty(true);
+          renderDaily();
+          toast(`Added "${plan.title}" (${(n * 0.5).toFixed(1)}h) — click Save Day!`);
+        }
+      });
+    });
+  }
+
+  function renderRecurringPlansPanel() {
+    const allPlans = store.recurringPlans || [];
+    const activeCnt = allPlans.filter(p => p.active !== false).length;
+    const badge = document.getElementById("rpCountBadge");
+    if (badge) badge.textContent = `(${activeCnt} active / ${allPlans.length} total)`;
+
+    const bodyWrap = document.getElementById("rpBodyWrap");
+    const toggleBtn = document.getElementById("btnToggleRpBody");
+    if (bodyWrap && toggleBtn) {
+      bodyWrap.style.display = ui.rpOpen ? "block" : "none";
+      toggleBtn.textContent = ui.rpOpen ? "Hide Rules ▴" : "Show Rules ▾";
+    }
+
+    document.getElementById("rpFilterPills").querySelectorAll(".pill").forEach(b => {
+      b.classList.toggle("active", b.dataset.val === ui.rpFilter);
+    });
+
+    const filtered = allPlans
+      .filter(p => ui.rpFilter === "all" ? true : p.freq === ui.rpFilter)
+      .sort((a, b) => (a.active === b.active ? (a.startSlotIdx - b.startSlotIdx) : (a.active ? -1 : 1)));
+
+    const container = document.getElementById("rpListContainer");
+    if (!container) return;
+    if (!filtered.length) {
+      container.innerHTML = `<div class="empty-state" style="padding:18px 10px">
+        ${allPlans.length === 0
+          ? `No recurring plans yet. Click <strong>+ Recurring Plan</strong> above to schedule Daily routines, Weekly workouts/reviews, Monthly bills, or Yearly milestones!`
+          : `No ${esc(ui.rpFilter)} recurring plans yet.`}
+      </div>`;
+      return;
+    }
+
+    container.innerHTML = `<div class="rp-list">${filtered.map(p => {
+      const q = getQuad(p.urgent, p.important);
+      const col = p.category ? getCategoryColor(p.category) : "var(--primary)";
+      const dateSpan = (p.startDate || p.endDate)
+        ? `<span>${p.startDate ? "From " + esc(p.startDate) : ""}${p.startDate && p.endDate ? " → " : ""}${p.endDate ? "Until " + esc(p.endDate) : ""}</span>`
+        : "";
+      return `<div class="rp-item ${p.active === false ? "paused" : ""}" data-rpid="${esc(p.id)}" style="border-left-color:${p.active === false ? "var(--muted)" : col}">
+        <div class="rp-item-top">
+          <div>
+            <div class="rp-title">${esc(p.title)}</div>
+            <div class="rp-meta" style="margin-top:4px">
+              <span class="rp-freq-pill rp-f-${esc(p.freq)}">↻ ${esc(formatRecurringScheduleSummary(p))}</span>
+              <span>${esc(formatRecurringTimeRange(p))}</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">
+            ${q ? `<span class="badge b-${q}">${q.toUpperCase()}</span>` : ""}
+            ${p.active === false ? `<span class="badge b-q0">Paused</span>` : ""}
+          </div>
+        </div>
+        <div class="rp-meta">
+          ${p.category ? renderCatBadge(p.category) : ""}
+          ${dateSpan}
+          ${p.notes ? `<span style="opacity:0.85">· ${esc(p.notes)}</span>` : ""}
+        </div>
+        <div class="rp-item-foot">
+          <button type="button" class="btn-xs rp-toggle">${p.active === false ? "Resume" : "Pause"}</button>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="btn-xs primary rp-apply-one" title="Apply this rule to the currently visible week">Apply to Week</button>
+            <button type="button" class="btn-xs rp-edit">Edit</button>
+            <button type="button" class="btn-xs danger rp-del">Delete</button>
+          </div>
+        </div>
+      </div>`;
+    }).join("")}</div>`;
+
+    container.querySelectorAll(".rp-item").forEach(card => {
+      const id = card.dataset.rpid;
+      const plan = (store.recurringPlans || []).find(x => x.id === id);
+      if (!plan) return;
+
+      card.querySelector(".rp-toggle").addEventListener("click", async () => {
+        plan.active = plan.active === false ? true : false;
+        await saveRecurringPlansToGitHub(`Toggle recurring plan ${plan.title}`);
+        renderWeekly();
+        toast(plan.active ? `Resumed "${plan.title}"` : `Paused "${plan.title}"`);
+      });
+
+      card.querySelector(".rp-apply-one").addEventListener("click", () => {
+        const overwrite = Boolean(document.getElementById("chkRpOverwrite") && document.getElementById("chkRpOverwrite").checked);
+        const cnt = applyRecurringPlansToWeek([plan], overwrite);
+        if (cnt > 0) {
+          toast(`Scheduled "${plan.title}" into ${cnt} slot(s) this week — click Save Week Plan!`);
+        } else {
+          toast(`"${plan.title}" has no matching empty slots in this week.`);
+        }
+      });
+
+      card.querySelector(".rp-edit").addEventListener("click", () => openRecPlanModal(plan));
+
+      card.querySelector(".rp-del").addEventListener("click", async () => {
+        if (!confirm(`Delete recurring rule "${plan.title}"? (Already-saved past logs will not be deleted.)`)) return;
+        store.recurringPlans = (store.recurringPlans || []).filter(x => x.id !== id);
+        await saveRecurringPlansToGitHub(`Delete recurring plan ${plan.title}`);
+        renderWeekly();
+        toast(`Deleted recurring plan "${plan.title}"`);
+      });
+    });
+  }
+
+  function applyRecurringPlansToWeek(planList, overwrite) {
+    const mon = ui.weekMonday;
+    const days = Array.from({ length: 7 }, (_, i) => addDays(mon, i));
+    const plans = (planList || store.recurringPlans || []).filter(p => p && p.active !== false);
+    const prio = { yearly: 4, monthly: 3, weekly: 2, daily: 1 };
+    const ordered = [...plans].sort((a, b) => (prio[b.freq] || 0) - (prio[a.freq] || 0));
+
+    let appliedSlots = 0;
+    days.forEach(ds => {
+      const matched = ordered.filter(p => recurringPlanMatchesDate(p, ds));
+      if (!matched.length) return;
+      const pickedForSlot = {};
+      matched.forEach(p => {
+        const s = Math.max(0, Math.min(47, Math.min(Number(p.startSlotIdx || 0), Number(p.endSlotIdx ?? p.startSlotIdx ?? 0))));
+        const e = Math.max(0, Math.min(47, Math.max(Number(p.startSlotIdx || 0), Number(p.endSlotIdx ?? p.startSlotIdx ?? 0))));
+        for (let i = s; i <= e; i++) {
+          if (!(i in pickedForSlot)) pickedForSlot[i] = p;
+        }
+      });
+
+      Object.entries(pickedForSlot).forEach(([siStr, p]) => {
+        const sl = SLOTS[Number(siStr)];
+        const k = ds + "|" + sl;
+        const existingPlanned = (k in weekEdits) ? weekEdits[k] : (store.logsMap[k] ? store.logsMap[k].planned : "");
+        if (!overwrite && existingPlanned && existingPlanned.trim()) return;
+        weekEdits[k] = p.title;
+        // Also pre-attach category & Eisenhower priority onto the slot entry
+        const entry = getOrInitEntry(ds, sl);
+        if (p.category && (overwrite || !entry.category)) entry.category = p.category;
+        if (p.urgent && (overwrite || !entry.urgent)) entry.urgent = p.urgent;
+        if (p.important && (overwrite || !entry.important)) entry.important = p.important;
+        appliedSlots++;
+      });
+    });
+
+    if (appliedSlots > 0) {
+      markWeekDirty(true);
+      renderWeekly();
+    }
+    return appliedSlots;
+  }
+
   function renderWeekly() {
     const mon = ui.weekMonday;
     const sun = addDays(mon, 6);
@@ -6583,7 +7258,12 @@
     document.getElementById("weekRangeLabel").textContent = wkKey + " · " + mon + " to " + sun;
     document.getElementById("weekGoalInput").value = store.weeklyGoals[wkKey] || "";
 
+    renderRecurringPlansPanel();
+
     const days = Array.from({ length: 7 }, (_, i) => addDays(mon, i));
+    const recMapsByDay = {};
+    days.forEach(ds => { recMapsByDay[ds] = getRecurringSlotMapForDate(ds); });
+
     const indices = ui.weekRange === "day"
       ? Array.from({ length: 34 }, (_, i) => i + 4)
       : Array.from({ length: 48 }, (_, i) => i);
@@ -6601,20 +7281,26 @@
       days.forEach((ds, di) => {
         const k = ds + "|" + sl;
         const val = (k in weekEdits) ? weekEdits[k] : (store.logsMap[k] ? store.logsMap[k].planned : "");
-        html += `<td class="${di>=5?"wknd":""}"><input type="text" class="wk-inp" data-d="${ds}" data-sl="${esc(sl)}" value="${esc(val)}" placeholder="—"></td>`;
+        const recPlan = (!val || !val.trim()) ? recMapsByDay[ds][si] : null;
+        const cls = (di >= 5 ? "wknd " : "") + (recPlan ? "wk-rec-preview" : "");
+        const ph = recPlan ? `↻ ${recPlan.title}` : "—";
+        const tip = recPlan ? `title="Recurring (${esc(formatRecurringScheduleSummary(recPlan))}): ${esc(recPlan.title)} — click Apply to Week to save"` : "";
+        html += `<td class="${cls.trim()}" ${tip}><input type="text" class="wk-inp" data-d="${ds}" data-sl="${esc(sl)}" value="${esc(val)}" placeholder="${esc(ph)}"></td>`;
       });
       html += `</tr>`;
     });
 
     html += `</tbody><tfoot><tr><td class="wk-col-time">Planned Hrs</td>`;
     days.forEach(ds => {
-      let cnt = 0;
-      SLOTS.forEach(sl => {
+      let cnt = 0, recOnlyCnt = 0;
+      SLOTS.forEach((sl, si) => {
         const k = ds + "|" + sl;
         const v = (k in weekEdits) ? weekEdits[k] : (store.logsMap[k] ? store.logsMap[k].planned : "");
         if (v && v.trim()) cnt++;
+        else if (recMapsByDay[ds][si]) recOnlyCnt++;
       });
-      html += `<td id="wktot-${ds}">${(cnt * 0.5).toFixed(1)}h</td>`;
+      const recHint = recOnlyCnt > 0 ? `<div style="font-size:0.65rem;font-weight:700;color:var(--primary)">+${(recOnlyCnt * 0.5).toFixed(1)}h ↻</div>` : "";
+      html += `<td id="wktot-${ds}">${(cnt * 0.5).toFixed(1)}h${recHint}</td>`;
     });
     html += `</tr></tfoot>`;
 
@@ -6637,6 +7323,197 @@
       });
     });
   }
+
+  // ==================== RECURRING PLAN MODAL & CONTROLS ====================
+  const rpModal = document.getElementById("recPlanModal");
+  let rpModalFreq = "weekly";
+
+  // Populate static selects inside Recurring Plan Modal
+  const inpRpStartSlot = document.getElementById("inpRpStartSlot");
+  const inpRpEndSlot = document.getElementById("inpRpEndSlot");
+  SLOTS.forEach((sl, idx) => {
+    const o1 = document.createElement("option"); o1.value = idx; o1.textContent = sl.split(" - ")[0];
+    const o2 = document.createElement("option"); o2.value = idx; o2.textContent = sl.split(" - ")[1];
+    inpRpStartSlot.appendChild(o1); inpRpEndSlot.appendChild(o2);
+  });
+  const inpRpMonth = document.getElementById("inpRpMonth");
+  MONTH_NAMES.forEach((m, i) => {
+    const o = document.createElement("option"); o.value = String(i + 1); o.textContent = m;
+    inpRpMonth.appendChild(o);
+  });
+  const inpRpDom = document.getElementById("inpRpDom");
+  for (let d = 1; d <= 31; d++) {
+    const o = document.createElement("option"); o.value = String(d); o.textContent = `Day ${d}`;
+    inpRpDom.appendChild(o);
+  }
+  const oLast = document.createElement("option"); oLast.value = "0"; oLast.textContent = "Last Day of Month";
+  inpRpDom.appendChild(oLast);
+
+  function updateRpDurHint() {
+    const s = Number(inpRpStartSlot.value), e = Number(inpRpEndSlot.value);
+    const slots = Math.abs(e - s) + 1;
+    const hint = document.getElementById("rpDurHint");
+    if (hint) hint.textContent = `(${(slots * 0.5).toFixed(1)}h · ${slots} slot${slots !== 1 ? "s" : ""})`;
+  }
+  inpRpStartSlot.addEventListener("change", () => {
+    if (Number(inpRpEndSlot.value) < Number(inpRpStartSlot.value)) inpRpEndSlot.value = inpRpStartSlot.value;
+    updateRpDurHint();
+  });
+  inpRpEndSlot.addEventListener("change", updateRpDurHint);
+
+  function setRpModalFreq(f) {
+    rpModalFreq = f;
+    document.getElementById("rpFreqPills").querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === f));
+    document.getElementById("rpOptDaily").style.display = f === "daily" ? "block" : "none";
+    document.getElementById("rpOptWeekly").style.display = f === "weekly" ? "block" : "none";
+    document.getElementById("rpOptMonYr").style.display = (f === "monthly" || f === "yearly") ? "grid" : "none";
+    document.getElementById("rpMonthWrap").style.display = f === "yearly" ? "block" : "none";
+  }
+  document.getElementById("rpFreqPills").querySelectorAll(".pill").forEach(b => {
+    b.addEventListener("click", () => setRpModalFreq(b.dataset.val));
+  });
+
+  function setRpDowSelection(arr) {
+    const set = new Set(arr.map(Number));
+    document.getElementById("rpDowPicker").querySelectorAll(".dow-btn").forEach(b => {
+      b.classList.toggle("on", set.has(Number(b.dataset.dow)));
+    });
+  }
+  document.getElementById("rpDowPicker").querySelectorAll(".dow-btn").forEach(b => {
+    b.addEventListener("click", () => b.classList.toggle("on"));
+  });
+  document.getElementById("rpPresetWkdays").addEventListener("click", () => setRpDowSelection([0,1,2,3,4]));
+  document.getElementById("rpPresetMonSat").addEventListener("click", () => setRpDowSelection([0,1,2,3,4,5]));
+  document.getElementById("rpPresetWknd").addEventListener("click", () => setRpDowSelection([5,6]));
+  document.getElementById("rpPresetAll7").addEventListener("click", () => setRpDowSelection([0,1,2,3,4,5,6]));
+
+  function showRpMsg(txt, kind) {
+    const el = document.getElementById("rpModalMsg");
+    if (!txt) { el.className = "modal-msg"; el.textContent = ""; return; }
+    el.className = "modal-msg " + kind;
+    el.textContent = txt;
+  }
+
+  function openRecPlanModal(existingPlan) {
+    refreshCategoryDropdowns();
+    showRpMsg("", "");
+    const isEdit = Boolean(existingPlan);
+    document.getElementById("rpModalTitle").textContent = isEdit ? "Edit Recurring Plan" : "New Recurring Plan";
+    document.getElementById("inpRpId").value = isEdit ? existingPlan.id : "";
+    document.getElementById("inpRpTitle").value = isEdit ? existingPlan.title : "";
+    setRpModalFreq(isEdit ? existingPlan.freq : "weekly");
+    document.getElementById("inpRpInterval").value = String(isEdit ? (existingPlan.intervalDays || 1) : 1);
+    setRpDowSelection(isEdit ? (existingPlan.daysOfWeek || [0,1,2,3,4]) : [0,1,2,3,4]);
+    const nowD = new Date();
+    inpRpMonth.value = String(isEdit ? (existingPlan.monthOfYear || 1) : (nowD.getMonth() + 1));
+    inpRpDom.value = String(isEdit && existingPlan.dayOfMonth !== undefined ? existingPlan.dayOfMonth : nowD.getDate());
+    inpRpStartSlot.value = String(isEdit ? existingPlan.startSlotIdx : 24); // default 04:00 PM
+    inpRpEndSlot.value = String(isEdit ? existingPlan.endSlotIdx : 25);     // default 05:00 PM
+    updateRpDurHint();
+    document.getElementById("inpRpCat").value = isEdit ? (existingPlan.category || "") : "";
+    document.getElementById("inpRpQuad").value = isEdit ? ((existingPlan.urgent || "") + (existingPlan.important || "")) : "NY";
+    document.getElementById("inpRpStartDate").value = isEdit ? (existingPlan.startDate || "") : "";
+    document.getElementById("inpRpEndDate").value = isEdit ? (existingPlan.endDate || "") : "";
+    document.getElementById("inpRpNotes").value = isEdit ? (existingPlan.notes || "") : "";
+    document.getElementById("chkRpActive").checked = isEdit ? (existingPlan.active !== false) : true;
+    rpModal.classList.add("open");
+    setTimeout(() => document.getElementById("inpRpTitle").focus(), 40);
+  }
+
+  async function saveRecPlanFromModal(alsoApplyToWeek) {
+    const title = document.getElementById("inpRpTitle").value.trim();
+    if (!title) { showRpMsg("Enter a task name for your recurring plan.", "err"); return; }
+
+    const daysOfWeek = [...document.getElementById("rpDowPicker").querySelectorAll(".dow-btn.on")].map(b => Number(b.dataset.dow));
+    if (rpModalFreq === "weekly" && !daysOfWeek.length) {
+      showRpMsg("Pick at least one day of the week.", "err");
+      return;
+    }
+
+    let s = Number(inpRpStartSlot.value), e = Number(inpRpEndSlot.value);
+    if (e < s) { const tmp = s; s = e; e = tmp; }
+
+    const qCode = document.getElementById("inpRpQuad").value;
+    const startDate = document.getElementById("inpRpStartDate").value;
+    const endDate = document.getElementById("inpRpEndDate").value;
+    if (startDate && endDate && endDate < startDate) {
+      showRpMsg("Repeat Until date cannot be earlier than Effective From date.", "err");
+      return;
+    }
+
+    const editId = document.getElementById("inpRpId").value;
+    const planObj = {
+      id: editId || makeId("rp"),
+      title,
+      freq: rpModalFreq,
+      intervalDays: Math.max(1, Number(document.getElementById("inpRpInterval").value || 1)),
+      daysOfWeek: rpModalFreq === "weekly" ? daysOfWeek : [],
+      dayOfMonth: Number(inpRpDom.value),
+      monthOfYear: Number(inpRpMonth.value || 1),
+      startSlotIdx: s,
+      endSlotIdx: e,
+      category: document.getElementById("inpRpCat").value || "",
+      urgent: qCode.length === 2 ? qCode[0] : "",
+      important: qCode.length === 2 ? qCode[1] : "",
+      startDate: startDate || "",
+      endDate: endDate || "",
+      active: document.getElementById("chkRpActive").checked,
+      notes: document.getElementById("inpRpNotes").value.trim()
+    };
+
+    if (!Array.isArray(store.recurringPlans)) store.recurringPlans = [];
+    const idx = store.recurringPlans.findIndex(x => x.id === planObj.id);
+    if (idx >= 0) store.recurringPlans[idx] = planObj;
+    else store.recurringPlans.push(planObj);
+
+    rpModal.classList.remove("open");
+    await saveRecurringPlansToGitHub(`Save recurring plan: ${planObj.title}`);
+
+    if (alsoApplyToWeek && planObj.active) {
+      const overwrite = Boolean(document.getElementById("chkRpOverwrite") && document.getElementById("chkRpOverwrite").checked);
+      const cnt = applyRecurringPlansToWeek([planObj], overwrite);
+      if (cnt > 0) toast(`Saved "${planObj.title}" & scheduled ${cnt} slot(s) this week — click Save Week Plan!`);
+      else { renderWeekly(); toast(`Saved "${planObj.title}" (no matching empty slots in this week).`); }
+    } else {
+      renderWeekly();
+      toast(`Saved recurring plan "${planObj.title}"!`);
+    }
+  }
+
+  document.getElementById("btnNewRecPlan").addEventListener("click", () => openRecPlanModal(null));
+  document.getElementById("btnCloseRpModal").addEventListener("click", () => rpModal.classList.remove("open"));
+  document.getElementById("btnCancelRpModal").addEventListener("click", () => rpModal.classList.remove("open"));
+  rpModal.addEventListener("click", e => { if (e.target === rpModal) rpModal.classList.remove("open"); });
+  document.getElementById("btnSaveRpOnly").addEventListener("click", () => saveRecPlanFromModal(false));
+  document.getElementById("btnSaveRpAndApply").addEventListener("click", () => saveRecPlanFromModal(true));
+
+  document.getElementById("btnApplyRecWeek").addEventListener("click", () => {
+    const active = (store.recurringPlans || []).filter(p => p.active !== false);
+    if (!active.length) {
+      toast("No active recurring plans yet — click + Recurring Plan first.");
+      openRecPlanModal(null);
+      return;
+    }
+    const overwrite = Boolean(document.getElementById("chkRpOverwrite") && document.getElementById("chkRpOverwrite").checked);
+    const cnt = applyRecurringPlansToWeek(active, overwrite);
+    if (cnt > 0) {
+      toast(`Scheduled ${cnt} slot(s) from your recurring rules — click Save Week Plan to sync!`);
+    } else {
+      toast("All matching recurring slots for this week are already filled.");
+    }
+  });
+
+  document.getElementById("btnToggleRpBody").addEventListener("click", () => {
+    ui.rpOpen = !ui.rpOpen;
+    renderRecurringPlansPanel();
+  });
+
+  document.getElementById("rpFilterPills").querySelectorAll(".pill").forEach(b => {
+    b.addEventListener("click", () => {
+      ui.rpFilter = b.dataset.val;
+      renderRecurringPlansPanel();
+    });
+  });
 
   async function setWeekMondaySafe(nextMon) {
     ui.weekMonday = nextMon;
@@ -6695,7 +7572,11 @@
             Object.entries(plannedUpdates).forEach(([k, p]) => {
               if (!p.date.startsWith(yr + "-")) return;
               const prev = merged.logs[k] || { date: p.date, slot: p.slot, planned: "", actual: "", category: "", urgent: "", important: "", energy: "", prod: "", hours: 0.5 };
+              const loc = store.logsMap[k];
               prev.planned = p.planned;
+              if (loc && loc.category && !prev.category) prev.category = loc.category;
+              if (loc && loc.urgent && !prev.urgent) prev.urgent = loc.urgent;
+              if (loc && loc.important && !prev.important) prev.important = loc.important;
               if (!prev.planned && !prev.actual && !prev.category && !prev.urgent && !prev.important && !prev.energy && !prev.prod) {
                 delete merged.logs[k];
               } else {
@@ -8745,6 +9626,7 @@
       exportedAt: new Date().toISOString(),
       categories: store.categories,
       goals: store.goals,
+      recurringPlans: store.recurringPlans || [],
       moneyCategories: store.moneyCategories,
       moneyTxns: Object.values(store.moneyTxns),
       moneyReceivables: store.moneyReceivables,
@@ -8786,6 +9668,9 @@
       }
       if (Array.isArray(parsed.goals)) {
         store.goals = parsed.goals;
+      }
+      if (Array.isArray(parsed.recurringPlans)) {
+        store.recurringPlans = parsed.recurringPlans;
       }
       if (Array.isArray(parsed.moneyCategories) && parsed.moneyCategories.length) {
         store.moneyCategories = parsed.moneyCategories;
@@ -14353,22 +15238,24 @@
 
   function buildDayMergedEvents(dateStr, sourceMode) {
     const blocks = [];
+    const recSlotMap = typeof getRecurringSlotMapForDate === "function" ? getRecurringSlotMapForDate(dateStr) : {};
     for (let si = 0; si < SLOTS.length; si++) {
       const sl = SLOTS[si];
       const k = dateStr + "|" + sl;
       const rec = store.logsMap[k];
+      const rPlan = recSlotMap[si] || null;
       let task = "";
       if (sourceMode === "week") {
         const edited = (k in weekEdits) ? weekEdits[k].trim() : "";
-        task = edited || (rec ? (rec.planned || rec.actual || "").trim() : "");
+        task = edited || (rec ? (rec.planned || rec.actual || "").trim() : "") || (rPlan ? rPlan.title : "");
       } else {
-        task = rec ? (rec.actual || rec.planned || "").trim() : "";
+        task = (rec ? (rec.actual || rec.planned || "").trim() : "") || (rPlan ? rPlan.title : "");
       }
       if (!task) continue;
 
-      const cat = rec ? (rec.category || "") : "";
-      const u = rec ? (rec.urgent || "") : "";
-      const imp = rec ? (rec.important || "") : "";
+      const cat = (rec && rec.category) ? rec.category : (rPlan ? (rPlan.category || "") : "");
+      const u = (rec && rec.urgent) ? rec.urgent : (rPlan ? (rPlan.urgent || "") : "");
+      const imp = (rec && rec.important) ? rec.important : (rPlan ? (rPlan.important || "") : "");
       const eng = rec ? (rec.energy || "") : "";
       const prd = rec ? (rec.prod || "") : "";
       const q = getQuad(u, imp);
