@@ -4369,7 +4369,10 @@
         <input type="url" id="inpNeonAuthUrl" placeholder="https://ep-xxxx.neonauth.ap-southeast-1.aws.neon.tech/neondb/auth" autocomplete="off">
       </div>
       <div class="field">
-        <label for="inpNeonDataUrl">Neon Data API URL</label>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <label for="inpNeonDataUrl" style="margin-bottom:4px">Neon Data API URL</label>
+          <button type="button" class="btn-xs" id="btnPasteMobileSetup" style="margin-bottom:4px" title="Paste setup code copied from your laptop">Paste Setup Code</button>
+        </div>
         <input type="url" id="inpNeonDataUrl" placeholder="https://ep-xxxx.apirest.ap-southeast-1.aws.neon.tech/neondb/rest/v1" autocomplete="off">
       </div>
 
@@ -4404,10 +4407,12 @@
         <button type="button" class="btn btn-primary" id="btnContinueApp">Done — Continue to App</button>
         <button type="button" class="btn" id="btnPullCloud">Pull Latest</button>
         <button type="button" class="btn" id="btnPushLocal">Push Local Data</button>
+        <button type="button" class="btn" id="btnCopyMobileSetup" title="Copies your Neon Auth URL, Data API URL & Email (no password) so you can paste on mobile in 1 tap">Copy URLs for Mobile</button>
         <button type="button" class="btn btn-danger" id="btnNeonSignOut">Sign Out</button>
       </div>
+      <div id="neonDiagBox" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border)"></div>
       <p style="font-size:0.72rem;color:var(--muted);margin-top:8px">
-        Tip: To migrate your existing GitHub history, export <strong>Download Full Archive (.json)</strong> from your GitHub app, then click <strong>Task Dashboard → Restore JSON</strong> here!
+        Tip: If mobile shows 0 rows, verify the <strong>User ID</strong> above matches your laptop&rsquo;s User ID, or tap <strong>Copy URLs for Mobile</strong> on your laptop!
       </p>
     </div>
 
@@ -4732,10 +4737,17 @@
     return typeof str === "string" && str.split(".").length === 3 && str.length > 40;
   }
 
+  let lastSyncReport = null;
+
   function cleanNeonUrl(u, kind) {
     let s = String(u || "").replace(/[\s\u200B-\u200D\uFEFF]+/g, "").replace(/\/+$/, "");
     if (kind === "auth") {
       s = s.replace(/\/(sign-in\/email|sign-up\/email|get-session|token|sign-out)$/i, "");
+    } else if (kind === "data") {
+      // Auto-heal common mobile paste mistake: Neon Data API URL missing /rest/v1
+      if (/\.apirest\./i.test(s) && !/\/rest\/v\d+$/i.test(s)) {
+        s = s.replace(/\/rest$/i, "") + "/rest/v1";
+      }
     }
     return s;
   }
@@ -4931,17 +4943,16 @@
     return { status: res.status, data, headers: res.headers };
   }
 
-  // Paginated PostgREST reader (never truncates at 1,000 rows!)
+  // Paginated PostgREST reader using standard limit/offset query params
+  // (Avoids non-standard Range: 0-999 headers that mobile Safari/proxies can reject!)
   async function sbFetchAll(table, queryParams) {
     const pageSize = 1000;
     let offset = 0;
     const all = [];
+    const base = queryParams ? (queryParams.startsWith("?") ? queryParams.slice(1) : queryParams) : "";
     while (true) {
-      const sep = queryParams ? (queryParams.startsWith("?") ? "" : "?") : "";
-      const url = `${table}${sep}${queryParams || ""}`;
-      const res = await sbRest(url, {
-        headers: { "Range": `${offset}-${offset + pageSize - 1}`, "Range-Unit": "items" }
-      });
+      const qs = (base ? base + "&" : "") + `limit=${pageSize}&offset=${offset}`;
+      const res = await sbRest(`${table}?${qs}`);
       const rows = Array.isArray(res.data) ? res.data : [];
       all.push(...rows);
       if (rows.length < pageSize) break;
@@ -5589,15 +5600,24 @@
       : 0;
 
     if (ghCfg && ghConnected && ghCfg.userId) {
-      dot.className = pendCnt > 0 ? "status-dot" : "status-dot cloud";
-      meta.textContent = pendCnt > 0
-        ? `⚠ ${pendCnt} unsynced offline change(s) — click Sync Now · ${ghCfg.email}`
-        : `Neon Postgres (${ghCfg.email}) · ${cnt} slots${archivedCnt > 0 ? " (+" + archivedCnt + " archived yr)" : ""}`;
-      btnCloud.textContent = pendCnt > 0 ? `Sync (${pendCnt})` : "Neon ✓";
+      const hasSyncErr = Boolean(lastSyncReport && lastSyncReport.errors && lastSyncReport.errors.length > 0);
+      dot.className = (pendCnt > 0 || hasSyncErr) ? "status-dot" : "status-dot cloud";
+      if (hasSyncErr) {
+        meta.textContent = `⚠ Neon sync issue (${lastSyncReport.errors[0].slice(0, 65)}) — tap Neon`;
+        btnCloud.textContent = "Neon ⚠";
+      } else {
+        meta.textContent = pendCnt > 0
+          ? `⚠ ${pendCnt} unsynced offline change(s) — click Sync Now · ${ghCfg.email}`
+          : `Neon Postgres (${ghCfg.email}) · ${cnt} slots${archivedCnt > 0 ? " (+" + archivedCnt + " archived yr)" : ""}`;
+        btnCloud.textContent = pendCnt > 0 ? `Sync (${pendCnt})` : "Neon ✓";
+      }
       if (connBox) connBox.style.display = "block";
       if (authFields) authFields.style.display = "none";
       const lbl = document.getElementById("lblRepoSlug");
-      if (lbl) lbl.textContent = `${ghCfg.email} (Neon Serverless Postgres)`;
+      if (lbl) {
+        const uidShort = ghCfg.userId.length > 14 ? (ghCfg.userId.slice(0, 8) + "…" + ghCfg.userId.slice(-4)) : ghCfg.userId;
+        lbl.textContent = `${ghCfg.email} · ID: ${uidShort}`;
+      }
     } else {
       dot.className = "status-dot";
       meta.textContent = `Offline Local Mode · ${cnt} slots (click Neon Login to connect)`;
@@ -5973,12 +5993,41 @@
       </div>`;
   }
 
+  function renderNeonDiagBox() {
+    const box = document.getElementById("neonDiagBox");
+    if (!box) return;
+    if (!lastSyncReport) {
+      box.style.display = "none";
+      box.innerHTML = "";
+      return;
+    }
+    const r = lastSyncReport;
+    const c = r.counts || {};
+    const uid = r.userId || "";
+    const uidShort = uid.length > 16 ? `${uid.slice(0, 8)}…${uid.slice(-6)}` : (uid || "none");
+    const errHtml = (r.errors && r.errors.length)
+      ? `<div style="margin-top:6px;padding:6px 8px;border-radius:7px;background:var(--q1-bg);color:var(--q1);font-size:0.71rem;word-break:break-word"><strong>Errors (${r.errors.length}):</strong><br>${r.errors.slice(0, 4).map(e => "• " + esc(e)).join("<br>")}</div>`
+      : `<div style="margin-top:5px;color:var(--prod);font-size:0.71rem;font-weight:700">✓ All Neon Data API queries succeeded (${esc(r.at)})</div>`;
+
+    box.style.display = "block";
+    box.innerHTML = `
+      <div style="font-size:0.71rem;color:var(--muted);line-height:1.5">
+        <div><strong>Account:</strong> ${esc(r.email || "—")} · <strong>User ID:</strong> <code>${esc(uidShort)}</code></div>
+        <div style="word-break:break-all"><strong>Data API:</strong> <code>${esc(r.dataApiUrl || "—")}</code></div>
+        <div style="margin-top:4px"><strong>Cloud Rows Fetched:</strong> ${c.logs || 0} time slots · ${c.txns || 0} txns · ${c.banks || 0} banks/cash · ${c.cards || 0} cards · ${c.goals || 0} goals · ${c.investments || 0} investments · ${c.receivables || 0} lent · ${c.recurringPlans || 0} recurring</div>
+        ${errHtml}
+      </div>`;
+  }
+
   async function loadFromGitHub() {
     if (!ghCfg || !ghCfg.authUrl || !ghCfg.dataApiUrl) {
       await loadFromLocal();
-      return { ok: false, authFailed: true, error: "Neon URLs not configured." };
+      return { ok: false, authFailed: true, error: "Neon URLs not configured.", counts: {} };
     }
     document.getElementById("syncMeta").textContent = "Waking Neon Postgres & syncing...";
+    const partialErrors = [];
+    const counts = { logs: 0, txns: 0, banks: 0, cards: 0, goals: 0, investments: 0, receivables: 0, recurringPlans: 0 };
+
     try {
       await loadFromLocal(true);
       await ensureValidAccessToken(false);
@@ -5990,21 +6039,26 @@
         await retryPendingSync();
       }
 
-      const partialErrors = [];
+      const cy = new Date().getFullYear();
       let yearFiles = [];
       let moneyYearFiles = [];
       try {
         const rpcRes = await sbRest("rpc/get_available_years", { method: "POST", body: "{}" });
-        if (rpcRes.data) {
-          yearFiles = (rpcRes.data.log_years || []).map(String);
-          moneyYearFiles = (rpcRes.data.money_years || []).map(String);
+        const payload = Array.isArray(rpcRes.data) ? rpcRes.data[0] : rpcRes.data;
+        if (payload && typeof payload === "object") {
+          yearFiles = (payload.log_years || []).map(String);
+          moneyYearFiles = (payload.money_years || []).map(String);
         }
       } catch (e) {
         if (e && e.isAuthError) throw e;
-        const cy = new Date().getFullYear();
-        yearFiles = [String(cy - 1), String(cy)];
-        moneyYearFiles = [String(cy - 1), String(cy)];
+        partialErrors.push(`years rpc: ${e && e.message ? e.message : "failed"}`);
       }
+
+      // Always ensure current & previous year are checked even if rpc returned empty or failed
+      if (!yearFiles.length) yearFiles = [String(cy - 1), String(cy)];
+      else if (!yearFiles.includes(String(cy))) yearFiles.push(String(cy));
+      if (!moneyYearFiles.length) moneyYearFiles = [String(cy - 1), String(cy)];
+      else if (!moneyYearFiles.includes(String(cy))) moneyYearFiles.push(String(cy));
 
       yearFiles.forEach(y => vaultState.availableLogYears.add(y));
       moneyYearFiles.forEach(y => vaultState.availableMoneyYears.add(y));
@@ -6030,12 +6084,28 @@
         if (remoteSettings.moneyCategories && remoteSettings.moneyCategories.length) store.moneyCategories = remoteSettings.moneyCategories;
         ensureMoneyLentCategory();
       }
-      if (remoteGoals && remoteGoals.exists) store.goals = remoteGoals.goals;
-      if (remoteRecs && remoteRecs.exists) store.moneyReceivables = remoteRecs.receivables;
-      if (remoteAccts && remoteAccts.exists) store.moneyAccounts = normalizeMoneyAccounts(remoteAccts.accounts);
-      if (remoteInvs && remoteInvs.exists) store.moneyInvestments = remoteInvs.investments;
+      if (remoteGoals && remoteGoals.exists) {
+        store.goals = remoteGoals.goals;
+        counts.goals = remoteGoals.goals.length;
+      }
+      if (remoteRecs && remoteRecs.exists) {
+        store.moneyReceivables = remoteRecs.receivables;
+        counts.receivables = remoteRecs.receivables.length;
+      }
+      if (remoteAccts && remoteAccts.exists) {
+        store.moneyAccounts = normalizeMoneyAccounts(remoteAccts.accounts);
+        counts.banks = (remoteAccts.accounts.banks || []).length;
+        counts.cards = (remoteAccts.accounts.cards || []).length;
+      }
+      if (remoteInvs && remoteInvs.exists) {
+        store.moneyInvestments = remoteInvs.investments;
+        counts.investments = remoteInvs.investments.length;
+      }
       if (remotePend && remotePend.exists) store.moneyPending = remotePend.pending;
-      if (remoteRecPlans && remoteRecPlans.exists) store.recurringPlans = remoteRecPlans.plans;
+      if (remoteRecPlans && remoteRecPlans.exists) {
+        store.recurringPlans = remoteRecPlans.plans;
+        counts.recurringPlans = remoteRecPlans.plans.length;
+      }
 
       const recentMoneyYears = getRecentStartupYears(moneyYearFiles);
       const recentLogYears = getRecentStartupYears(yearFiles);
@@ -6058,7 +6128,9 @@
         });
         okMoney.forEach(({ yr, res }) => {
           vaultState.loadedMoneyYears.add(yr);
-          Object.entries(res.transactions || {}).forEach(([id, tx]) => { store.moneyTxns[id] = tx; });
+          const entries = Object.entries(res.transactions || {});
+          counts.txns += entries.length;
+          entries.forEach(([id, tx]) => { store.moneyTxns[id] = tx; });
         });
       }
 
@@ -6082,9 +6154,22 @@
         Object.keys(store.weeklyGoals).forEach(wk => { if (fetchedLogSet.has(wk.slice(0, 4))) delete store.weeklyGoals[wk]; });
         okLogs.forEach(({ yr, res }) => {
           vaultState.loadedLogYears.add(yr);
+          counts.logs += Object.keys(res.content.logs || {}).length;
           mergeYearIntoStore(res.content);
         });
       }
+
+      const totalFetched = Object.values(counts).reduce((a, b) => a + b, 0);
+      lastSyncReport = {
+        at: new Date().toLocaleTimeString(),
+        ok: partialErrors.length === 0,
+        errors: partialErrors,
+        counts,
+        totalFetched,
+        userId: ghCfg.userId,
+        email: ghCfg.email,
+        dataApiUrl: ghCfg.dataApiUrl
+      };
 
       persistLocal({ allLoaded: true });
       populateYearFilter();
@@ -6094,17 +6179,29 @@
       updateCloudUI();
       renderCurrentView();
       renderVaultHealthUI();
-      return { ok: partialErrors.length === 0, authFailed: false, partialErrors, error: partialErrors.join("; ") };
+      renderNeonDiagBox();
+      return { ok: partialErrors.length === 0, authFailed: false, partialErrors, counts, totalFetched, error: partialErrors.join("; ") };
     } catch (err) {
       const isAuthErr = Boolean(err && err.isAuthError);
-      // Only log out if authentication actually failed; keep signed in during transient network blips if we hold a valid JWT
       const hasValidSession = Boolean(ghCfg && ghCfg.userId && ghCfg.jwt && !isAuthErr);
       ghConnected = hasValidSession;
-      toast((isAuthErr ? "Session expired: " : "Neon sync notice: ") + (err && err.message ? err.message : "error"));
+      const errMsg = err && err.message ? err.message : "Sync failed";
+      lastSyncReport = {
+        at: new Date().toLocaleTimeString(),
+        ok: false,
+        errors: [errMsg],
+        counts,
+        totalFetched: 0,
+        userId: ghCfg ? ghCfg.userId : "",
+        email: ghCfg ? ghCfg.email : "",
+        dataApiUrl: ghCfg ? ghCfg.dataApiUrl : ""
+      };
+      toast((isAuthErr ? "Session expired: " : "Neon sync notice: ") + errMsg);
       await loadFromLocal();
       updateCloudUI();
       renderVaultHealthUI();
-      return { ok: false, authFailed: isAuthErr || !hasValidSession, error: err && err.message ? err.message : "Sync failed" };
+      renderNeonDiagBox();
+      return { ok: false, authFailed: isAuthErr || !hasValidSession, counts, totalFetched: 0, error: errMsg };
     }
   }
 
@@ -6334,7 +6431,7 @@
           await flushPersistLocal({ allLoaded: true });
           try { localStorage.removeItem(LOCAL_DATA_KEY); } catch (e) {}
         }
-      } else {
+      } else if (!(ghCfg && ghCfg.userId)) {
         const td = todayStr();
         const curYr = td.slice(0, 4);
         vaultState.availableLogYears.add(curYr);
@@ -6589,6 +6686,7 @@
     showModalMsg("", "");
     updateCloudUI();
     renderVaultHealthUI();
+    renderNeonDiagBox();
     modal.classList.add("open");
   });
   document.getElementById("btnCloseModal").addEventListener("click", closeCloudModalSafe);
@@ -6606,6 +6704,16 @@
       showModalMsg("Paste both your Neon Auth URL and Neon Data API URL from Neon Console.", "err");
       return;
     }
+    if (/\.neonauth\./i.test(dataApiUrl)) {
+      showModalMsg("Your Neon Data API URL looks like a Neon Auth URL (.neonauth.). Paste the .apirest. Data API URL ending in /rest/v1 instead.", "err");
+      return;
+    }
+    if (/\.apirest\./i.test(authUrl)) {
+      showModalMsg("Your Neon Auth URL looks like a Data API URL (.apirest.). Swap the two URLs and try again.", "err");
+      return;
+    }
+    document.getElementById("inpNeonAuthUrl").value = authUrl;
+    document.getElementById("inpNeonDataUrl").value = dataApiUrl;
     if (!email || !password || password.length < 8) {
       showModalMsg("Enter a valid email and password (Neon Better Auth requires at least 8 characters).", "err");
       return;
@@ -6657,9 +6765,12 @@
       renderVaultHealthUI();
 
       if (syncRes && syncRes.partialErrors && syncRes.partialErrors.length) {
-        showModalMsg(`Signed in as ${ghCfg.email}! Some tables synced partially (${syncRes.partialErrors[0]}). Tap Pull Latest anytime.`, "ok");
+        showModalMsg(`Signed in as ${ghCfg.email}, but Data API returned errors: ${syncRes.partialErrors[0]}. Check the Diagnostics box below.`, "err");
+      } else if (syncRes && syncRes.totalFetched === 0) {
+        showModalMsg(`Signed in as ${ghCfg.email} (0 rows found in Neon for this User ID). Compare the User ID below with your laptop, or tap Push Local Data on your laptop first.`, "ok");
       } else {
-        showModalMsg(`Signed in as ${ghCfg.email}! Tap "Done — Continue to App" or ✕ to close.`, "ok");
+        const c = (syncRes && syncRes.counts) || {};
+        showModalMsg(`Signed in as ${ghCfg.email}! Loaded ${c.logs || 0} slots, ${c.txns || 0} txns, ${(c.banks || 0) + (c.cards || 0)} accounts/cards & ${c.goals || 0} goals. Tap "Done — Continue to App"!`, "ok");
       }
       toast(`Welcome, ${ghCfg.name || ghCfg.email}!`);
     } catch (err) {
@@ -6721,10 +6832,53 @@
   });
 
   document.getElementById("btnPullCloud").addEventListener("click", async () => {
+    // Pick up any edited Data API URL before pulling
+    const editedAuth = cleanNeonUrl(document.getElementById("inpNeonAuthUrl").value, "auth");
+    const editedData = cleanNeonUrl(document.getElementById("inpNeonDataUrl").value, "data");
+    if (ghCfg && editedAuth && editedData) {
+      ghCfg.authUrl = editedAuth;
+      ghCfg.dataApiUrl = editedData;
+      document.getElementById("inpNeonAuthUrl").value = editedAuth;
+      document.getElementById("inpNeonDataUrl").value = editedData;
+      saveNeonConfig();
+    }
     showModalMsg("Pulling latest rows from Neon PostgreSQL...", "ok");
-    await loadFromGitHub();
-    showModalMsg("Pulled latest data from Neon PostgreSQL!", "ok");
-    toast("Synced latest from Neon PostgreSQL!");
+    const syncRes = await loadFromGitHub();
+    if (syncRes && syncRes.partialErrors && syncRes.partialErrors.length) {
+      showModalMsg("Pull encountered Data API errors: " + syncRes.partialErrors[0], "err");
+    } else if (syncRes && syncRes.authFailed) {
+      showModalMsg("Auth error: " + (syncRes.error || "Sign in again."), "err");
+    } else {
+      const c = (syncRes && syncRes.counts) || {};
+      showModalMsg(`Synced! Loaded ${c.logs || 0} time slots, ${c.txns || 0} txns, ${(c.banks || 0) + (c.cards || 0)} accounts/cards, ${c.goals || 0} goals.`, "ok");
+      toast("Synced latest from Neon PostgreSQL!");
+    }
+  });
+
+  document.getElementById("btnCopyMobileSetup").addEventListener("click", async () => {
+    if (!ghCfg) return;
+    const payload = JSON.stringify({ authUrl: ghCfg.authUrl, dataApiUrl: ghCfg.dataApiUrl, email: ghCfg.email });
+    try {
+      await navigator.clipboard.writeText(payload);
+      toast("Copied Mobile Setup Code (URLs + Email, no password)! Paste it on your phone.");
+    } catch (e) {
+      prompt("Copy this Setup Code and paste it on your phone:", payload);
+    }
+  });
+
+  document.getElementById("btnPasteMobileSetup").addEventListener("click", () => {
+    const raw = prompt("Paste the Setup Code copied from your laptop:");
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw.trim());
+      if (parsed.authUrl) document.getElementById("inpNeonAuthUrl").value = cleanNeonUrl(parsed.authUrl, "auth");
+      if (parsed.dataApiUrl) document.getElementById("inpNeonDataUrl").value = cleanNeonUrl(parsed.dataApiUrl, "data");
+      if (parsed.email) document.getElementById("inpNeonEmail").value = String(parsed.email).trim();
+      showModalMsg("Filled Neon URLs & Email! Now enter your password and tap Sign In.", "ok");
+      toast("Setup Code applied!");
+    } catch (e) {
+      showModalMsg("Invalid Setup Code JSON — copy it again using 'Copy URLs for Mobile' on your laptop.", "err");
+    }
   });
 
   document.getElementById("btnRefresh").addEventListener("click", async () => {
