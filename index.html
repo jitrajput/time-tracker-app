@@ -2163,6 +2163,100 @@
   }
 
 
+  /* ==================== GMAIL PENDING APPROVAL QUEUE ==================== */
+  .pend-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(37, 99, 235, 0.08));
+    border: 1px solid rgba(245, 158, 11, 0.38);
+    box-shadow: var(--glass-shadow);
+  }
+  [data-theme="dark"] .pend-banner {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(59, 130, 246, 0.12));
+    border-color: rgba(251, 191, 36, 0.35);
+  }
+  .pend-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 6px;
+    margin-left: 5px;
+    border-radius: 999px;
+    background: #f59e0b;
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .pend-list { display: flex; flex-direction: column; gap: 11px; }
+  .pend-card {
+    background: var(--glass-bg-subtle);
+    border: 1px solid var(--border);
+    border-left: 4px solid #f59e0b;
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .pend-card.st-approved { border-left-color: var(--prod); opacity: 0.78; }
+  .pend-card.st-dismissed { border-left-color: var(--muted); opacity: 0.68; }
+  .pend-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pend-src {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .pend-amt-big {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--nprod);
+    font-variant-numeric: tabular-nums;
+  }
+  .pend-grid {
+    display: grid;
+    grid-template-columns: 128px 110px 132px minmax(160px, 1.5fr) 165px 185px;
+    gap: 8px;
+    align-items: end;
+  }
+  @media (max-width: 1120px) { .pend-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .pend-grid { grid-template-columns: 1fr; } }
+  .pend-field { display: flex; flex-direction: column; gap: 3px; }
+  .pend-field label {
+    font-size: 0.63rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .pend-field input, .pend-field select { width: 100%; padding: 6px 8px; font-size: 0.8rem; }
+  .pend-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+  }
+
   /* Data Vault & Storage Health Monitor */
   .vault-grid {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px;
@@ -2761,6 +2855,9 @@
   </section>
   <!-- ==================== VIEW 6: MONEY TRACKER ==================== -->
   <section class="view" id="view-money">
+    <!-- Gmail Pending Approvals Banner (shows automatically when unreviewed emails are waiting) -->
+    <div class="pend-banner" id="mnPendingBanner" style="display:none"></div>
+
     <!-- Quick Summary Strip (Selected Month / Current Month) -->
     <div class="mn-summary-strip" id="mnQuickStrip"></div>
 
@@ -3057,6 +3154,7 @@
         <div class="controls">
           <div class="pill-group" id="mnSubView">
             <button class="pill active" data-val="accounts">Banks, Cash &amp; Cards</button>
+            <button class="pill" data-val="pending" id="btnTabPending">Pending Approvals<span class="pend-badge" id="mnPendingBadge" style="display:none">0</span></button>
             <button class="pill" data-val="investments">Investment Portfolio</button>
             <button class="pill" data-val="ledger">All Transactions</button>
             <button class="pill" data-val="receivables">Money Given / To Receive</button>
@@ -3098,6 +3196,16 @@
           <button class="btn" id="btnAddInvHolding">+ Add Investment</button>
           <button class="btn btn-primary" id="btnSaveAllInv">Save All Values</button>
           <button class="btn" id="btnExportInvCsv">Export Portfolio CSV</button>
+        </div>
+        <div class="controls" id="mnPendFilters" style="display:none">
+          <select id="mnPendStatusF">
+            <option value="pending">Pending Review</option>
+            <option value="approved">Approved History</option>
+            <option value="dismissed">Dismissed</option>
+            <option value="all">All Gmail Alerts</option>
+          </select>
+          <button class="btn" id="btnSyncPending">Refresh Queue</button>
+          <button class="btn btn-primary" id="btnApproveAllPending" style="display:none">Approve All Pending</button>
         </div>
       </div>
       <div id="mnListMeta" style="font-size:0.76rem;color:var(--muted);font-weight:600;margin-bottom:10px"></div>
@@ -4745,6 +4853,40 @@
     }
   }
 
+  async function fetchRemoteMoneyPending() {
+    const rows = await sbFetchAll("money_pending", "select=*&order=date.desc,created_at.desc");
+    const pending = rows.map(r => ({
+      id: r.id,
+      emailMsgId: r.email_msg_id || "",
+      date: r.date || todayStr(),
+      type: r.type || "expense",
+      category: r.category || "Other Expense",
+      title: r.title || "",
+      amount: Number(r.amount || 0),
+      paymentMode: r.payment_mode || "",
+      accountHint: r.account_hint || "",
+      cardLast4: r.card_last4 || "",
+      suggestedAcctRef: r.suggested_acct_ref || "",
+      suggestedToRef: r.suggested_to_ref || "",
+      notes: r.notes || "",
+      sourceSender: r.source_sender || "",
+      sourceSubject: r.source_subject || "",
+      status: r.status || "pending",
+      approvedTxnId: r.approved_txn_id || "",
+      createdAt: r.created_at || ""
+    }));
+    return { exists: true, pending };
+  }
+
+  async function updatePendingRowInNeon(emailMsgId, patchObj) {
+    if (!ghCfg || !ghConnected || !emailMsgId) return;
+    await sbRest(`money_pending?email_msg_id=eq.${encodeURIComponent(emailMsgId)}`, {
+      method: "PATCH",
+      headers: { "Prefer": "return=minimal" },
+      body: JSON.stringify(patchObj)
+    });
+  }
+
   async function fetchRemoteMoneyInvestments() {
     const rows = await sbFetchAll("money_investments", "select=*");
     const investments = rows.map(h => ({
@@ -5418,12 +5560,13 @@
       yearFiles.forEach(y => vaultState.availableLogYears.add(y));
       moneyYearFiles.forEach(y => vaultState.availableMoneyYears.add(y));
 
-      const [remoteSettings, remoteGoals, remoteRecs, remoteAccts, remoteInvs] = await Promise.all([
+      const [remoteSettings, remoteGoals, remoteRecs, remoteAccts, remoteInvs, remotePend] = await Promise.all([
         fetchRemoteSettings().catch(() => null),
         fetchRemoteGoals().catch(() => null),
         fetchRemoteReceivables().catch(() => null),
         fetchRemoteMoneyAccounts().catch(() => null),
-        fetchRemoteMoneyInvestments().catch(() => null)
+        fetchRemoteMoneyInvestments().catch(() => null),
+        fetchRemoteMoneyPending().catch(() => null)
       ]);
 
       if (remoteSettings && remoteSettings.exists) {
@@ -5435,6 +5578,7 @@
       if (remoteRecs && remoteRecs.exists) store.moneyReceivables = remoteRecs.receivables;
       if (remoteAccts && remoteAccts.exists) store.moneyAccounts = normalizeMoneyAccounts(remoteAccts.accounts);
       if (remoteInvs && remoteInvs.exists) store.moneyInvestments = remoteInvs.investments;
+      if (remotePend && remotePend.exists) store.moneyPending = remotePend.pending;
 
       const recentMoneyYears = getRecentStartupYears(moneyYearFiles);
       const recentLogYears = getRecentStartupYears(yearFiles);
@@ -5539,6 +5683,7 @@
     store.moneyReceivables = [];
     store.moneyAccounts = cloneDefaultAccounts();
     store.moneyInvestments = [];
+    store.moneyPending = [];
     vaultState.availableLogYears.clear();
     vaultState.loadedLogYears.clear();
     vaultState.availableMoneyYears.clear();
@@ -5575,7 +5720,8 @@
     moneyTxns: {},
     moneyReceivables: [],
     moneyAccounts: cloneDefaultAccounts(),
-    moneyInvestments: []
+    moneyInvestments: [],
+    moneyPending: []
   };
 
   async function loadFromLocal(skipRender) {
@@ -5603,6 +5749,7 @@
             store.moneyAccounts = normalizeMoneyAccounts(meta.moneyAccounts);
           }
           if (Array.isArray(meta.moneyInvestments)) store.moneyInvestments = meta.moneyInvestments;
+          if (Array.isArray(meta.moneyPending)) store.moneyPending = meta.moneyPending;
           if (meta.lastBackupAt) vaultState.lastBackupAt = meta.lastBackupAt;
           (meta.availableLogYears || []).forEach(y => vaultState.availableLogYears.add(String(y)));
           (meta.availableMoneyYears || []).forEach(y => vaultState.availableMoneyYears.add(String(y)));
@@ -5769,6 +5916,7 @@
             moneyReceivables: store.moneyReceivables,
             moneyAccounts: store.moneyAccounts,
             moneyInvestments: store.moneyInvestments,
+            moneyPending: store.moneyPending || [],
             availableLogYears: [...vaultState.availableLogYears].sort(),
             availableMoneyYears: [...vaultState.availableMoneyYears].sort(),
             lastBackupAt: vaultState.lastBackupAt || ""
@@ -5919,6 +6067,7 @@
     fYear: "all",
     recStatus: "open",
     invSection: "all",
+    pendStatus: "pending",
     recTiming: "new",           // "new" (deduct from bank/card) | "past" (do NOT deduct)
     mcTab: "expense"
   };
@@ -8698,6 +8847,7 @@
   });
 
   function renderCurrentView() {
+    if (typeof updatePendingBadgeAndBanner === 'function') updatePendingBadgeAndBanner();
     if (ui.view === "daily") renderDaily();
     else if (ui.view === "weekly") renderWeekly();
     else if (ui.view === "dashboard") renderDashboard();
@@ -10726,9 +10876,13 @@
     // Sync sub-view pills & filter controls
     document.getElementById("mnSubView").querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === moneyState.subView));
     document.getElementById("mnAcctFilters").style.display = moneyState.subView === "accounts" ? "flex" : "none";
+    document.getElementById("mnPendFilters").style.display = moneyState.subView === "pending" ? "flex" : "none";
     document.getElementById("mnInvFilters").style.display = moneyState.subView === "investments" ? "flex" : "none";
     document.getElementById("mnLedgerFilters").style.display = moneyState.subView === "ledger" ? "flex" : "none";
     document.getElementById("mnRecFilters").style.display = moneyState.subView === "receivables" ? "flex" : "none";
+    const pendSel = document.getElementById("mnPendStatusF");
+    if (pendSel) pendSel.value = moneyState.pendStatus;
+    updatePendingBadgeAndBanner();
     document.getElementById("mnFType").value = moneyState.fType;
     document.getElementById("mnFCat").value = moneyState.fCat;
     document.getElementById("mnFPayMethod").value = moneyState.fPayMethod;
@@ -10777,9 +10931,377 @@
       </div>`).join("");
 
     if (moneyState.subView === "accounts") renderMoneyAccountsTab();
+    else if (moneyState.subView === "pending") renderMoneyPendingTab();
     else if (moneyState.subView === "investments") renderMoneyInvestmentsTab();
     else if (moneyState.subView === "ledger") renderMoneyLedger();
     else renderMoneyReceivables();
+  }
+
+  function updatePendingBadgeAndBanner() {
+    const pendItems = (store.moneyPending || []).filter(p => p && p.status === "pending");
+    const cnt = pendItems.length;
+    const badge = document.getElementById("mnPendingBadge");
+    if (badge) {
+      badge.textContent = String(cnt);
+      badge.style.display = cnt > 0 ? "inline-flex" : "none";
+    }
+    const navMoneyBtn = document.querySelector('#mainNav .nav-tab[data-view="money"]');
+    if (navMoneyBtn) {
+      navMoneyBtn.textContent = cnt > 0 ? `Money (${cnt})` : "Money";
+    }
+    const banner = document.getElementById("mnPendingBanner");
+    if (banner) {
+      if (cnt > 0 && moneyState.subView !== "pending") {
+        const totAmt = pendItems.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+        banner.style.display = "flex";
+        banner.innerHTML = `
+          <div>
+            <strong style="font-size:0.86rem">📧 ${cnt} Gmail transaction${cnt !== 1 ? "s" : ""} waiting for your approval</strong>
+            <div style="font-size:0.74rem;color:var(--muted);margin-top:2px">Total queued: <strong>${fmtMoney(totAmt)}</strong> · Review, edit category or account, then approve to save into your expenses.</div>
+          </div>
+          <div class="controls">
+            <button type="button" class="btn btn-primary" id="btnBannerReviewPending">Review &amp; Approve (${cnt})</button>
+          </div>`;
+        const bBtn = document.getElementById("btnBannerReviewPending");
+        if (bBtn) bBtn.addEventListener("click", () => { moneyState.subView = "pending"; renderMoneyView(); });
+      } else {
+        banner.style.display = "none";
+      }
+    }
+  }
+
+  function resolveSuggestedAcctRef(item) {
+    const banks = (store.moneyAccounts && store.moneyAccounts.banks) || [];
+    const cards = (store.moneyAccounts && store.moneyAccounts.cards) || [];
+    // 1. Direct valid ref match
+    if (item.suggestedAcctRef) {
+      if (item.suggestedAcctRef.startsWith("card:") && cards.some(c => "card:" + c.id === item.suggestedAcctRef)) return item.suggestedAcctRef;
+      if (item.suggestedAcctRef.startsWith("bank:") && banks.some(b => "bank:" + b.id === item.suggestedAcctRef)) return item.suggestedAcctRef;
+    }
+    // 2. Match by last4 digits on bank accounts
+    if (item.cardLast4) {
+      const mb = banks.find(b => b.last4 && String(b.last4).endsWith(String(item.cardLast4).slice(-4)));
+      if (mb) return "bank:" + mb.id;
+    }
+    // 3. Fuzzy name match against cards & banks
+    const hint = (item.accountHint || item.paymentMode || "").toLowerCase();
+    const mc = cards.find(c => hint && c.name && hint.includes(c.name.toLowerCase()));
+    if (mc) return "card:" + mc.id;
+    const mb2 = banks.find(b => hint && b.name && hint.includes(b.name.toLowerCase()));
+    if (mb2) return "bank:" + mb2.id;
+    if (hint.includes("sbi") && hint.includes("card") && cards.length) {
+      const sbiC = cards.find(c => c.name.toLowerCase().includes("sbi"));
+      if (sbiC) return "card:" + sbiC.id;
+    }
+    if (hint.includes("icici") && hint.includes("card") && cards.length) {
+      const icC = cards.find(c => c.name.toLowerCase().includes("icici"));
+      if (icC) return "card:" + icC.id;
+    }
+    if (hint.includes("axis") && cards.length) {
+      const axC = cards.find(c => c.name.toLowerCase().includes("axis"));
+      if (axC) return "card:" + axC.id;
+    }
+    return cards.length ? ("card:" + cards[0].id) : (banks.length ? ("bank:" + banks[0].id) : "other:UPI (Other)");
+  }
+
+  function buildPendingAcctOptions(selectedRef, banksOnly) {
+    const acctSum = computeAccountsSummary();
+    const banks = acctSum.banks || [];
+    const cards = acctSum.cards || [];
+    let html = "";
+    if (!banksOnly && cards.length) {
+      html += `<optgroup label="Credit Cards">` + cards.map(c =>
+        `<option value="card:${esc(c.id)}" ${selectedRef === "card:" + c.id ? "selected" : ""}>💳 ${esc(c.name)}</option>`
+      ).join("") + `</optgroup>`;
+    }
+    if (banks.length) {
+      html += `<optgroup label="Bank &amp; Cash Accounts">` + banks.map(b =>
+        `<option value="bank:${esc(b.id)}" ${selectedRef === "bank:" + b.id ? "selected" : ""}>${acctIcon(b)} ${esc(b.name)}</option>`
+      ).join("") + `</optgroup>`;
+    }
+    if (!banksOnly) {
+      html += `<optgroup label="Other"><option value="other:UPI (Other)" ${selectedRef === "other:UPI (Other)" ? "selected" : ""}>UPI (Other)</option><option value="other:Cash" ${selectedRef === "other:Cash" ? "selected" : ""}>Cash</option></optgroup>`;
+    }
+    return html;
+  }
+
+  function buildPendingCatOptions(txType, selectedCat) {
+    if (txType === "transfer") return `<option value="Account Transfer" selected>Account Transfer</option>`;
+    if (txType === "card_payment") return `<option value="Credit Card Bill" selected>Credit Card Bill</option>`;
+    const cats = getMoneyCatsByType(txType);
+    const hasExact = cats.some(c => c.name === selectedCat);
+    let html = cats.map(c => `<option value="${esc(c.name)}" ${c.name === selectedCat ? "selected" : ""}>${esc(c.name)}</option>`).join("");
+    if (selectedCat && !hasExact) html = `<option value="${esc(selectedCat)}" selected>${esc(selectedCat)}</option>` + html;
+    return html;
+  }
+
+  async function approvePendingItem(item, overrides, silent) {
+    const dt = (overrides && overrides.date) || item.date || todayStr();
+    const txType = (overrides && overrides.type) || item.type || "expense";
+    const amt = Math.round((parseFloat(String((overrides && overrides.amount) !== undefined ? overrides.amount : item.amount).replace(/,/g, "")) || 0) * 100) / 100;
+    if (!amt || amt <= 0) { toast("Enter a valid positive amount before approving."); return false; }
+    const title = ((overrides && overrides.title) !== undefined ? overrides.title : item.title).trim() || "Gmail Expense";
+    const cat = ((overrides && overrides.category) !== undefined ? overrides.category : item.category) || "Other Expense";
+    const payVal = (overrides && overrides.accountVal) || resolveSuggestedAcctRef(item);
+    const toVal = (overrides && overrides.toAccountVal) || item.suggestedToRef || "";
+    const notes = ((overrides && overrides.notes) !== undefined ? overrides.notes : item.notes) || "";
+    const autoBal = (overrides && overrides.autoBal !== undefined) ? Boolean(overrides.autoBal) : true;
+
+    const txId = "tx_gm_" + (item.emailMsgId || makeId("p"));
+    const yr = dt.slice(0, 4);
+    let txObj = null;
+    let balChanged = false;
+
+    if (txType === "transfer") {
+      const fromRef = payVal.startsWith("bank:") ? payVal : "";
+      const toRef = toVal.startsWith("bank:") ? toVal : "";
+      if (fromRef && toRef && fromRef === toRef) { toast("Choose two different accounts for a transfer."); return false; }
+      const fromName = fromRef ? getAccountDisplayName(fromRef) : parsePayMethodSelection(payVal).accountName;
+      const toName = toRef ? getAccountDisplayName(toRef) : "Destination Account";
+      if (autoBal && fromRef && toRef) {
+        applyTxnToAccountBalance(fromRef, "expense", amt);
+        applyTxnToAccountBalance(toRef, "income", amt);
+        balChanged = true;
+      }
+      txObj = {
+        id: txId, date: dt, type: "transfer", category: "Account Transfer",
+        title: title || `${fromName} → ${toName}`,
+        amount: amt, paymentMode: notes.includes("ATM") ? "ATM Cash Withdrawal" : "Bank Transfer",
+        accountRef: fromRef, accountName: fromName,
+        fromAccountRef: fromRef, fromAccountName: fromName,
+        toAccountRef: toRef, toAccountName: toName,
+        balanceApplied: balChanged, notes: notes, updatedAt: new Date().toISOString()
+      };
+    } else if (txType === "card_payment") {
+      const bankRef = payVal.startsWith("bank:") ? payVal : "";
+      const cardRef = toVal.startsWith("card:") ? toVal : (payVal.startsWith("card:") ? payVal : "");
+      const bankName = bankRef ? getAccountDisplayName(bankRef) : "Bank Account";
+      const cardName = cardRef ? getAccountDisplayName(cardRef) : "Credit Card";
+      if (autoBal && bankRef && cardRef) {
+        applyTxnToAccountBalance(bankRef, "expense", amt);
+        applyTxnToAccountBalance(cardRef, "income", amt);
+        balChanged = true;
+      }
+      txObj = {
+        id: txId, date: dt, type: "card_payment", category: "Credit Card Bill",
+        title: title || `${cardName} Bill Settlement`,
+        amount: amt, paymentMode: bankName,
+        accountRef: cardRef, accountName: cardName,
+        fromAccountRef: bankRef, fromAccountName: bankName,
+        toAccountRef: cardRef, toAccountName: cardName,
+        balanceApplied: balChanged, notes: notes, updatedAt: new Date().toISOString()
+      };
+    } else {
+      const payInfo = parsePayMethodSelection(payVal);
+      if (autoBal && payInfo.accountRef) {
+        balChanged = applyTxnToAccountBalance(payInfo.accountRef, txType, amt);
+      }
+      txObj = {
+        id: txId, date: dt, type: txType, category: cat, title: title, amount: amt,
+        paymentMode: payInfo.paymentMode, accountRef: payInfo.accountRef, accountName: payInfo.accountName,
+        balanceApplied: balChanged, notes: notes, updatedAt: new Date().toISOString()
+      };
+    }
+
+    store.moneyTxns[txId] = txObj;
+    item.status = "approved";
+    item.approvedTxnId = txId;
+    item.date = dt; item.type = txType; item.amount = amt; item.title = title; item.category = cat;
+    persistLocal({ moneyYear: yr });
+
+    if (ghCfg && ghConnected) {
+      try {
+        await commitMoneyYearPatch(yr, merged => { merged[txId] = txObj; }, `Approve Gmail txn: ${title}`);
+        if (balChanged) await saveMoneyAccountsToGitHub(`Update balance from Gmail approval: ${title}`);
+        await updatePendingRowInNeon(item.emailMsgId, {
+          status: "approved", approved_txn_id: txId, date: dt, type: txType,
+          category: cat, title: title, amount: amt, notes: notes
+        });
+      } catch (err) {
+        markPendingSync("moneyYear", yr);
+        toast("Approved locally (will finish cloud sync later): " + err.message);
+      }
+    }
+    if (!silent) {
+      renderMoneyView();
+      toast(`Approved & saved ${fmtMoney(amt)} (${title})!`);
+    }
+    return true;
+  }
+
+  async function setPendingItemStatus(item, newStatus) {
+    item.status = newStatus;
+    persistLocal();
+    if (ghCfg && ghConnected) {
+      try {
+        await updatePendingRowInNeon(item.emailMsgId, { status: newStatus });
+      } catch (err) {
+        toast("Updated locally (cloud notice: " + err.message + ")");
+      }
+    }
+    renderMoneyView();
+    toast(newStatus === "dismissed" ? `Dismissed "${item.title}"` : `Restored "${item.title}" to pending review`);
+  }
+
+  function renderMoneyPendingTab() {
+    const allItems = store.moneyPending || [];
+    const pendCount = allItems.filter(p => p.status === "pending").length;
+    const statusF = moneyState.pendStatus || "pending";
+    const list = allItems.filter(p => statusF === "all" ? true : p.status === statusF);
+
+    const btnAll = document.getElementById("btnApproveAllPending");
+    if (btnAll) {
+      btnAll.style.display = (statusF === "pending" && pendCount > 1) ? "inline-block" : "none";
+      btnAll.textContent = `Approve All (${pendCount})`;
+    }
+
+    const totAmt = list.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+    document.getElementById("mnListMeta").textContent = `${list.length} item(s) · ${fmtMoney(totAmt)} · Gmail alerts never touch your ledger or balances until you click Approve & Save`;
+
+    const body = document.getElementById("mnListBody");
+    if (!list.length) {
+      body.innerHTML = `<div class="empty-state">
+        <div style="font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:6px">${statusF === "pending" ? "All caught up — zero pending Gmail expenses!" : "No items in this filter."}</div>
+        <div>New SBI Card, ICICI, and Axis Bank email alerts arrive here automatically every 15 minutes once your Google Apps Script is active. Click <strong>Refresh Queue</strong> to check right now.</div>
+      </div>`;
+      return;
+    }
+
+    body.innerHTML = `<div class="pend-list">${list.map((p, idx) => {
+      const isPend = p.status === "pending";
+      const acctRef = resolveSuggestedAcctRef(p);
+      const needsTo = (p.type === "transfer" || p.type === "card_payment");
+      const toRef = p.suggestedToRef || (p.type === "transfer" ? "bank:bank_sbi_saving" : "");
+      const stBadge = p.status === "approved"
+        ? `<span class="badge b-inc">Approved ✓</span>`
+        : (p.status === "dismissed" ? `<span class="badge b-q0">Dismissed</span>` : `<span class="badge b-lnt">Needs Approval</span>`);
+
+      if (!isPend) {
+        return `<div class="pend-card st-${esc(p.status)}" data-pid="${esc(p.id)}">
+          <div class="pend-top">
+            <div class="pend-src">${stBadge} <strong>${esc(p.date)}</strong> · ${esc(p.title)} · <span>${esc(p.accountHint || p.paymentMode)}</span></div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <strong class="pend-amt-big" style="color:var(--text)">${fmtMoney(p.amount)}</strong>
+              ${p.status === "dismissed" ? `<button type="button" class="btn-xs pend-restore">Restore to Pending</button>` : ""}
+            </div>
+          </div>
+          <div style="font-size:0.72rem;color:var(--muted)">${esc(p.category)} · ${esc(p.notes || p.sourceSubject)}</div>
+        </div>`;
+      }
+
+      return `<div class="pend-card" data-pid="${esc(p.id)}" data-idx="${idx}">
+        <div class="pend-top">
+          <div class="pend-src" title="${esc(p.sourceSender + " — " + p.sourceSubject)}">
+            ${stBadge}
+            <span>📧 ${esc(p.accountHint || p.paymentMode || "Gmail Alert")}</span>
+            ${p.sourceSubject ? `<span style="opacity:0.75">· ${esc(p.sourceSubject.slice(0, 52))}</span>` : ""}
+          </div>
+          <span class="pend-amt-big">${fmtMoney(p.amount)}</span>
+        </div>
+
+        <div class="pend-grid">
+          <div class="pend-field">
+            <label>Type</label>
+            <select class="pf-type">
+              <option value="expense" ${p.type === "expense" ? "selected" : ""}>Expense</option>
+              <option value="transfer" ${p.type === "transfer" ? "selected" : ""}>Account Transfer</option>
+              <option value="card_payment" ${p.type === "card_payment" ? "selected" : ""}>Settle Card Bill</option>
+              <option value="investment" ${p.type === "investment" ? "selected" : ""}>Investment</option>
+              <option value="income" ${p.type === "income" ? "selected" : ""}>Income / Refund</option>
+            </select>
+          </div>
+          <div class="pend-field">
+            <label>Amount (₹)</label>
+            <input type="text" inputmode="decimal" class="pf-amt" value="${esc(p.amount)}">
+          </div>
+          <div class="pend-field">
+            <label>Date</label>
+            <input type="date" class="pf-date" value="${esc(p.date)}">
+          </div>
+          <div class="pend-field">
+            <label>Merchant / Description</label>
+            <input type="text" class="pf-title" value="${esc(p.title)}">
+          </div>
+          <div class="pend-field">
+            <label>Category</label>
+            <select class="pf-cat">${buildPendingCatOptions(p.type, p.category)}</select>
+          </div>
+          <div class="pend-field">
+            <label class="pf-acct-lbl">${needsTo ? "From Account" : "Account / Card"}</label>
+            <select class="pf-acct">${buildPendingAcctOptions(acctRef, needsTo)}</select>
+          </div>
+        </div>
+
+        <div class="pend-to-wrap" style="display:${needsTo ? "grid" : "none"};grid-template-columns:220px 1fr;gap:8px;align-items:end">
+          <div class="pend-field">
+            <label class="pf-to-lbl">${p.type === "card_payment" ? "To Credit Card" : "To Account"}</label>
+            <select class="pf-to">${buildPendingAcctOptions(toRef, false)}</select>
+          </div>
+          <div class="pend-field">
+            <label>Notes</label>
+            <input type="text" class="pf-notes" value="${esc(p.notes)}">
+          </div>
+        </div>
+
+        <div class="pend-foot">
+          <label style="font-size:0.74rem;color:var(--muted);font-weight:600;display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+            <input type="checkbox" class="pf-autobal" checked> Auto-update selected Bank / Card balance on approval
+          </label>
+          <div class="controls">
+            <button type="button" class="btn btn-danger pend-dismiss" style="padding:5px 11px;font-size:0.76rem">Dismiss</button>
+            <button type="button" class="btn btn-primary pend-approve" style="padding:5px 13px;font-size:0.76rem">✓ Approve &amp; Save</button>
+          </div>
+        </div>
+      </div>`;
+    }).join("")}</div>`;
+
+    // Bind events on every pending card
+    body.querySelectorAll(".pend-card").forEach(card => {
+      const pid = card.dataset.pid;
+      const item = (store.moneyPending || []).find(x => x.id === pid);
+      if (!item) return;
+
+      const restBtn = card.querySelector(".pend-restore");
+      if (restBtn) {
+        restBtn.addEventListener("click", () => setPendingItemStatus(item, "pending"));
+        return;
+      }
+
+      const selType = card.querySelector(".pf-type");
+      const selCat = card.querySelector(".pf-cat");
+      const selAcct = card.querySelector(".pf-acct");
+      const lblAcct = card.querySelector(".pf-acct-lbl");
+      const toWrap = card.querySelector(".pend-to-wrap");
+      const lblTo = card.querySelector(".pf-to-lbl");
+
+      selType.addEventListener("change", () => {
+        const nt = selType.value;
+        selCat.innerHTML = buildPendingCatOptions(nt, item.category);
+        const showTo = (nt === "transfer" || nt === "card_payment");
+        toWrap.style.display = showTo ? "grid" : "none";
+        lblAcct.textContent = showTo ? "From Account" : "Account / Card";
+        lblTo.textContent = nt === "card_payment" ? "To Credit Card" : "To Account";
+      });
+
+      card.querySelector(".pend-dismiss").addEventListener("click", () => setPendingItemStatus(item, "dismissed"));
+
+      card.querySelector(".pend-approve").addEventListener("click", async () => {
+        const btn = card.querySelector(".pend-approve");
+        btn.disabled = true; btn.textContent = "Saving...";
+        const ok = await approvePendingItem(item, {
+          type: selType.value,
+          amount: card.querySelector(".pf-amt").value,
+          date: card.querySelector(".pf-date").value,
+          title: card.querySelector(".pf-title").value,
+          category: selCat.value,
+          accountVal: selAcct.value,
+          toAccountVal: card.querySelector(".pf-to") ? card.querySelector(".pf-to").value : "",
+          notes: card.querySelector(".pf-notes") ? card.querySelector(".pf-notes").value : item.notes,
+          autoBal: card.querySelector(".pf-autobal").checked
+        }, false);
+        if (!ok) { btn.disabled = false; btn.textContent = "✓ Approve & Save"; }
+      });
+    });
   }
 
   function renderMoneyLedger() {
@@ -11865,6 +12387,53 @@
   // ==================== MONEY EVENT BINDINGS ====================
   document.getElementById("mnSubView").querySelectorAll(".pill").forEach(b => {
     b.addEventListener("click", () => { moneyState.subView = b.dataset.val; renderMoneyView(); });
+  });
+  document.getElementById("mnPendStatusF").addEventListener("change", e => {
+    moneyState.pendStatus = e.target.value;
+    renderMoneyPendingTab();
+  });
+  document.getElementById("btnSyncPending").addEventListener("click", async () => {
+    if (!ghCfg || !ghConnected) { toast("Sign in to Neon first to refresh Gmail queue."); return; }
+    const b = document.getElementById("btnSyncPending");
+    b.textContent = "Checking...";
+    try {
+      const res = await fetchRemoteMoneyPending();
+      if (res && res.exists) {
+        store.moneyPending = res.pending;
+        persistLocal();
+      }
+      renderMoneyView();
+      const cnt = (store.moneyPending || []).filter(p => p.status === "pending").length;
+      toast(cnt > 0 ? `Synced! ${cnt} pending Gmail item(s) waiting for approval.` : "Queue checked — no new pending Gmail expenses.");
+    } catch (err) {
+      toast("Refresh error: " + err.message);
+    } finally {
+      b.textContent = "Refresh Queue";
+    }
+  });
+  document.getElementById("btnApproveAllPending").addEventListener("click", async () => {
+    const pendCards = [...document.querySelectorAll("#mnListBody .pend-card[data-pid]")];
+    if (!pendCards.length) return;
+    if (!confirm(`Approve and save all ${pendCards.length} pending Gmail transaction(s) with the values shown?`)) return;
+    let saved = 0;
+    for (const card of pendCards) {
+      const item = (store.moneyPending || []).find(x => x.id === card.dataset.pid && x.status === "pending");
+      if (!item) continue;
+      const ok = await approvePendingItem(item, {
+        type: card.querySelector(".pf-type").value,
+        amount: card.querySelector(".pf-amt").value,
+        date: card.querySelector(".pf-date").value,
+        title: card.querySelector(".pf-title").value,
+        category: card.querySelector(".pf-cat").value,
+        accountVal: card.querySelector(".pf-acct").value,
+        toAccountVal: card.querySelector(".pf-to") ? card.querySelector(".pf-to").value : "",
+        notes: card.querySelector(".pf-notes") ? card.querySelector(".pf-notes").value : item.notes,
+        autoBal: card.querySelector(".pf-autobal").checked
+      }, true);
+      if (ok) saved++;
+    }
+    renderMoneyView();
+    toast(`Approved & saved ${saved} Gmail transaction(s)!`);
   });
   document.getElementById("mnSearch").addEventListener("input", e => { moneyState.search = e.target.value.trim(); renderMoneyLedger(); });
   document.getElementById("mnFType").addEventListener("change", e => { moneyState.fType = e.target.value; moneyState.fCat = "all"; refreshMoneyCategoryDropdowns(); renderMoneyLedger(); });
