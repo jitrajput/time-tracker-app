@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.neon.tech; object-src 'none'; base-uri 'self'; form-action 'none';">
-<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.neon.tech https://*.aws.neon.tech https://*.neon.com; object-src 'none'; base-uri 'self'; form-action 'none';">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" id="metaThemeColor" content="#f4f6fa">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -5085,13 +5086,21 @@
     const headers = { "Accept": "application/json" };
     if (payload !== undefined && payload !== null) headers["Content-Type"] = "application/json";
     if (ghCfg.sessionToken) headers["Authorization"] = "Bearer " + ghCfg.sessionToken;
-    const res = await fetch(`${ghCfg.authUrl}/${endpoint}`, {
-      method: method || "GET",
-      credentials: credMode || "include",
-      cache: "no-store",
-      headers,
-      body: payload !== undefined && payload !== null ? JSON.stringify(payload) : undefined
-    });
+    const authFullUrl = `${ghCfg.authUrl}/${endpoint}`;
+    const authBody = payload !== undefined && payload !== null ? JSON.stringify(payload) : undefined;
+    const useCred = credMode || "include";
+    let res;
+    try {
+      res = await fetch(authFullUrl, {
+        method: method || "GET",
+        mode: "cors",
+        credentials: useCred,
+        headers,
+        body: authBody
+      });
+    } catch (authNetErr) {
+      res = await xhrRequest(authFullUrl, method || "GET", headers, authBody, useCred === "include", 22000);
+    }
     const text = await res.text();
     let data = {};
     try { data = text ? JSON.parse(text) : {}; } catch (e) { data = { message: text }; }
@@ -5178,34 +5187,109 @@
     throw err;
   }
 
-  // Neon Data API (PostgREST-compatible) client — auto-retries on 401 token expiry & transient mobile/cold-start errors
+  // Capture any Content-Security-Policy violations for transparent diagnostics on iOS/mobile
+  const _cspViolations = [];
+  window.addEventListener("securitypolicyviolation", ev => {
+    const entry = `${ev.violatedDirective || "csp"} blocked ${ev.blockedURI || "unknown"}`;
+    if (!_cspViolations.includes(entry)) _cspViolations.push(entry);
+  });
+
+  // Fallback XHR transport for iOS Safari / Home Screen PWA when WebKit fetch() throws "Load failed"
+  function xhrRequest(url, method, headers, body, withCredentials, timeoutMs) {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open(method || "GET", url, true);
+      xhr.withCredentials = Boolean(withCredentials);
+      xhr.timeout = timeoutMs || 22000;
+      Object.entries(headers || {}).forEach(([k, v]) => {
+        try { xhr.setRequestHeader(k, v); } catch (e) {}
+      });
+      xhr.onload = () => {
+        resolve({
+          status: xhr.status,
+          ok: xhr.status >= 200 && xhr.status < 300,
+          text: () => Promise.resolve(xhr.responseText || ""),
+          headers: { get: name => xhr.getResponseHeader(name) }
+        });
+      };
+      xhr.onerror = () => reject(new Error("XHR network/CORS error (status 0)"));
+      xhr.ontimeout = () => reject(new Error("Request timed out (22s)"));
+      xhr.onabort = () => reject(new Error("Request aborted"));
+      try {
+        xhr.send(body !== undefined && body !== null ? body : null);
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+
+  // Concurrency-capped batch runner so iOS Standalone PWA never chokes on 10+ simultaneous CORS preflights
+  async function runLimited(tasks, maxConcurrency) {
+    const results = new Array(tasks.length);
+    let idx = 0;
+    const workers = Array.from({ length: Math.min(maxConcurrency || 3, tasks.length) }, async () => {
+      while (idx < tasks.length) {
+        const cur = idx++;
+        results[cur] = await tasks[cur]();
+      }
+    });
+    await Promise.all(workers);
+    return results;
+  }
+
+  function isIosWebKit() {
+    const ua = navigator.userAgent || "";
+    return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) || Boolean(window.navigator.standalone);
+  }
+
+  // Neon Data API (PostgREST-compatible) client — iOS PWA resilient (no cache:no-store CORS bug + XHR fallback + retries)
   async function sbRest(path, options, isRetry, netRetry) {
     const retryNum = Number(netRetry || 0);
     const token = await ensureValidAccessToken(Boolean(isRetry));
-    const opts = Object.assign({ method: "GET", cache: "no-store" }, options || {});
+    const method = (options && options.method) || "GET";
+    const body = options && options.body !== undefined ? options.body : undefined;
     const headers = Object.assign({
       "Authorization": "Bearer " + token,
       "Accept": "application/json"
-    }, opts.headers || {});
-    if (opts.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
-    opts.headers = headers;
+    }, (options && options.headers) || {});
+    if (body !== undefined && body !== null && !headers["Content-Type"]) {
+      headers["Content-Type"] = "application/json";
+    }
+
+    const url = `${ghCfg.dataApiUrl}/${path}`;
+    const fetchOpts = {
+      method,
+      mode: "cors",
+      credentials: "omit",
+      headers,
+      body
+    };
 
     let res;
     try {
-      res = await fetch(`${ghCfg.dataApiUrl}/${path}`, opts);
+      res = await fetch(url, fetchOpts);
     } catch (netErr) {
-      if (retryNum < 2) {
-        await new Promise(r => setTimeout(r, 650 * (retryNum + 1)));
-        return sbRest(path, options, isRetry, retryNum + 1);
+      // On iOS Safari / Home Screen PWA, WebKit fetch() can throw "Load failed" on stale HTTP/3 or CORS preflight sockets;
+      // immediately fall back to XMLHttpRequest before giving up!
+      try {
+        res = await xhrRequest(url, method, headers, body, false, 22000);
+      } catch (xhrErr) {
+        if (retryNum < 2) {
+          await new Promise(r => setTimeout(r, 700 * (retryNum + 1)));
+          return sbRest(path, options, isRetry, retryNum + 1);
+        }
+        const cspNote = _cspViolations.length ? ` | CSP: ${_cspViolations[0]}` : "";
+        const netMsg = (netErr && netErr.message) ? netErr.message : "offline";
+        const xhrMsg = (xhrErr && xhrErr.message) ? xhrErr.message : "";
+        throw new Error(`Network error reaching Neon Data API (${netMsg}${xhrMsg ? " / " + xhrMsg : ""}${cspNote})`);
       }
-      throw new Error("Network error reaching Neon Data API (" + (netErr && netErr.message ? netErr.message : "offline") + ")");
     }
 
     if (res.status === 401 && !isRetry) {
       return sbRest(path, options, true, retryNum);
     }
     if ((res.status === 502 || res.status === 503 || res.status === 504 || res.status === 429) && retryNum < 2) {
-      await new Promise(r => setTimeout(r, 750 * (retryNum + 1)));
+      await new Promise(r => setTimeout(r, 850 * (retryNum + 1)));
       return sbRest(path, options, isRetry, retryNum + 1);
     }
 
@@ -5324,11 +5408,11 @@
 
   async function fetchRemoteYearFile(year) {
     const yr = Number(year);
-    const [logRows, refRows, wkRows] = await Promise.all([
-      sbFetchAll("time_logs", `select=*&year=eq.${yr}&order=date.asc,slot.asc`),
-      sbFetchAll("reflections", `select=*&year=eq.${yr}`),
-      sbFetchAll("weekly_goals", `select=*&year=eq.${yr}`)
-    ]);
+    const [logRows, refRows, wkRows] = await runLimited([
+      () => sbFetchAll("time_logs", `select=*&year=eq.${yr}&order=date.asc,slot.asc`),
+      () => sbFetchAll("reflections", `select=*&year=eq.${yr}`),
+      () => sbFetchAll("weekly_goals", `select=*&year=eq.${yr}`)
+    ], isIosWebKit() ? 1 : 3);
     const logs = {}, reflections = {}, weeklyGoals = {};
     logRows.forEach(r => { logs[r.date + "|" + r.slot] = mapLogRowToApp(r); });
     refRows.forEach(r => { reflections[r.date] = { happy: r.happy || "", takeaway: r.takeaway || "" }; });
@@ -5470,11 +5554,11 @@
   }
 
   async function fetchRemoteMoneyAccounts() {
-    const [bankRows, cardRows, settings] = await Promise.all([
-      sbFetchAll("money_accounts", "select=*"),
-      sbFetchAll("money_cards", "select=*"),
-      fetchRemoteSettings().catch(() => ({ cashDisabled: false }))
-    ]);
+    const [bankRows, cardRows, settings] = await runLimited([
+      () => sbFetchAll("money_accounts", "select=*"),
+      () => sbFetchAll("money_cards", "select=*"),
+      () => fetchRemoteSettings().catch(() => ({ cashDisabled: false }))
+    ], isIosWebKit() ? 1 : 3);
     const banks = bankRows.map(b => ({
       id: b.id, kind: b.kind || "bank", name: b.name || "", balance: Number(b.balance || 0),
       last4: b.last4 || "", notes: b.notes || "", color: b.color || "#1d4ed8", updatedAt: b.updated_on || ""
@@ -6360,7 +6444,9 @@
     box.innerHTML = `
       <div style="font-size:0.71rem;color:var(--muted);line-height:1.5">
         <div><strong>Account:</strong> ${esc(r.email || "—")} · <strong>User ID:</strong> <code>${esc(uidShort)}</code></div>
+        <div><strong>Mode:</strong> ${window.navigator.standalone ? "iOS Home Screen App" : "Browser"} · <strong>Origin:</strong> <code>${esc(window.location.origin)}</code> · <strong>Online:</strong> ${navigator.onLine ? "Yes" : "No"}</div>
         <div style="word-break:break-all"><strong>Data API:</strong> <code>${esc(r.dataApiUrl || "—")}</code></div>
+        ${_cspViolations.length ? `<div style="color:var(--q1);font-weight:700">CSP Blocked: ${esc(_cspViolations.join("; "))}</div>` : ""}
         <div style="margin-top:4px"><strong>Cloud Rows Fetched:</strong> ${c.logs || 0} time slots · ${c.txns || 0} txns · ${c.banks || 0} banks/cash · ${c.cards || 0} cards · ${c.goals || 0} goals · ${c.investments || 0} investments · ${c.receivables || 0} lent · ${c.recurringPlans || 0} recurring</div>
         ${errHtml}
       </div>`;
@@ -6416,15 +6502,16 @@
         return null;
       });
 
-      const [remoteSettings, remoteGoals, remoteRecs, remoteAccts, remoteInvs, remotePend, remoteRecPlans] = await Promise.all([
-        safeFetch(fetchRemoteSettings, "settings"),
-        safeFetch(fetchRemoteGoals, "goals"),
-        safeFetch(fetchRemoteReceivables, "receivables"),
-        safeFetch(fetchRemoteMoneyAccounts, "accounts"),
-        safeFetch(fetchRemoteMoneyInvestments, "investments"),
-        fetchRemoteMoneyPending().catch(() => null),
-        fetchRemoteRecurringPlans().catch(() => null)
-      ]);
+      const maxConc = isIosWebKit() ? 2 : 6;
+      const [remoteSettings, remoteGoals, remoteRecs, remoteAccts, remoteInvs, remotePend, remoteRecPlans] = await runLimited([
+        () => safeFetch(fetchRemoteSettings, "settings"),
+        () => safeFetch(fetchRemoteGoals, "goals"),
+        () => safeFetch(fetchRemoteReceivables, "receivables"),
+        () => safeFetch(fetchRemoteMoneyAccounts, "accounts"),
+        () => safeFetch(fetchRemoteMoneyInvestments, "investments"),
+        () => fetchRemoteMoneyPending().catch(() => null),
+        () => fetchRemoteRecurringPlans().catch(() => null)
+      ], maxConc);
 
       if (remoteSettings && remoteSettings.exists) {
         if (remoteSettings.categories && remoteSettings.categories.length) store.categories = remoteSettings.categories;
@@ -6458,7 +6545,7 @@
       const recentLogYears = getRecentStartupYears(yearFiles);
 
       if (recentMoneyYears.length > 0) {
-        const loadedMoney = await Promise.all(recentMoneyYears.map(yr =>
+        const loadedMoney = await runLimited(recentMoneyYears.map(yr => () =>
           fetchRemoteMoneyYearFile(yr)
             .then(res => ({ yr, res }))
             .catch(e => {
@@ -6466,7 +6553,7 @@
               partialErrors.push(`money ${yr}: ${e && e.message ? e.message : "failed"}`);
               return null;
             })
-        ));
+        ), maxConc);
         const okMoney = loadedMoney.filter(Boolean);
         const fetchedMonSet = new Set(okMoney.map(x => x.yr));
         Object.keys(store.moneyTxns || {}).forEach(id => {
@@ -6482,7 +6569,7 @@
       }
 
       if (recentLogYears.length > 0) {
-        const loadedYears = await Promise.all(recentLogYears.map(yr =>
+        const loadedYears = await runLimited(recentLogYears.map(yr => () =>
           fetchRemoteYearFile(yr)
             .then(res => ({ yr, res }))
             .catch(e => {
@@ -6490,7 +6577,7 @@
               partialErrors.push(`logs ${yr}: ${e && e.message ? e.message : "failed"}`);
               return null;
             })
-        ));
+        ), maxConc);
         const okLogs = loadedYears.filter(Boolean);
         const fetchedLogSet = new Set(okLogs.map(x => x.yr));
         Object.keys(store.logsMap).forEach(k => {
