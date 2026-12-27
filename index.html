@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.neon.tech https://*.aws.neon.tech https://*.neon.com; object-src 'none'; base-uri 'self'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'none';">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" id="metaThemeColor" content="#f4f6fa">
@@ -4615,11 +4615,13 @@
         </div>
         <div class="controls" style="justify-content:space-between">
           <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button class="btn btn-primary" id="btnNeonSignIn">Sign In</button>
-            <button class="btn" id="btnNeonSignUp">Create Account</button>
+            <button type="button" class="btn btn-primary" id="btnNeonSignIn">Sign In</button>
+            <button type="button" class="btn" id="btnNeonSignUp">Create Account</button>
+            <button type="button" class="btn" id="btnTestNeonConn" title="Test if your phone network & CORS can reach Neon">Test Connection</button>
           </div>
-          <button class="btn btn-danger" id="btnClearCfg" title="Clear saved Neon URLs">Reset URLs</button>
+          <button type="button" class="btn btn-danger" id="btnClearCfg" title="Clear saved Neon URLs">Reset URLs</button>
         </div>
+        <div id="preLoginDiagBox" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);font-size:0.72rem;line-height:1.5;color:var(--muted);word-break:break-word"></div>
       </div>
     </div>
 
@@ -5023,9 +5025,17 @@
     let s = String(u || "").replace(/[\s\u200B-\u200D\uFEFF]+/g, "").replace(/\/+$/, "");
     if (kind === "auth") {
       s = s.replace(/\/(sign-in\/email|sign-up\/email|get-session|token|sign-out)$/i, "");
+      // Auto-heal common mobile paste mistake: Neon Auth URL missing /neondb/auth or /auth
+      if (/^https:\/\/[^\/]+\.neonauth\.[^\/]+$/i.test(s)) {
+        s += "/neondb/auth";
+      } else if (/\.neonauth\./i.test(s) && /\/neondb$/i.test(s)) {
+        s += "/auth";
+      }
     } else if (kind === "data") {
       // Auto-heal common mobile paste mistake: Neon Data API URL missing /rest/v1
-      if (/\.apirest\./i.test(s) && !/\/rest\/v\d+$/i.test(s)) {
+      if (/^https:\/\/[^\/]+\.apirest\.[^\/]+$/i.test(s)) {
+        s += "/neondb/rest/v1";
+      } else if (/\.apirest\./i.test(s) && !/\/rest\/v\d+$/i.test(s)) {
         s = s.replace(/\/rest$/i, "") + "/rest/v1";
       }
     }
@@ -5099,7 +5109,16 @@
         body: authBody
       });
     } catch (authNetErr) {
-      res = await xhrRequest(authFullUrl, method || "GET", headers, authBody, useCred === "include", 22000);
+      try {
+        res = await xhrRequest(authFullUrl, method || "GET", headers, authBody, useCred === "include", 22000);
+      } catch (xhrErr) {
+        const cspNote = _cspViolations.length ? ` | CSP: ${_cspViolations[0]}` : "";
+        const fMsg = (authNetErr && authNetErr.message) ? authNetErr.message : "fetch failed";
+        const xMsg = (xhrErr && xhrErr.message) ? xhrErr.message : "XHR status 0";
+        const err = new Error(`${xMsg} (${fMsg}${cspNote})`);
+        err.isNetworkOrCors = true;
+        throw err;
+      }
     }
     const text = await res.text();
     let data = {};
@@ -7173,7 +7192,16 @@
       const body = mode === "signup"
         ? { email, password, name: ghCfg.name }
         : { email, password };
-      const r = await neonAuthFetch(endpoint, "POST", body, "include");
+      let r;
+      try {
+        r = await neonAuthFetch(endpoint, "POST", body, "include");
+      } catch (incErr) {
+        if (incErr && incErr.isNetworkOrCors) {
+          r = await neonAuthFetch(endpoint, "POST", body, "omit");
+        } else {
+          throw incErr;
+        }
+      }
 
       resetInMemoryStore();
       extractTokensFromAuthResponse(r);
@@ -7216,7 +7244,11 @@
     } catch (err) {
       ghConnected = false;
       updateCloudUI();
-      showModalMsg("Neon Auth error: " + (err && err.message ? err.message : "Sign-in failed"), "err");
+      const msg = (err && err.message) ? err.message : "Sign-in failed";
+      showModalMsg("Neon Auth error: " + msg, "err");
+      if (err && err.isNetworkOrCors) {
+        runNeonConnectionTest().catch(() => {});
+      }
     } finally {
       _authInFlight = false;
       if (btnIn) { btnIn.disabled = false; btnIn.textContent = "Sign In"; }
@@ -7226,6 +7258,60 @@
 
   document.getElementById("btnNeonSignIn").addEventListener("click", () => doNeonAuth("signin"));
   document.getElementById("btnNeonSignUp").addEventListener("click", () => doNeonAuth("signup"));
+
+  async function runNeonConnectionTest() {
+    const box = document.getElementById("preLoginDiagBox");
+    if (!box) return;
+    const authUrl = cleanNeonUrl(document.getElementById("inpNeonAuthUrl").value, "auth");
+    const dataApiUrl = cleanNeonUrl(document.getElementById("inpNeonDataUrl").value, "data");
+    box.style.display = "block";
+    box.innerHTML = "Testing network &amp; CORS to Neon...";
+
+    const lines = [];
+    const modeTxt = window.navigator.standalone ? "iOS Home Screen App" : "Browser";
+    lines.push(`<strong>Mode:</strong> ${modeTxt} · <strong>Online:</strong> ${navigator.onLine ? "Yes" : "No"}`);
+    lines.push(`<strong>Origin:</strong> <code>${esc(window.location.origin)}</code>`);
+    lines.push(`<strong>Auth URL:</strong> <code>${esc(authUrl || "(empty)")}</code>`);
+    lines.push(`<strong>Data API:</strong> <code>${esc(dataApiUrl || "(empty)")}</code>`);
+    if (!authUrl || !dataApiUrl) {
+      lines.push(`<span style="color:var(--q1);font-weight:700">Paste both URLs first.</span>`);
+      box.innerHTML = lines.join("<br>");
+      return;
+    }
+
+    const pingTarget = async (label, url) => {
+      let noCorsOk = false, noCorsErr = "";
+      try {
+        await fetch(url, { method: "GET", mode: "no-cors" });
+        noCorsOk = true;
+      } catch (e) {
+        noCorsErr = (e && e.message) ? e.message : "blocked";
+      }
+      if (!noCorsOk) {
+        return `<span style="color:var(--q1);font-weight:700">✗ ${label}: Network/ISP/5G+ blocked (${esc(noCorsErr)})</span>`;
+      }
+      try {
+        const r = await fetch(url, { method: "GET", mode: "cors", credentials: "omit" });
+        return `<span style="color:var(--prod);font-weight:700">✓ ${label}: Reachable + CORS OK (HTTP ${r.status})</span>`;
+      } catch (e) {
+        const em = (e && e.message) ? e.message : "CORS failed";
+        return `<span style="color:#d97706;font-weight:700">⚠ ${label}: Server reachable, but CORS blocked (${esc(em)}) — check Trusted Domains / CORS in Neon Console</span>`;
+      }
+    };
+
+    const [authRes, dataRes] = await Promise.all([
+      pingTarget("Neon Auth", `${authUrl}/get-session`),
+      pingTarget("Neon Data API", `${dataApiUrl}/`)
+    ]);
+    lines.push(authRes);
+    lines.push(dataRes);
+    if (_cspViolations.length) {
+      lines.push(`<span style="color:var(--q1);font-weight:700">CSP Blocked: ${esc(_cspViolations.join("; "))}</span>`);
+    }
+    box.innerHTML = lines.join("<br>");
+  }
+
+  document.getElementById("btnTestNeonConn").addEventListener("click", runNeonConnectionTest);
 
   document.getElementById("btnNeonSignOut").addEventListener("click", async () => {
     if (!confirm("Sign out of Neon Cloud on this device?")) return;
