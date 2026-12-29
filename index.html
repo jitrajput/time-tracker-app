@@ -2604,6 +2604,158 @@
     min-height: 18px;
     margin-bottom: 8px;
   }
+
+  /* ==================== V3: HABITS, FOCUS TIMER, WORKOUT, VOICE, BUDGETS, TAX & NET WORTH ==================== */
+  .habit-strip-card { padding: 13px 16px; margin-bottom: 14px; }
+  .habit-strip-hdr {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 9px;
+  }
+  .habit-pills-wrap { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .habit-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 11px; border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: var(--glass-bg-subtle); color: var(--text);
+    font-size: 0.77rem; font-weight: 700; cursor: pointer;
+    transition: all .14s ease;
+    user-select: none;
+  }
+  .habit-chip:hover { border-color: var(--primary); transform: translateY(-1px); }
+  .habit-chip.done {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(16, 185, 129, 0.55);
+    color: #047857;
+  }
+  [data-theme="dark"] .habit-chip.done {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: rgba(52, 211, 153, 0.55);
+    color: #6ee7b7;
+  }
+  .habit-chk-box {
+    width: 15px; height: 15px; border-radius: 50%;
+    border: 1.5px solid var(--muted);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; line-height: 1; flex-shrink: 0;
+  }
+  .habit-chip.done .habit-chk-box {
+    background: #10b981; border-color: #10b981; color: #fff;
+  }
+  .habit-streak {
+    font-size: 0.67rem; font-weight: 800; color: #d97706;
+    background: rgba(245, 158, 11, 0.14); padding: 1px 6px; border-radius: 999px;
+  }
+  [data-theme="dark"] .habit-streak { color: #fbbf24; }
+
+  .habit-grid-wrap {
+    margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+    overflow-x: auto;
+  }
+  table.hgrid-tbl { width: 100%; border-collapse: collapse; font-size: 0.7rem; min-width: 620px; }
+  table.hgrid-tbl th, table.hgrid-tbl td { padding: 4px 2px; text-align: center; }
+  table.hgrid-tbl th:first-child, table.hgrid-tbl td:first-child {
+    text-align: left; padding-right: 10px; white-space: nowrap; font-weight: 700; min-width: 130px;
+  }
+  .hdot {
+    width: 12px; height: 12px; border-radius: 3px; display: inline-block;
+    background: var(--divider); border: 1px solid var(--border); cursor: pointer;
+    vertical-align: middle;
+  }
+  .hdot.on { border-color: transparent; }
+  .hdot.today-col { box-shadow: 0 0 0 1.5px var(--primary); }
+
+  /* 30-Minute Focus Timer Pill */
+  .focus-timer-bar {
+    display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap;
+    padding: 4px 8px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border);
+  }
+  .focus-timer-bar.running {
+    border-color: rgba(16, 185, 129, 0.55);
+    background: rgba(16, 185, 129, 0.09);
+  }
+  .ft-clock {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86rem; font-weight: 800; min-width: 50px; text-align: center;
+    color: var(--text); font-variant-numeric: tabular-nums;
+  }
+
+  /* Lightweight Workout Log Card */
+  .wo-card { padding: 14px 16px; margin-bottom: 14px; }
+  .wo-ex-list { display: flex; flex-direction: column; gap: 7px; margin: 10px 0; }
+  .wo-ex-row {
+    display: grid;
+    grid-template-columns: 24px minmax(150px, 1.8fr) 68px 84px minmax(90px, 1fr) 30px;
+    gap: 7px; align-items: center;
+    padding: 7px 9px; border-radius: 10px;
+    background: var(--glass-bg-subtle); border: 1px solid var(--border);
+  }
+  .wo-ex-row.done { opacity: 0.72; border-left: 3px solid var(--prod); }
+  .wo-ex-row input[type="text"], .wo-ex-row input[type="number"] {
+    width: 100%; padding: 5px 7px; font-size: 0.78rem;
+  }
+  .wo-last-hint {
+    font-size: 0.71rem; color: var(--muted); padding: 6px 10px;
+    border-radius: 8px; background: var(--surface-2); border: 1px dashed var(--border);
+    margin-top: 8px;
+  }
+  @media (max-width: 760px) {
+    .wo-ex-row { grid-template-columns: 22px 1fr 28px; }
+    .wo-ex-row .wo-sets-wrap { grid-column: 2 / -1; display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 6px; }
+  }
+
+  /* Voice-to-Text Mic Button */
+  .btn-mic {
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  }
+  .btn-mic.listening {
+    background: var(--nprod) !important; color: #fff !important; border-color: var(--nprod) !important;
+    animation: micPulse 1.2s ease-in-out infinite;
+  }
+  @keyframes micPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+    50% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+  }
+
+  /* Budgets, Tax Buckets & Auto-Bills */
+  .budget-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+  }
+  @media (max-width: 760px) { .budget-grid { grid-template-columns: 1fr; } }
+  .budget-item {
+    background: var(--glass-bg-subtle); border: 1px solid var(--border);
+    border-radius: 12px; padding: 11px 13px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .budget-item.warn { border-color: rgba(245, 158, 11, 0.55); }
+  .budget-item.over { border-color: rgba(239, 68, 68, 0.60); background: var(--q1-bg); }
+  .budget-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .budget-bar { height: 8px; background: var(--divider); border-radius: 999px; overflow: hidden; }
+  .budget-bar > span { display: block; height: 100%; border-radius: 999px; transition: width .25s ease; }
+
+  .tax-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px;
+  }
+  @media (max-width: 960px) { .tax-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .tax-grid { grid-template-columns: 1fr; } }
+  .tax-card {
+    background: var(--glass-bg-subtle); border: 1px solid var(--border);
+    border-radius: 13px; padding: 12px 14px; display: flex; flex-direction: column; gap: 7px;
+  }
+
+  .ab-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 820px) { .ab-list { grid-template-columns: 1fr; } }
+  .ab-card {
+    background: var(--glass-bg-subtle); border: 1px solid var(--border);
+    border-left: 4px solid var(--primary); border-radius: 12px; padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .ab-card.paused { opacity: 0.6; border-left-color: var(--muted); }
+
+  @media (max-width: 860px) {
+    .habit-strip-card, .wo-card { padding: 11px 12px; margin-bottom: 11px; }
+    .habit-chip { padding: 5px 9px; font-size: 0.72rem; }
+    .focus-timer-bar { width: 100%; justify-content: space-between; }
+  }
 </style>
 </head>
 <body>
@@ -2678,6 +2830,23 @@
     <div class="daily-goal-banner" id="dailyGoalBanner" style="display:none"></div>
     <div class="daily-rec-banner" id="dailyRecBanner" style="display:none"></div>
 
+    <!-- 1-Tap Daily Habits & Supplements Checklist -->
+    <div class="card habit-strip-card" id="dailyHabitsCard">
+      <div class="habit-strip-hdr">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="card-title" style="font-size:0.9rem">✓ Daily Habits &amp; Supplements</span>
+          <span id="habitProgressBadge" class="badge b-q0">0/0 done</span>
+          <span id="habitStreakBadge" class="habit-streak" style="display:none"></span>
+        </div>
+        <div class="controls">
+          <button type="button" class="btn-xs" id="btnToggleHabitGrid">📅 Month Grid ▾</button>
+          <button type="button" class="btn-xs" id="btnManageHabits">+ Edit Habits</button>
+        </div>
+      </div>
+      <div class="habit-pills-wrap" id="dailyHabitPills"></div>
+      <div class="habit-grid-wrap" id="dailyHabitGridWrap" style="display:none"></div>
+    </div>
+
     <div class="card daily-schedule-card">
       <div class="card-hdr daily-card-top">
         <div>
@@ -2685,6 +2854,17 @@
           <div class="card-sub">Click any slot to log your activity, category, priority, energy, and productivity</div>
         </div>
         <div class="controls">
+          <div class="focus-timer-bar" id="focusTimerBar" title="30-Minute Focus Timer — chimes when done and auto-logs to your current slot">
+            <select id="selFtPreset" style="padding:3px 6px;font-size:0.72rem" title="Focus duration">
+              <option value="25">25m</option>
+              <option value="30" selected>30m</option>
+              <option value="50">50m</option>
+            </select>
+            <span class="ft-clock" id="ftDisplay">30:00</span>
+            <button type="button" class="btn-xs primary" id="btnFtToggle">▶ Start</button>
+            <button type="button" class="btn-xs" id="btnFtReset" title="Reset timer">↺</button>
+            <button type="button" class="btn-xs" id="btnFtLog" title="Fill current 30-min slot with focused task">✓ Log Slot</button>
+          </div>
           <button type="button" class="btn" id="btnToggleQuickFill" aria-expanded="false">⚡ Quick Fill Block ▾</button>
           <button type="button" class="btn" id="btnDailyCats" title="Add or edit your categories">+ Categories</button>
         </div>
@@ -2722,11 +2902,45 @@
       <div class="slot-list" id="dailySlotList"></div>
     </div>
 
+    <!-- Lightweight Workout & Mobility Log (Collapsible) -->
+    <div class="card wo-card" id="dailyWorkoutCard">
+      <div class="card-hdr" style="margin-bottom:0">
+        <div>
+          <div class="card-title" style="font-size:0.92rem">💪 Workout &amp; Mobility Log <span id="woSummaryBadge" style="font-size:0.74rem;font-weight:700;color:var(--muted)"></span></div>
+          <div class="card-sub">Track sets, reps &amp; progression, then log the finished session straight into your 30-min schedule</div>
+        </div>
+        <div class="controls">
+          <button type="button" class="btn-xs" id="btnToggleWorkout">Log Workout ▾</button>
+        </div>
+      </div>
+      <div id="woBodyWrap" style="display:none;margin-top:11px;padding-top:10px;border-top:1px solid var(--border)">
+        <div class="controls" style="margin-bottom:8px">
+          <select id="selWoPreset" style="font-size:0.78rem">
+            <option value="Day 1: Push & Quads">Day 1: Push &amp; Quads</option>
+            <option value="Day 2: Back & Glutes">Day 2: Back &amp; Glutes</option>
+            <option value="Day 3: Power & Core">Day 3: Power &amp; Core</option>
+            <option value="Mobility & Stretch">Mobility &amp; Stretch</option>
+            <option value="Custom Session">Custom Session</option>
+          </select>
+          <button type="button" class="btn-xs" id="btnWoLoadPreset">Load Preset</button>
+          <button type="button" class="btn-xs" id="btnWoAddEx">+ Add Exercise</button>
+          <select id="selWoSlot" title="Schedule time slot" style="font-size:0.76rem;margin-left:auto"></select>
+          <button type="button" class="btn-xs primary" id="btnWoLogToSched" title="Auto-fills your 30-min schedule as Health & Fitness (Q2, High Energy, Productive)">+ Log to Schedule</button>
+        </div>
+        <div class="wo-ex-list" id="woExList"></div>
+        <div class="controls" style="margin-top:8px">
+          <input type="text" id="inpWoNotes" placeholder="Session notes (e.g., Indoor bedroom, AQI safe, felt strong)..." style="flex:1;min-width:180px">
+          <button type="button" class="btn btn-primary" id="btnWoSave">Save Workout</button>
+        </div>
+        <div class="wo-last-hint" id="woLastHint" style="display:none"></div>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-hdr">
         <div>
           <div class="card-title">End-of-Day Reflection</div>
-          <div class="card-sub">Saved alongside your daily log to track what mix of tasks makes you happiest</div>
+          <div class="card-sub">Type or tap 🎙 Speak for hands-free voice-to-text reflection (saved with your daily log)</div>
         </div>
       </div>
       <div class="ref-row">
@@ -2737,6 +2951,7 @@
           <button class="pill active" data-val="">Clear</button>
         </div>
         <input type="text" id="refTakeaway" placeholder="Why did you feel this way? / Key takeaway for tomorrow...">
+        <button type="button" class="btn btn-mic" id="btnVoiceRef" title="Dictate your evening reflection using your microphone">🎙 Speak</button>
         <button class="btn btn-primary" id="btnSaveDayBottom">Save Day</button>
       </div>
     </div>
@@ -3527,6 +3742,7 @@
             <button class="pill" data-val="investments">Investment Portfolio</button>
             <button class="pill" data-val="ledger">All Transactions</button>
             <button class="pill" data-val="receivables">Money Given / To Receive</button>
+            <button class="pill" data-val="autobills">Auto-Bills &amp; SIPs</button>
           </div>
         </div>
         <div class="controls" id="mnLedgerFilters">
@@ -3575,6 +3791,10 @@
           </select>
           <button class="btn" id="btnSyncPending">Refresh Queue</button>
           <button class="btn btn-primary" id="btnApproveAllPending" style="display:none">Approve All Pending</button>
+        </div>
+        <div class="controls" id="mnAutoBillFilters" style="display:none">
+          <button type="button" class="btn" id="btnQueueDueBills" title="Check and queue any SIPs, EMIs, or Subscriptions due this month into Pending Approvals">↻ Queue Due Items</button>
+          <button type="button" class="btn btn-primary" id="btnAddAutoBill">+ Add SIP / EMI / Bill</button>
         </div>
       </div>
       <div id="mnListMeta" style="font-size:0.76rem;color:var(--muted);font-weight:600;margin-bottom:10px"></div>
@@ -3645,6 +3865,22 @@
       <div class="fin-ov-grid" id="mdWealthGrid"></div>
     </div>
 
+    <!-- Historical Net Worth Growth Chart (Monthly Snapshots) -->
+    <div class="card" id="mdNetWorthHistoryCard">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title">📈 Net Worth Growth History <span id="nwMomDelta" style="margin-left:6px"></span></div>
+          <div class="card-sub" id="nwHistorySub">Auto-captures one lightweight snapshot per month (Banks + Cash + Investments + Receivables − Card Dues)</div>
+        </div>
+        <div class="controls">
+          <button type="button" class="btn-xs" id="btnAddPastNwSnap">+ Add Past Month</button>
+          <button type="button" class="btn-xs primary" id="btnSaveNwSnapNow">Save Snapshot Now</button>
+        </div>
+      </div>
+      <div class="chart-wrap" id="mdNwHistoryChart"></div>
+      <div class="chart-legend" id="mdNwHistoryLegend"></div>
+    </div>
+
     <!-- Bank Accounts, Cash & Credit Cards Portfolio (Full Visibility on Dashboard) -->
     <div class="card" id="mdPortfolioCard">
       <div class="card-hdr">
@@ -3694,9 +3930,37 @@
       <div id="mdInvSectionsList"></div>
     </div>
 
+    <!-- Tax-Saving (80C / 80CCD / 80D) & Financial Goal Buckets -->
+    <div class="card" id="mdTaxGoalsCard">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title">🧾 Tax-Saving Limits &amp; Financial Goal Buckets <span id="mdFyLabel" style="font-size:0.75rem;color:var(--muted);font-weight:700"></span></div>
+          <div class="card-sub">Track remaining Indian FY (Apr–Mar) deductions (80C, 80CCD(1B), 80D) and personal savings targets before March 31</div>
+        </div>
+        <div class="controls">
+          <button type="button" class="btn-xs primary" id="btnManageTaxGoals">+ Manage Tax &amp; Goals</button>
+        </div>
+      </div>
+      <div class="tax-grid" id="mdTaxGoalsGrid"></div>
+    </div>
+
     <!-- Period Cash Flow KPIs -->
     <div style="font-size:0.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 8px 2px" id="mdPeriodHeading">Period Cash Flow Summary</div>
     <div class="md-kpi-grid" id="mdKpiGrid"></div>
+
+    <!-- Monthly Category Budgets -->
+    <div class="card" id="mdBudgetsCard">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title">🎯 Monthly Category Budgets <span id="mdBudgetMonthLbl" style="font-size:0.75rem;color:var(--muted);font-weight:700"></span></div>
+          <div class="card-sub" id="mdBudgetSub">Soft monthly caps per spending category · Amber alert at 80%, red alert at 100%+</div>
+        </div>
+        <div class="controls">
+          <button type="button" class="btn-xs primary" id="btnManageBudgets">+ Set Category Budgets</button>
+        </div>
+      </div>
+      <div id="mdBudgetsBody"></div>
+    </div>
 
     <!-- Row 1: Category Donut & Bars + Cash Flow Trend -->
     <div class="td-charts-grid">
@@ -4682,6 +4946,221 @@
         <button type="button" class="btn btn-primary" id="btnSetPin">Set / Update PIN</button>
         <button type="button" class="btn btn-danger" id="btnRemovePin" style="display:none">Disable PIN</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MANAGE DAILY HABITS MODAL ==================== -->
+<div class="modal-backdrop" id="habitModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h2>Manage Daily Habits &amp; Supplements</h2>
+      <button type="button" class="btn" id="btnCloseHabitModal" style="padding:3px 9px">✕</button>
+    </div>
+    <p class="sub">Add quick 1-tap daily items (supplements, fasting window, reading aloud, hydration, mobility). Synced across devices via Neon.</p>
+    <div class="field">
+      <label for="inpNewHabitName">Add New Habit / Supplement</label>
+      <div class="controls">
+        <input type="color" id="inpNewHabitColor" value="#10b981" style="width:36px;height:34px;padding:2px;cursor:pointer">
+        <input type="text" id="inpNewHabitName" placeholder="e.g., Lunch Supplements, Read Aloud 15m..." style="flex:1">
+        <select id="selNewHabitGroup" style="width:115px">
+          <option value="Supplements">Supplements</option>
+          <option value="Health">Health</option>
+          <option value="Growth">Growth</option>
+          <option value="Routine">Routine</option>
+        </select>
+        <button type="button" class="btn btn-primary" id="btnAddHabit">Add</button>
+      </div>
+    </div>
+    <hr class="divider">
+    <div class="cat-mgr-list" id="habitMgrList"></div>
+    <div class="controls" style="justify-content:flex-end">
+      <button type="button" class="btn btn-primary" id="btnDoneHabitModal">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MONTHLY CATEGORY BUDGETS MODAL ==================== -->
+<div class="modal-backdrop" id="budgetModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h2>Monthly Category Budgets</h2>
+      <button type="button" class="btn" id="btnCloseBudgetModal" style="padding:3px 9px">✕</button>
+    </div>
+    <p class="sub">Set monthly spending limits for your expense categories. Progress bars warn at 80% and flag overspending automatically.</p>
+    <div style="display:grid;grid-template-columns:1.3fr 1fr auto;gap:8px;align-items:end;margin-bottom:12px">
+      <div class="field" style="margin-bottom:0">
+        <label for="selBudgetCat">Expense Category</label>
+        <select id="selBudgetCat" style="width:100%"></select>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label for="inpBudgetAmt">Monthly Cap (₹)</label>
+        <input type="text" inputmode="decimal" id="inpBudgetAmt" placeholder="e.g., 12000">
+      </div>
+      <button type="button" class="btn btn-primary" id="btnAddBudget">Set Cap</button>
+    </div>
+    <hr class="divider">
+    <div class="cat-mgr-list" id="budgetMgrList"></div>
+    <div class="controls" style="justify-content:flex-end">
+      <button type="button" class="btn btn-primary" id="btnDoneBudgetModal">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ADD / EDIT AUTO-QUEUED SIP / EMI / BILL MODAL ==================== -->
+<div class="modal-backdrop" id="autoBillModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h2 id="abModalTitle">Add Recurring SIP / EMI / Subscription</h2>
+      <button type="button" class="btn" id="btnCloseAbModal" style="padding:3px 9px">✕</button>
+    </div>
+    <p class="sub">Automatically queues into <strong>Pending Approvals</strong> on its due day each month for 1-tap review &amp; balance update.</p>
+    <input type="hidden" id="inpAbId">
+    <div class="field">
+      <label for="inpAbName">Title / Description</label>
+      <input type="text" id="inpAbName" placeholder="e.g., Nifty 50 Monthly SIP, JioFiber Broadband, Home EMI...">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="selAbType">Entry Type</label>
+        <select id="selAbType" style="width:100%">
+          <option value="expense">Expense / Bill / EMI</option>
+          <option value="investment">Investment / SIP</option>
+          <option value="income">Salary / Recurring Income</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="selAbCat">Category</label>
+        <select id="selAbCat" style="width:100%"></select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="inpAbAmt">Amount (₹)</label>
+        <input type="text" inputmode="decimal" id="inpAbAmt" placeholder="e.g., 10000">
+      </div>
+      <div class="field">
+        <label for="inpAbDueDay">Due Day (1–28)</label>
+        <input type="text" inputmode="numeric" id="inpAbDueDay" value="5" placeholder="e.g., 5">
+      </div>
+      <div class="field">
+        <label for="selAbFreq">Frequency</label>
+        <select id="selAbFreq" style="width:100%">
+          <option value="monthly">Monthly</option>
+          <option value="quarterly">Quarterly</option>
+          <option value="yearly">Yearly</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="selAbAcct">Default Bank / Card</label>
+        <select id="selAbAcct" style="width:100%"></select>
+      </div>
+      <div class="field">
+        <label for="inpAbNotes">Notes (Optional)</label>
+        <input type="text" id="inpAbNotes" placeholder="e.g., Auto-debit from SBI">
+      </div>
+    </div>
+    <label style="font-size:0.75rem;color:var(--text);font-weight:700;display:flex;align-items:center;gap:6px;margin:2px 0 12px;cursor:pointer">
+      <input type="checkbox" id="chkAbActive" checked> Active (auto-queue into Pending Approvals when due)
+    </label>
+    <div class="controls" style="justify-content:flex-end">
+      <button type="button" class="btn" id="btnCancelAbModal">Cancel</button>
+      <button type="button" class="btn btn-primary" id="btnSaveAbModal">Save Auto-Bill</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TAX-SAVING & FINANCIAL GOAL BUCKETS MODAL ==================== -->
+<div class="modal-backdrop" id="taxGoalModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h2>Manage Tax-Saving &amp; Goal Buckets</h2>
+      <button type="button" class="btn" id="btnCloseTgModal" style="padding:3px 9px">✕</button>
+    </div>
+    <p class="sub">Track Indian FY tax deductions (80C, 80CCD(1B), 80D) or custom savings goals (Emergency Fund, Daughter&rsquo;s Education, Travel).</p>
+    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-bottom:8px">
+      <div class="field" style="margin-bottom:0">
+        <label for="inpTgName">Bucket / Goal Name</label>
+        <input type="text" id="inpTgName" placeholder="e.g., Emergency Fund, Daughter SSY, 80C">
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label for="selTgSection">Bucket Type / Tax Section</label>
+        <select id="selTgSection" style="width:100%">
+          <option value="80C">Section 80C (Tax)</option>
+          <option value="80CCD(1B)">Section 80CCD(1B) NPS</option>
+          <option value="80D">Section 80D Health</option>
+          <option value="Goal">Financial Goal Bucket</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+      <div class="field" style="margin-bottom:0">
+        <label for="inpTgTarget">Target / Limit (₹)</label>
+        <input type="text" inputmode="decimal" id="inpTgTarget" placeholder="e.g., 150000">
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label for="inpTgManual">Manual / Base Amt (₹)</label>
+        <input type="text" inputmode="decimal" id="inpTgManual" placeholder="Optional override">
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label for="inpTgKeywords">Auto-Match Keywords</label>
+        <input type="text" id="inpTgKeywords" placeholder="e.g., ppf,ssy,epf,elss">
+      </div>
+    </div>
+    <div class="controls" style="justify-content:flex-end;margin-bottom:10px">
+      <button type="button" class="btn btn-primary" id="btnAddTgBucket">+ Add Bucket</button>
+    </div>
+    <hr class="divider">
+    <div class="cat-mgr-list" id="tgMgrList"></div>
+    <div class="controls" style="justify-content:flex-end">
+      <button type="button" class="btn btn-primary" id="btnDoneTgModal">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ADD / EDIT NET WORTH SNAPSHOT MODAL ==================== -->
+<div class="modal-backdrop" id="nwSnapModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h2>Add / Edit Monthly Net Worth Snapshot</h2>
+      <button type="button" class="btn" id="btnCloseNwModal" style="padding:3px 9px">✕</button>
+    </div>
+    <p class="sub">Backfill past months (or adjust any month) to build your multi-year Net Worth curve.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="inpNwYm">Month (YYYY-MM)</label>
+        <input type="text" id="inpNwYm" placeholder="e.g., 2026-11">
+      </div>
+      <div class="field">
+        <label for="inpNwBanks">Banks + Cash (₹)</label>
+        <input type="text" inputmode="decimal" id="inpNwBanks" placeholder="e.g., 250000">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="inpNwInv">Investments Value (₹)</label>
+        <input type="text" inputmode="decimal" id="inpNwInv" placeholder="e.g., 850000">
+      </div>
+      <div class="field">
+        <label for="inpNwCards">Credit Card Dues (₹)</label>
+        <input type="text" inputmode="decimal" id="inpNwCards" placeholder="e.g., 15000">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:10px">
+      <div class="field">
+        <label for="inpNwRec">Receivables / Lent (₹)</label>
+        <input type="text" inputmode="decimal" id="inpNwRec" placeholder="e.g., 20000">
+      </div>
+      <div class="field">
+        <label for="inpNwNotes">Note (Optional)</label>
+        <input type="text" id="inpNwNotes" placeholder="e.g., Year-end milestone">
+      </div>
+    </div>
+    <div class="controls" style="justify-content:flex-end;margin-top:8px">
+      <button type="button" class="btn" id="btnCancelNwModal">Cancel</button>
+      <button type="button" class="btn btn-primary" id="btnSaveNwModal">Save Snapshot</button>
     </div>
   </div>
 </div>
@@ -6099,7 +6578,11 @@
       investments: false,
       receivables: false,
       categories: false,
-      recurringPlans: false
+      recurringPlans: false,
+      habitDefs: false,
+      habitLogDates: [],
+      moneyBudgets: false,
+      netWorthMonths: []
     }
   };
 
@@ -6199,7 +6682,7 @@
     } else if (scope === "moneyYear" && yr) {
       p.moneyYears = p.moneyYears.filter(x => x !== String(yr));
     } else if (scope === "all") {
-      vaultState.pendingSync = { logYears: [], moneyYears: [], goals: false, accounts: false, investments: false, receivables: false, categories: false, recurringPlans: false };
+      vaultState.pendingSync = { logYears: [], moneyYears: [], goals: false, accounts: false, investments: false, receivables: false, categories: false, recurringPlans: false, habitDefs: false, habitLogDates: [], moneyBudgets: false, netWorthMonths: [] };
     } else if (scope in p && typeof p[scope] === "boolean") {
       p[scope] = false;
     }
@@ -6210,7 +6693,8 @@
   function getPendingSyncCount() {
     const p = vaultState.pendingSync;
     let n = (p.logYears ? p.logYears.length : 0) + (p.moneyYears ? p.moneyYears.length : 0);
-    ["goals", "accounts", "investments", "receivables", "categories", "recurringPlans"].forEach(k => { if (p[k]) n++; });
+    n += (p.habitLogDates ? p.habitLogDates.length : 0) + (p.netWorthMonths ? p.netWorthMonths.length : 0);
+    ["goals", "accounts", "investments", "receivables", "categories", "recurringPlans", "habitDefs", "moneyBudgets"].forEach(k => { if (p[k]) n++; });
     return n;
   }
 
@@ -6254,6 +6738,10 @@
     if (p.investments) { await saveMoneyInvestmentsToGitHub("Sync offline investments"); synced++; }
     if (p.receivables) { await saveReceivablesToGitHub("Sync offline receivables"); synced++; }
     if (p.recurringPlans) { await saveRecurringPlansToGitHub("Sync offline recurring plans"); synced++; }
+    if (p.habitDefs && typeof saveHabitDefsToNeon === "function") { await saveHabitDefsToNeon(); synced++; }
+    if (p.moneyBudgets && typeof saveMoneyBudgetsToNeon === "function") { await saveMoneyBudgetsToNeon(); synced++; }
+    for (const hdt of [...(p.habitLogDates || [])]) { if (typeof saveHabitDayToNeon === "function") { await saveHabitDayToNeon(hdt); synced++; } }
+    for (const nym of [...(p.netWorthMonths || [])]) { if (typeof saveNetWorthSnapshotToNeon === "function") { await saveNetWorthSnapshotToNeon(nym); synced++; } }
     updateCloudUI();
     renderVaultHealthUI();
     return synced;
@@ -6522,14 +7010,18 @@
       });
 
       const maxConc = isIosWebKit() ? 2 : 6;
-      const [remoteSettings, remoteGoals, remoteRecs, remoteAccts, remoteInvs, remotePend, remoteRecPlans] = await runLimited([
+      const [remoteSettings, remoteGoals, remoteRecs, remoteAccts, remoteInvs, remotePend, remoteRecPlans, remoteHDefs, remoteHLogs, remoteBudgets, remoteNwSnaps] = await runLimited([
         () => safeFetch(fetchRemoteSettings, "settings"),
         () => safeFetch(fetchRemoteGoals, "goals"),
         () => safeFetch(fetchRemoteReceivables, "receivables"),
         () => safeFetch(fetchRemoteMoneyAccounts, "accounts"),
         () => safeFetch(fetchRemoteMoneyInvestments, "investments"),
         () => fetchRemoteMoneyPending().catch(() => null),
-        () => fetchRemoteRecurringPlans().catch(() => null)
+        () => fetchRemoteRecurringPlans().catch(() => null),
+        () => (typeof fetchRemoteHabitDefs === "function" ? fetchRemoteHabitDefs().catch(() => null) : Promise.resolve(null)),
+        () => (typeof fetchRemoteHabitLogs === "function" ? fetchRemoteHabitLogs().catch(() => null) : Promise.resolve(null)),
+        () => (typeof fetchRemoteMoneyBudgets === "function" ? fetchRemoteMoneyBudgets().catch(() => null) : Promise.resolve(null)),
+        () => (typeof fetchRemoteNetWorthSnapshots === "function" ? fetchRemoteNetWorthSnapshots().catch(() => null) : Promise.resolve(null))
       ], maxConc);
 
       if (remoteSettings && remoteSettings.exists) {
@@ -6559,6 +7051,12 @@
         store.recurringPlans = remoteRecPlans.plans;
         counts.recurringPlans = remoteRecPlans.plans.length;
       }
+      if (remoteHDefs && remoteHDefs.exists) store.habitDefs = remoteHDefs.defs;
+      if (remoteHLogs && remoteHLogs.exists) store.habitLogs = Object.assign({}, store.habitLogs, remoteHLogs.logs);
+      if (remoteBudgets && remoteBudgets.exists) store.moneyBudgets = remoteBudgets.items;
+      if (remoteNwSnaps && remoteNwSnaps.exists) store.netWorthSnapshots = Object.assign({}, store.netWorthSnapshots, remoteNwSnaps.snaps);
+      if (typeof ensureDefaultV3Data === "function") ensureDefaultV3Data();
+      if (typeof autoQueueDueRecurringBills === "function") autoQueueDueRecurringBills(true).catch(() => {});
 
       const recentMoneyYears = getRecentStartupYears(moneyYearFiles);
       const recentLogYears = getRecentStartupYears(yearFiles);
@@ -6693,6 +7191,7 @@
     await saveMoneyAccountsToGitHub("Push accounts");
     await saveMoneyInvestmentsToGitHub("Push investments");
     await saveRecurringPlansToGitHub("Push recurring plans");
+    if (typeof pushAllV3ToNeon === "function") await pushAllV3ToNeon();
 
     clearPendingSync("all");
     persistLocal({ allLoaded: true });
@@ -6717,6 +7216,10 @@
     store.moneyInvestments = [];
     store.moneyPending = [];
     store.recurringPlans = [];
+    store.habitDefs = [];
+    store.habitLogs = {};
+    store.moneyBudgets = [];
+    store.netWorthSnapshots = {};
     vaultState.availableLogYears.clear();
     vaultState.loadedLogYears.clear();
     vaultState.availableMoneyYears.clear();
@@ -6759,7 +7262,11 @@
     moneyAccounts: cloneDefaultAccounts(),
     moneyInvestments: [],
     moneyPending: [],
-    recurringPlans: []
+    recurringPlans: [],
+    habitDefs: [],
+    habitLogs: {},
+    moneyBudgets: [],
+    netWorthSnapshots: {}
   };
 
   async function loadFromLocal(skipRender) {
@@ -6789,6 +7296,11 @@
           if (Array.isArray(meta.moneyInvestments)) store.moneyInvestments = meta.moneyInvestments;
           if (Array.isArray(meta.moneyPending)) store.moneyPending = meta.moneyPending;
           if (Array.isArray(meta.recurringPlans)) store.recurringPlans = meta.recurringPlans;
+          if (Array.isArray(meta.habitDefs)) store.habitDefs = meta.habitDefs;
+          if (Array.isArray(meta.moneyBudgets)) store.moneyBudgets = meta.moneyBudgets;
+          if (meta.netWorthSnapshots && typeof meta.netWorthSnapshots === "object") store.netWorthSnapshots = meta.netWorthSnapshots;
+          const savedHLogs = await idbGet("habit_logs").catch(() => null);
+          if (savedHLogs && typeof savedHLogs === "object") store.habitLogs = savedHLogs;
           if (meta.lastBackupAt) vaultState.lastBackupAt = meta.lastBackupAt;
           (meta.availableLogYears || []).forEach(y => vaultState.availableLogYears.add(String(y)));
           (meta.availableMoneyYears || []).forEach(y => vaultState.availableMoneyYears.add(String(y)));
@@ -6957,11 +7469,19 @@
             moneyInvestments: store.moneyInvestments,
             moneyPending: store.moneyPending || [],
             recurringPlans: store.recurringPlans || [],
+      habitDefs: store.habitDefs || [],
+      habitLogs: store.habitLogs || {},
+      moneyBudgets: store.moneyBudgets || [],
+      netWorthSnapshots: store.netWorthSnapshots || {},
+            habitDefs: store.habitDefs || [],
+            moneyBudgets: store.moneyBudgets || [],
+            netWorthSnapshots: store.netWorthSnapshots || {},
             availableLogYears: [...vaultState.availableLogYears].sort(),
             availableMoneyYears: [...vaultState.availableMoneyYears].sort(),
             lastBackupAt: vaultState.lastBackupAt || ""
           }],
-          ["pending_sync", vaultState.pendingSync]
+          ["pending_sync", vaultState.pendingSync],
+          ["habit_logs", store.habitLogs || {}]
         ];
 
         logYrsToWrite.forEach(yr => {
@@ -7713,6 +8233,8 @@
     refreshCategoryDropdowns();
     renderDailyGoalBanner();
     renderDailyRecurringBanner();
+    if (typeof renderDailyHabits === "function") renderDailyHabits();
+    if (typeof renderDailyWorkout === "function") renderDailyWorkout();
     updateDailySummaryPill();
     const catNames = getCategoryNames();
 
@@ -10674,9 +11196,11 @@
       if (Array.isArray(parsed.goals)) {
         store.goals = parsed.goals;
       }
-      if (Array.isArray(parsed.recurringPlans)) {
-        store.recurringPlans = parsed.recurringPlans;
-      }
+      if (Array.isArray(parsed.recurringPlans)) { store.recurringPlans = parsed.recurringPlans; }
+      if (Array.isArray(parsed.habitDefs)) { store.habitDefs = parsed.habitDefs; }
+      if (parsed.habitLogs && typeof parsed.habitLogs === "object") { store.habitLogs = Object.assign({}, store.habitLogs, parsed.habitLogs); }
+      if (Array.isArray(parsed.moneyBudgets)) { store.moneyBudgets = parsed.moneyBudgets; }
+      if (parsed.netWorthSnapshots && typeof parsed.netWorthSnapshots === "object") { store.netWorthSnapshots = Object.assign({}, store.netWorthSnapshots, parsed.netWorthSnapshots); }
       if (Array.isArray(parsed.moneyCategories) && parsed.moneyCategories.length) {
         store.moneyCategories = parsed.moneyCategories;
       }
@@ -12773,6 +13297,8 @@
     document.getElementById("mnInvFilters").style.display = moneyState.subView === "investments" ? "flex" : "none";
     document.getElementById("mnLedgerFilters").style.display = moneyState.subView === "ledger" ? "flex" : "none";
     document.getElementById("mnRecFilters").style.display = moneyState.subView === "receivables" ? "flex" : "none";
+    const abF = document.getElementById("mnAutoBillFilters");
+    if (abF) abF.style.display = moneyState.subView === "autobills" ? "flex" : "none";
     const pendSel = document.getElementById("mnPendStatusF");
     if (pendSel) pendSel.value = moneyState.pendStatus;
     updatePendingBadgeAndBanner();
@@ -12827,6 +13353,7 @@
     else if (moneyState.subView === "pending") renderMoneyPendingTab();
     else if (moneyState.subView === "investments") renderMoneyInvestmentsTab();
     else if (moneyState.subView === "ledger") renderMoneyLedger();
+    else if (moneyState.subView === "autobills") { if (typeof renderMoneyAutoBillsTab === "function") renderMoneyAutoBillsTab(); }
     else renderMoneyReceivables();
   }
 
@@ -13962,7 +14489,10 @@
 
     document.getElementById("mdPeriodHeading").textContent = `Period Cash Flow Summary — ${pLbl}`;
     renderMdAccountsAndWealth();
+    if (typeof renderMdNetWorthHistory === "function") renderMdNetWorthHistory();
     renderMdInvestmentPortfolio();
+    if (typeof renderMdTaxGoals === "function") renderMdTaxGoals();
+    if (typeof renderMdBudgets === "function") renderMdBudgets();
     renderMdCategoryDonut(txns);
     renderMdTrendChart();
     renderMdReceivablesWidget();
@@ -16643,6 +17173,1417 @@
       toast("Device cache wiped cleanly.");
     });
   }
+
+
+  // ============================================================================
+  // V3 MODULES: HABITS & SUPPLEMENTS · FOCUS TIMER · WORKOUT LOG · VOICE REFLECTION
+  //             HISTORICAL NET WORTH · CATEGORY BUDGETS · AUTO-BILLS · TAX & GOALS
+  // ============================================================================
+  const DEFAULT_HABIT_DEFS = [
+    { id: "hab_supp_lunch", name: "Lunch Supplements", group: "Supplements", color: "#10b981", active: true, sortOrder: 1 },
+    { id: "hab_omega_dinner", name: "Omega-3 with Dinner", group: "Supplements", color: "#0ea5e9", active: true, sortOrder: 2 },
+    { id: "hab_meal_win", name: "Meal Window (12:30 / 7:30)", group: "Health", color: "#f59e0b", active: true, sortOrder: 3 },
+    { id: "hab_read_aloud", name: "Read Aloud & Voice Review", group: "Growth", color: "#8b5cf6", active: true, sortOrder: 4 },
+    { id: "hab_hydration", name: "Hydration (3L+ Water)", group: "Health", color: "#2563eb", active: true, sortOrder: 5 },
+    { id: "hab_mobility", name: "Mobility / Stretch", group: "Health", color: "#14b8a6", active: true, sortOrder: 6 }
+  ];
+
+  const WORKOUT_PRESETS = {
+    "Day 1: Push & Quads": [
+      { name: "Archer Push-Up (or Push-Ups)", sets: 3, reps: "10-12", load: "Bodyweight", done: false },
+      { name: "Hindu / Pike Push-Up", sets: 3, reps: "10-12", load: "Bodyweight", done: false },
+      { name: "Reverse Lunges", sets: 3, reps: "12/leg", load: "Bodyweight", done: false },
+      { name: "Bulgarian Split / Tempo Squat", sets: 3, reps: "12-15", load: "Bodyweight", done: false }
+    ],
+    "Day 2: Back & Glutes": [
+      { name: "Reverse Snow Angels", sets: 3, reps: "15", load: "Bodyweight", done: false },
+      { name: "Bird Dog (Controlled Hold)", sets: 3, reps: "12/side", load: "Bodyweight", done: false },
+      { name: "Glute Bridge March", sets: 3, reps: "16", load: "Bodyweight", done: false },
+      { name: "Band / Towel Rows", sets: 3, reps: "12-15", load: "Band", done: false }
+    ],
+    "Day 3: Power & Core": [
+      { name: "Bear Crawl", sets: 3, reps: "40 sec", load: "Bodyweight", done: false },
+      { name: "V-Ups / Hollow Hold", sets: 3, reps: "12-15", load: "Bodyweight", done: false },
+      { name: "Commando Plank", sets: 3, reps: "12", load: "Bodyweight", done: false },
+      { name: "Mountain Climbers Finisher", sets: 2, reps: "45 sec", load: "Bodyweight", done: false }
+    ],
+    "Mobility & Stretch": [
+      { name: "Thoracic Openers & Cat-Cow", sets: 2, reps: "10", load: "Mobility", done: false },
+      { name: "90/90 Hip Switches", sets: 2, reps: "10/side", load: "Mobility", done: false },
+      { name: "Deep Squat & Hamstring Stretch", sets: 2, reps: "60 sec", load: "Mobility", done: false }
+    ],
+    "Custom Session": [
+      { name: "", sets: 3, reps: "10", load: "", done: false }
+    ]
+  };
+
+  const DEFAULT_TAX_GOALS = [
+    { id: "tg_80c", kind: "tax_goal", name: "Section 80C (PPF / SSY / EPF / ELSS)", taxSection: "80C", amount: 150000, goalTarget: 0, category: "ppf,ssy,sukanya,epf,vpf,elss,tax saver", active: true, notes: "FY Tax Deduction Cap ₹1.5L" },
+    { id: "tg_80ccd", kind: "tax_goal", name: "Section 80CCD(1B) — NPS", taxSection: "80CCD(1B)", amount: 50000, goalTarget: 0, category: "nps", active: true, notes: "Additional NPS Deduction ₹50k" },
+    { id: "tg_80d", kind: "tax_goal", name: "Section 80D — Health Insurance", taxSection: "80D", amount: 25000, goalTarget: 0, category: "health insurance,mediclaim,term", active: true, notes: "Self & Family Health Insurance" }
+  ];
+
+  function ensureDefaultV3Data() {
+    if (!Array.isArray(store.habitDefs) || store.habitDefs.length === 0) {
+      store.habitDefs = DEFAULT_HABIT_DEFS.map(h => Object.assign({}, h));
+    }
+    if (!store.habitLogs || typeof store.habitLogs !== "object") store.habitLogs = {};
+    if (!Array.isArray(store.moneyBudgets)) store.moneyBudgets = [];
+    if (!store.moneyBudgets.some(b => b && b.kind === "tax_goal")) {
+      DEFAULT_TAX_GOALS.forEach(tg => store.moneyBudgets.push(Object.assign({}, tg)));
+    }
+    if (!store.netWorthSnapshots || typeof store.netWorthSnapshots !== "object") store.netWorthSnapshots = {};
+  }
+  ensureDefaultV3Data();
+
+  function _isMissingTableErr(err) {
+    const m = String(err && err.message || "").toLowerCase();
+    return m.includes("does not exist") || m.includes("404") || m.includes("could not find the table") || m.includes("schema cache");
+  }
+
+  // -------------------- NEON CRUD FOR V3 TABLES --------------------
+  async function fetchRemoteHabitDefs() {
+    const rows = await sbFetchAll("habit_defs", "select=*&order=sort_order.asc,name.asc");
+    const defs = rows.map(r => ({
+      id: r.id, name: r.name || "", group: r.group_name || "Routine",
+      color: safeColor(r.color, "#10b981"), active: r.active !== false, sortOrder: Number(r.sort_order || 0)
+    }));
+    return { exists: defs.length > 0, defs };
+  }
+
+  async function saveHabitDefsToNeon() {
+    persistLocal();
+    if (!ghCfg || !ghConnected) return;
+    try {
+      const existing = await sbFetchAll("habit_defs", "select=id");
+      const list = store.habitDefs || [];
+      const keepIds = new Set(list.map(h => h.id));
+      if (list.length) {
+        await sbUpsertChunks("habit_defs", list.map((h, i) => ({
+          user_id: ghCfg.userId, id: h.id, name: h.name || "", group_name: h.group || "Routine",
+          color: safeColor(h.color, "#10b981"), active: h.active !== false, sort_order: Number(h.sortOrder || i + 1)
+        })), "user_id,id");
+      }
+      for (const ex of existing) {
+        if (!keepIds.has(ex.id)) await sbRest(`habit_defs?id=eq.${encodeURIComponent(ex.id)}`, { method: "DELETE" });
+      }
+      clearPendingSync("habitDefs");
+    } catch (err) {
+      markPendingSync("habitDefs");
+      if (_isMissingTableErr(err)) toast("Saved locally! Run neon_features_v3_schema.sql in Neon SQL Editor to cloud-sync habits.");
+      else toast("Habits saved offline: " + err.message);
+    }
+  }
+
+  async function fetchRemoteHabitLogs() {
+    const rows = await sbFetchAll("habit_logs", "select=*&order=date.desc");
+    const logs = {};
+    rows.forEach(r => {
+      logs[r.date] = {
+        checks: Array.isArray(r.checks) ? r.checks : [],
+        workout: (r.workout && typeof r.workout === "object" && Object.keys(r.workout).length) ? r.workout : null
+      };
+    });
+    return { exists: rows.length > 0, logs };
+  }
+
+  async function saveHabitDayToNeon(dateStr) {
+    persistLocal();
+    if (!ghCfg || !ghConnected) return;
+    const entry = store.habitLogs[dateStr] || { checks: [], workout: null };
+    try {
+      await sbUpsertChunks("habit_logs", [{
+        user_id: ghCfg.userId,
+        date: dateStr,
+        year_month: dateStr.slice(0, 7),
+        checks: Array.isArray(entry.checks) ? entry.checks : [],
+        workout: entry.workout || {}
+      }], "user_id,date");
+      vaultState.pendingSync.habitLogDates = (vaultState.pendingSync.habitLogDates || []).filter(d => d !== dateStr);
+      idbPutMany([["pending_sync", vaultState.pendingSync]]).catch(() => {});
+      updateCloudUI();
+    } catch (err) {
+      if (!vaultState.pendingSync.habitLogDates) vaultState.pendingSync.habitLogDates = [];
+      if (!vaultState.pendingSync.habitLogDates.includes(dateStr)) vaultState.pendingSync.habitLogDates.push(dateStr);
+      idbPutMany([["pending_sync", vaultState.pendingSync]]).catch(() => {});
+      updateCloudUI();
+      if (_isMissingTableErr(err)) toast("Saved locally! Run neon_features_v3_schema.sql in Neon SQL Editor to cloud-sync habits & workouts.");
+    }
+  }
+
+  let _habitSyncTimers = {};
+  function queueHabitDaySync(dateStr) {
+    persistLocal();
+    clearTimeout(_habitSyncTimers[dateStr]);
+    _habitSyncTimers[dateStr] = setTimeout(() => {
+      delete _habitSyncTimers[dateStr];
+      saveHabitDayToNeon(dateStr);
+    }, 450);
+  }
+
+  async function fetchRemoteMoneyBudgets() {
+    const rows = await sbFetchAll("money_budgets", "select=*&order=kind.asc,name.asc");
+    const items = rows.map(r => ({
+      id: r.id, kind: r.kind || "budget", name: r.name || "", category: r.category || "",
+      amount: Number(r.amount || 0), taxSection: r.tax_section || "", goalTarget: Number(r.goal_target || 0),
+      dueDay: Number(r.due_day || 1), freq: r.freq || "monthly", accountRef: r.account_ref || "",
+      active: r.active !== false, notes: r.notes || ""
+    }));
+    return { exists: items.length > 0, items };
+  }
+
+  async function saveMoneyBudgetsToNeon() {
+    persistLocal();
+    if (!ghCfg || !ghConnected) return;
+    try {
+      const existing = await sbFetchAll("money_budgets", "select=id");
+      const list = store.moneyBudgets || [];
+      const keepIds = new Set(list.map(b => b.id));
+      if (list.length) {
+        await sbUpsertChunks("money_budgets", list.map(b => ({
+          user_id: ghCfg.userId, id: b.id, kind: b.kind || "budget", name: b.name || "",
+          category: b.category || "", amount: Number(b.amount || 0), tax_section: b.taxSection || "",
+          goal_target: Number(b.goalTarget || 0), due_day: Number(b.dueDay || 1),
+          freq: b.freq || "monthly", account_ref: b.accountRef || "",
+          active: b.active !== false, notes: b.notes || ""
+        })), "user_id,id");
+      }
+      for (const ex of existing) {
+        if (!keepIds.has(ex.id)) await sbRest(`money_budgets?id=eq.${encodeURIComponent(ex.id)}`, { method: "DELETE" });
+      }
+      clearPendingSync("moneyBudgets");
+    } catch (err) {
+      markPendingSync("moneyBudgets");
+      if (_isMissingTableErr(err)) toast("Saved locally! Run neon_features_v3_schema.sql in Neon SQL Editor to cloud-sync budgets & auto-bills.");
+      else toast("Budgets saved offline: " + err.message);
+    }
+  }
+
+  async function fetchRemoteNetWorthSnapshots() {
+    const rows = await sbFetchAll("net_worth_snapshots", "select=*&order=year_month.asc");
+    const snaps = {};
+    rows.forEach(r => {
+      snaps[r.year_month] = {
+        yearMonth: r.year_month,
+        totalBanks: Number(r.total_banks || 0),
+        totalCash: Number(r.total_cash || 0),
+        totalCardsUtilized: Number(r.total_cards_utilized || 0),
+        totalInvestments: Number(r.total_investments || 0),
+        totalReceivables: Number(r.total_receivables || 0),
+        estNetWorth: Number(r.est_net_worth || 0),
+        notes: r.notes || ""
+      };
+    });
+    return { exists: rows.length > 0, snaps };
+  }
+
+  async function saveNetWorthSnapshotToNeon(ym) {
+    persistLocal();
+    if (!ghCfg || !ghConnected) return;
+    const snap = store.netWorthSnapshots[ym];
+    if (!snap) return;
+    try {
+      await sbUpsertChunks("net_worth_snapshots", [{
+        user_id: ghCfg.userId,
+        year_month: ym,
+        total_banks: Number(snap.totalBanks || 0),
+        total_cash: Number(snap.totalCash || 0),
+        total_cards_utilized: Number(snap.totalCardsUtilized || 0),
+        total_investments: Number(snap.totalInvestments || 0),
+        total_receivables: Number(snap.totalReceivables || 0),
+        est_net_worth: Number(snap.estNetWorth || 0),
+        notes: snap.notes || ""
+      }], "user_id,year_month");
+      vaultState.pendingSync.netWorthMonths = (vaultState.pendingSync.netWorthMonths || []).filter(m => m !== ym);
+      idbPutMany([["pending_sync", vaultState.pendingSync]]).catch(() => {});
+      updateCloudUI();
+    } catch (err) {
+      if (!vaultState.pendingSync.netWorthMonths) vaultState.pendingSync.netWorthMonths = [];
+      if (!vaultState.pendingSync.netWorthMonths.includes(ym)) vaultState.pendingSync.netWorthMonths.push(ym);
+      idbPutMany([["pending_sync", vaultState.pendingSync]]).catch(() => {});
+      updateCloudUI();
+      if (_isMissingTableErr(err)) toast("Snapshot saved locally! Run neon_features_v3_schema.sql in Neon SQL Editor to cloud-sync.");
+    }
+  }
+
+  async function pushAllV3ToNeon() {
+    await saveHabitDefsToNeon();
+    for (const dt of Object.keys(store.habitLogs || {})) {
+      await saveHabitDayToNeon(dt);
+    }
+    await saveMoneyBudgetsToNeon();
+    for (const ym of Object.keys(store.netWorthSnapshots || {})) {
+      await saveNetWorthSnapshotToNeon(ym);
+    }
+  }
+
+  // ============================================================================
+  // 1A. DAILY HABITS & SUPPLEMENTS CHECKLIST + STREAKS + MONTHLY DOT GRID
+  // ============================================================================
+  let _habitGridOpen = false;
+
+  function calcHabitStreak(habitId, upToDate) {
+    let streak = 0;
+    let cursor = upToDate;
+    for (let i = 0; i < 365; i++) {
+      const log = store.habitLogs[cursor];
+      const checked = log && Array.isArray(log.checks) && log.checks.includes(habitId);
+      if (checked) {
+        streak++;
+        cursor = addDays(cursor, -1);
+      } else {
+        // If checking today and not done yet, still show streak ending yesterday
+        if (i === 0 && cursor === todayStr()) {
+          cursor = addDays(cursor, -1);
+          continue;
+        }
+        break;
+      }
+    }
+    return streak;
+  }
+
+  function calcOverallHabitStreak(upToDate) {
+    const activeIds = (store.habitDefs || []).filter(h => h.active !== false).map(h => h.id);
+    if (!activeIds.length) return 0;
+    let streak = 0;
+    let cursor = upToDate;
+    for (let i = 0; i < 365; i++) {
+      const log = store.habitLogs[cursor];
+      const cnt = (log && Array.isArray(log.checks)) ? activeIds.filter(id => log.checks.includes(id)).length : 0;
+      if (cnt > 0) {
+        streak++;
+        cursor = addDays(cursor, -1);
+      } else {
+        if (i === 0 && cursor === todayStr()) { cursor = addDays(cursor, -1); continue; }
+        break;
+      }
+    }
+    return streak;
+  }
+
+  function toggleHabitCheck(dateStr, habitId) {
+    if (!store.habitLogs[dateStr]) store.habitLogs[dateStr] = { checks: [], workout: null };
+    const arr = store.habitLogs[dateStr].checks || [];
+    const idx = arr.indexOf(habitId);
+    if (idx >= 0) arr.splice(idx, 1);
+    else arr.push(habitId);
+    store.habitLogs[dateStr].checks = arr;
+    renderDailyHabits();
+    queueHabitDaySync(dateStr);
+  }
+
+  function renderDailyHabits() {
+    ensureDefaultV3Data();
+    const dt = ui.dailyDate;
+    const activeHabits = (store.habitDefs || []).filter(h => h.active !== false);
+    const dayLog = store.habitLogs[dt] || { checks: [], workout: null };
+    const doneSet = new Set(dayLog.checks || []);
+    const doneCnt = activeHabits.filter(h => doneSet.has(h.id)).length;
+
+    const pBadge = document.getElementById("habitProgressBadge");
+    if (pBadge) {
+      pBadge.textContent = `${doneCnt}/${activeHabits.length} done`;
+      pBadge.className = "badge " + (activeHabits.length > 0 && doneCnt === activeHabits.length ? "b-prod" : (doneCnt > 0 ? "b-q2" : "b-q0"));
+    }
+    const overallStreak = calcOverallHabitStreak(dt);
+    const sBadge = document.getElementById("habitStreakBadge");
+    if (sBadge) {
+      if (overallStreak > 0) {
+        sBadge.style.display = "inline-block";
+        sBadge.textContent = `🔥 ${overallStreak}d streak`;
+      } else {
+        sBadge.style.display = "none";
+      }
+    }
+
+    const pillsEl = document.getElementById("dailyHabitPills");
+    if (pillsEl) {
+      if (!activeHabits.length) {
+        pillsEl.innerHTML = `<span style="font-size:0.76rem;color:var(--muted)">No habits defined yet — click <strong>+ Edit Habits</strong> to add your daily checklist.</span>`;
+      } else {
+        pillsEl.innerHTML = activeHabits.map(h => {
+          const isDone = doneSet.has(h.id);
+          const col = safeColor(h.color, "#10b981");
+          const st = calcHabitStreak(h.id, dt);
+          return `<button type="button" class="habit-chip ${isDone ? "done" : ""}" data-hid="${esc(h.id)}" title="${esc(h.group || "Habit")} · ${st}d streak">
+            <span class="habit-chk-box">${isDone ? "✓" : ""}</span>
+            <span class="cat-dot" style="background:${col}"></span>
+            <span>${esc(h.name)}</span>
+            ${st >= 2 ? `<span style="font-size:0.66rem;opacity:0.78">🔥${st}</span>` : ""}
+          </button>`;
+        }).join("");
+        pillsEl.querySelectorAll(".habit-chip").forEach(btn => {
+          btn.addEventListener("click", () => toggleHabitCheck(dt, btn.dataset.hid));
+        });
+      }
+    }
+
+    // Collapsible Monthly Dot Matrix
+    const gridWrap = document.getElementById("dailyHabitGridWrap");
+    const gridBtn = document.getElementById("btnToggleHabitGrid");
+    if (gridBtn) gridBtn.textContent = _habitGridOpen ? "📅 Hide Grid ▴" : "📅 Month Grid ▾";
+    if (gridWrap) {
+      if (!_habitGridOpen || !activeHabits.length) {
+        gridWrap.style.display = "none";
+      } else {
+        gridWrap.style.display = "block";
+        const [yy, mm] = dt.split("-").map(Number);
+        const daysInMo = new Date(Date.UTC(yy, mm, 0)).getUTCDate();
+        const ymPrefix = dt.slice(0, 7);
+        const td = todayStr();
+        let hdr = `<thead><tr><th>${MONTH_NAMES[mm - 1]} ${yy}</th>`;
+        for (let d = 1; d <= daysInMo; d++) hdr += `<th>${d}</th>`;
+        hdr += `<th>%</th></tr></thead>`;
+
+        let bodyHtml = "<tbody>";
+        activeHabits.forEach(h => {
+          const col = safeColor(h.color, "#10b981");
+          let hit = 0;
+          let row = `<tr><td><span class="cat-dot" style="background:${col};margin-right:5px"></span>${esc(h.name)}</td>`;
+          for (let d = 1; d <= daysInMo; d++) {
+            const ds = `${ymPrefix}-${String(d).padStart(2, "0")}`;
+            const log = store.habitLogs[ds];
+            const on = Boolean(log && Array.isArray(log.checks) && log.checks.includes(h.id));
+            if (on) hit++;
+            row += `<td><span class="hdot ${on ? "on" : ""} ${ds === td ? "today-col" : ""}" style="${on ? "background:" + col : ""}" data-ds="${ds}" data-hid="${esc(h.id)}" title="${ds}: ${esc(h.name)} (${on ? "Done" : "Not done"})"></span></td>`;
+          }
+          const denom = (ymPrefix === td.slice(0, 7)) ? Math.max(1, Number(td.slice(8, 10))) : daysInMo;
+          const pct = Math.min(100, Math.round(hit / denom * 100));
+          row += `<td style="font-weight:800;color:${pct >= 70 ? "var(--prod)" : "var(--muted)"}">${pct}%</td></tr>`;
+          bodyHtml += row;
+        });
+        bodyHtml += "</tbody>";
+        gridWrap.innerHTML = `<table class="hgrid-tbl">${hdr}${bodyHtml}</table>`;
+        gridWrap.querySelectorAll(".hdot").forEach(dot => {
+          dot.addEventListener("click", () => toggleHabitCheck(dot.dataset.ds, dot.dataset.hid));
+        });
+      }
+    }
+  }
+
+  document.getElementById("btnToggleHabitGrid").addEventListener("click", () => {
+    _habitGridOpen = !_habitGridOpen;
+    renderDailyHabits();
+  });
+
+  // Habit Manager Modal
+  const habitModal = document.getElementById("habitModal");
+  function renderHabitMgrList() {
+    const listEl = document.getElementById("habitMgrList");
+    const list = store.habitDefs || [];
+    if (!list.length) {
+      listEl.innerHTML = `<div class="empty-state" style="padding:14px">No habits yet — add one above!</div>`;
+      return;
+    }
+    listEl.innerHTML = list.map((h, idx) => `
+      <div class="cat-mgr-row" data-idx="${idx}">
+        <input type="color" class="hm-col" value="${safeColor(h.color, "#10b981")}">
+        <input type="text" class="hm-name" value="${esc(h.name)}">
+        <span style="font-size:0.7rem;color:var(--muted);font-weight:700">${esc(h.group || "Routine")}</span>
+        <button type="button" class="btn-xs danger hm-del">✕</button>
+      </div>`).join("");
+    listEl.querySelectorAll(".cat-mgr-row").forEach(row => {
+      const idx = Number(row.dataset.idx);
+      row.querySelector(".hm-col").addEventListener("change", e => {
+        store.habitDefs[idx].color = safeColor(e.target.value, "#10b981");
+        renderDailyHabits();
+        saveHabitDefsToNeon();
+      });
+      row.querySelector(".hm-name").addEventListener("change", e => {
+        const nv = e.target.value.trim();
+        if (!nv) return;
+        store.habitDefs[idx].name = nv;
+        renderDailyHabits();
+        saveHabitDefsToNeon();
+      });
+      row.querySelector(".hm-del").addEventListener("click", () => {
+        if (!confirm(`Remove habit "${store.habitDefs[idx].name}"?`)) return;
+        store.habitDefs.splice(idx, 1);
+        renderHabitMgrList();
+        renderDailyHabits();
+        saveHabitDefsToNeon();
+      });
+    });
+  }
+
+  document.getElementById("btnManageHabits").addEventListener("click", () => {
+    renderHabitMgrList();
+    habitModal.classList.add("open");
+  });
+  document.getElementById("btnCloseHabitModal").addEventListener("click", () => habitModal.classList.remove("open"));
+  document.getElementById("btnDoneHabitModal").addEventListener("click", () => habitModal.classList.remove("open"));
+  habitModal.addEventListener("click", e => { if (e.target === habitModal) habitModal.classList.remove("open"); });
+  document.getElementById("btnAddHabit").addEventListener("click", () => {
+    const nm = document.getElementById("inpNewHabitName").value.trim();
+    if (!nm) { toast("Enter a habit name first."); return; }
+    const col = safeColor(document.getElementById("inpNewHabitColor").value, "#10b981");
+    const grp = document.getElementById("selNewHabitGroup").value || "Routine";
+    store.habitDefs.push({ id: makeId("hab"), name: nm, group: grp, color: col, active: true, sortOrder: store.habitDefs.length + 1 });
+    document.getElementById("inpNewHabitName").value = "";
+    renderHabitMgrList();
+    renderDailyHabits();
+    saveHabitDefsToNeon();
+    toast(`Added habit "${nm}"!`);
+  });
+
+  // ============================================================================
+  // 1B. 30-MINUTE FOCUS TIMER (WEB AUDIO CHIME + 1-TAP SLOT LOGGING)
+  // ============================================================================
+  let _ftRemainSec = 30 * 60;
+  let _ftTotalSec = 30 * 60;
+  let _ftInterval = null;
+
+  function playGentleChime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.16);
+        gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + i * 0.16 + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.16);
+        osc.stop(ctx.currentTime + i * 0.16 + 0.48);
+      });
+    } catch (e) {}
+  }
+
+  function updateFtDisplay() {
+    const mm = String(Math.floor(_ftRemainSec / 60)).padStart(2, "0");
+    const ss = String(_ftRemainSec % 60).padStart(2, "0");
+    const disp = document.getElementById("ftDisplay");
+    if (disp) disp.textContent = `${mm}:${ss}`;
+    const bar = document.getElementById("focusTimerBar");
+    if (bar) bar.classList.toggle("running", Boolean(_ftInterval));
+    const btn = document.getElementById("btnFtToggle");
+    if (btn) btn.textContent = _ftInterval ? "⏸ Pause" : "▶ Start";
+  }
+
+  function stopFocusTimer() {
+    if (_ftInterval) { clearInterval(_ftInterval); _ftInterval = null; }
+    updateFtDisplay();
+  }
+
+  function logFocusToCurrentSlot() {
+    const now = new Date();
+    const curIdx = Math.floor((((now.getHours() * 60 + now.getMinutes()) - 240 + 1440) % 1440) / 30);
+    const slot = SLOTS[Math.max(0, Math.min(47, curIdx))];
+    const existing = store.logsMap[ui.dailyDate + "|" + slot];
+    const defaultTask = (existing && (existing.actual || existing.planned)) || "Deep Work Focus";
+    const taskName = prompt(`Log focused block into ${slot}:`, defaultTask);
+    if (!taskName || !taskName.trim()) return;
+    const entry = getOrInitEntry(ui.dailyDate, slot);
+    entry.actual = taskName.trim();
+    if (!entry.category) entry.category = "Work";
+    if (!entry.urgent) entry.urgent = "N";
+    if (!entry.important) entry.important = "Y";
+    if (!entry.energy) entry.energy = "High";
+    if (!entry.prod) entry.prod = "Productive";
+    markDailyDirty(true);
+    renderDaily();
+    toast(`Logged "${entry.actual}" into ${slot} — click Save Day!`);
+  }
+
+  document.getElementById("selFtPreset").addEventListener("change", e => {
+    stopFocusTimer();
+    const mins = Math.max(1, Number(e.target.value || 30));
+    _ftTotalSec = mins * 60;
+    _ftRemainSec = _ftTotalSec;
+    updateFtDisplay();
+  });
+  document.getElementById("btnFtToggle").addEventListener("click", () => {
+    if (_ftInterval) {
+      stopFocusTimer();
+      return;
+    }
+    if (_ftRemainSec <= 0) _ftRemainSec = _ftTotalSec;
+    _ftInterval = setInterval(() => {
+      _ftRemainSec--;
+      if (_ftRemainSec <= 0) {
+        _ftRemainSec = 0;
+        stopFocusTimer();
+        playGentleChime();
+        toast("⏱ Focus block complete! Tap ✓ Log Slot to record it.");
+      } else {
+        updateFtDisplay();
+      }
+    }, 1000);
+    updateFtDisplay();
+  });
+  document.getElementById("btnFtReset").addEventListener("click", () => {
+    stopFocusTimer();
+    _ftRemainSec = _ftTotalSec;
+    updateFtDisplay();
+  });
+  document.getElementById("btnFtLog").addEventListener("click", logFocusToCurrentSlot);
+
+  // ============================================================================
+  // 1C. LIGHTWEIGHT WORKOUT LOG + PROGRESSION HINT + AUTO-LOG TO SCHEDULE
+  // ============================================================================
+  let _woOpen = false;
+  let _woDraft = { split: "Day 1: Push & Quads", exercises: [], notes: "" };
+
+  // Populate Workout schedule time slot selector (default 04:00 PM)
+  const selWoSlot = document.getElementById("selWoSlot");
+  if (selWoSlot) {
+    SLOTS.forEach((sl, idx) => {
+      const o = document.createElement("option");
+      o.value = String(idx);
+      o.textContent = "Slot: " + sl.split(" - ")[0];
+      selWoSlot.appendChild(o);
+    });
+    selWoSlot.value = "24"; // 04:00 PM
+  }
+
+  function findPreviousWorkout(splitName, beforeDate) {
+    const dates = Object.keys(store.habitLogs || {}).filter(d => d < beforeDate).sort().reverse();
+    for (const d of dates) {
+      const w = store.habitLogs[d] && store.habitLogs[d].workout;
+      if (w && w.exercises && w.exercises.length && (!splitName || w.split === splitName)) {
+        return { date: d, workout: w };
+      }
+    }
+    return null;
+  }
+
+  function renderWorkoutRows() {
+    const listEl = document.getElementById("woExList");
+    if (!listEl) return;
+    if (!_woDraft.exercises || !_woDraft.exercises.length) {
+      listEl.innerHTML = `<div style="font-size:0.76rem;color:var(--muted);padding:6px 2px">Pick a split above and click <strong>Load Preset</strong> or <strong>+ Add Exercise</strong>.</div>`;
+    } else {
+      listEl.innerHTML = _woDraft.exercises.map((ex, i) => `
+        <div class="wo-ex-row ${ex.done ? "done" : ""}" data-i="${i}">
+          <input type="checkbox" class="dy-check wo-chk" ${ex.done ? "checked" : ""}>
+          <input type="text" class="wo-name" value="${esc(ex.name)}" placeholder="Exercise name">
+          <div class="wo-sets-wrap" style="display:contents">
+            <input type="number" class="wo-sets" value="${esc(ex.sets)}" min="1" max="20" placeholder="Sets" title="Sets">
+            <input type="text" class="wo-reps" value="${esc(ex.reps)}" placeholder="Reps" title="Reps / Time">
+            <input type="text" class="wo-load" value="${esc(ex.load)}" placeholder="Weight / Cue" title="Load / Notes">
+          </div>
+          <button type="button" class="btn-xs danger wo-rm" title="Remove">✕</button>
+        </div>`).join("");
+      listEl.querySelectorAll(".wo-ex-row").forEach(row => {
+        const i = Number(row.dataset.i);
+        row.querySelector(".wo-chk").addEventListener("change", e => {
+          _woDraft.exercises[i].done = e.target.checked;
+          row.classList.toggle("done", e.target.checked);
+        });
+        row.querySelector(".wo-name").addEventListener("input", e => { _woDraft.exercises[i].name = e.target.value; });
+        row.querySelector(".wo-sets").addEventListener("input", e => { _woDraft.exercises[i].sets = Number(e.target.value || 0); });
+        row.querySelector(".wo-reps").addEventListener("input", e => { _woDraft.exercises[i].reps = e.target.value; });
+        row.querySelector(".wo-load").addEventListener("input", e => { _woDraft.exercises[i].load = e.target.value; });
+        row.querySelector(".wo-rm").addEventListener("click", () => {
+          _woDraft.exercises.splice(i, 1);
+          renderWorkoutRows();
+        });
+      });
+    }
+
+    const hintEl = document.getElementById("woLastHint");
+    const prev = findPreviousWorkout(_woDraft.split, ui.dailyDate);
+    if (hintEl) {
+      if (prev) {
+        const summary = prev.workout.exercises.slice(0, 4).map(e => `${e.name}: ${e.sets}×${e.reps}${e.load ? " (" + e.load + ")" : ""}`).join(" · ");
+        hintEl.style.display = "block";
+        hintEl.innerHTML = `<strong>Last ${esc(prev.workout.split)} (${prev.date}):</strong> ${esc(summary)}`;
+      } else {
+        hintEl.style.display = "none";
+      }
+    }
+  }
+
+  function renderDailyWorkout() {
+    const dt = ui.dailyDate;
+    const saved = store.habitLogs[dt] && store.habitLogs[dt].workout;
+    const badge = document.getElementById("woSummaryBadge");
+    if (saved && saved.exercises && saved.exercises.length) {
+      _woDraft = {
+        split: saved.split || "Custom Session",
+        exercises: saved.exercises.map(e => Object.assign({}, e)),
+        notes: saved.notes || ""
+      };
+      const doneCnt = saved.exercises.filter(e => e.done).length;
+      if (badge) badge.textContent = `· ${saved.split} (${doneCnt}/${saved.exercises.length} done)`;
+    } else {
+      const defSplit = document.getElementById("selWoPreset") ? document.getElementById("selWoPreset").value : "Day 1: Push & Quads";
+      _woDraft = { split: defSplit, exercises: [], notes: "" };
+      if (badge) badge.textContent = "";
+    }
+    const sel = document.getElementById("selWoPreset");
+    if (sel && WORKOUT_PRESETS[_woDraft.split]) sel.value = _woDraft.split;
+    const nInp = document.getElementById("inpWoNotes");
+    if (nInp) nInp.value = _woDraft.notes || "";
+    const wrap = document.getElementById("woBodyWrap");
+    const btn = document.getElementById("btnToggleWorkout");
+    if (wrap) wrap.style.display = _woOpen ? "block" : "none";
+    if (btn) btn.textContent = _woOpen ? "Hide Workout ▴" : (saved && saved.exercises && saved.exercises.length ? "View / Edit Workout ▾" : "Log Workout ▾");
+    if (_woOpen) renderWorkoutRows();
+  }
+
+  document.getElementById("btnToggleWorkout").addEventListener("click", () => {
+    _woOpen = !_woOpen;
+    if (_woOpen && !_woDraft.exercises.length) {
+      const preset = WORKOUT_PRESETS[_woDraft.split] || WORKOUT_PRESETS["Day 1: Push & Quads"];
+      _woDraft.exercises = preset.map(e => Object.assign({}, e));
+    }
+    renderDailyWorkout();
+  });
+  document.getElementById("btnWoLoadPreset").addEventListener("click", () => {
+    const sp = document.getElementById("selWoPreset").value;
+    _woDraft.split = sp;
+    _woDraft.exercises = (WORKOUT_PRESETS[sp] || WORKOUT_PRESETS["Custom Session"]).map(e => Object.assign({}, e));
+    renderWorkoutRows();
+  });
+  document.getElementById("btnWoAddEx").addEventListener("click", () => {
+    _woDraft.exercises.push({ name: "", sets: 3, reps: "12", load: "", done: false });
+    renderWorkoutRows();
+  });
+  document.getElementById("btnWoSave").addEventListener("click", async () => {
+    const dt = ui.dailyDate;
+    const cleaned = (_woDraft.exercises || []).filter(e => e && e.name && e.name.trim());
+    if (!store.habitLogs[dt]) store.habitLogs[dt] = { checks: [], workout: null };
+    store.habitLogs[dt].workout = cleaned.length
+      ? { split: document.getElementById("selWoPreset").value, exercises: cleaned, notes: document.getElementById("inpWoNotes").value.trim() }
+      : null;
+    renderDailyWorkout();
+    await saveHabitDayToNeon(dt);
+    toast(cleaned.length ? `Saved workout (${cleaned.length} exercises) for ${dt}!` : "Cleared workout log.");
+  });
+  document.getElementById("btnWoLogToSched").addEventListener("click", async () => {
+    const dt = ui.dailyDate;
+    const startIdx = Math.max(0, Math.min(46, Number(document.getElementById("selWoSlot").value || 24)));
+    const split = document.getElementById("selWoPreset").value || "Workout";
+    const taskTitle = `Workout — ${split}`;
+    for (let i = startIdx; i <= Math.min(47, startIdx + 1); i++) {
+      const entry = getOrInitEntry(dt, SLOTS[i]);
+      entry.actual = taskTitle;
+      entry.category = "Health & Fitness";
+      entry.urgent = "N";
+      entry.important = "Y";
+      entry.energy = "High";
+      entry.prod = "Productive";
+    }
+    markDailyDirty(true);
+    // Also save workout log if exercises present
+    const cleaned = (_woDraft.exercises || []).filter(e => e && e.name && e.name.trim());
+    if (cleaned.length) {
+      if (!store.habitLogs[dt]) store.habitLogs[dt] = { checks: [], workout: null };
+      store.habitLogs[dt].workout = { split, exercises: cleaned, notes: document.getElementById("inpWoNotes").value.trim() };
+      saveHabitDayToNeon(dt);
+    }
+    renderDaily();
+    toast(`Logged 1.0 hr "${taskTitle}" into ${SLOTS[startIdx].split(" - ")[0]} — click Save Day!`);
+  });
+
+  // ============================================================================
+  // 1D. VOICE-TO-TEXT EVENING REFLECTION (NATIVE WEB SPEECH API)
+  // ============================================================================
+  let _speechRec = null;
+  let _speechActive = false;
+  const _btnVoiceRef = document.getElementById("btnVoiceRef");
+  if (_btnVoiceRef) {
+    _btnVoiceRef.addEventListener("click", () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        toast("Voice dictation is not supported in this browser — try Chrome or Safari.");
+        return;
+      }
+      if (_speechActive && _speechRec) {
+        try { _speechRec.stop(); } catch (e) {}
+        return;
+      }
+      try {
+        _speechRec = new SR();
+        _speechRec.lang = "en-IN";
+        _speechRec.interimResults = false;
+        _speechRec.continuous = false;
+        _speechRec.onstart = () => {
+          _speechActive = true;
+          _btnVoiceRef.classList.add("listening");
+          _btnVoiceRef.textContent = "⏹ Stop";
+          toast("Listening... speak your reflection.");
+        };
+        _speechRec.onresult = ev => {
+          let transcript = "";
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            if (ev.results[i].isFinal) transcript += ev.results[i][0].transcript;
+          }
+          transcript = transcript.trim();
+          if (transcript) {
+            const inp = document.getElementById("refTakeaway");
+            const cur = inp.value.trim();
+            inp.value = cur ? (cur + (/[.!?]$/.test(cur) ? " " : ". ") + transcript) : transcript;
+            if (!store.reflections[ui.dailyDate]) store.reflections[ui.dailyDate] = { happy: "", takeaway: "" };
+            store.reflections[ui.dailyDate].takeaway = inp.value;
+            markDailyDirty(true);
+            toast("Added voice reflection — click Save Day!");
+          }
+        };
+        _speechRec.onerror = ev => {
+          toast("Voice input notice: " + (ev && ev.error ? ev.error : "could not hear speech"));
+        };
+        _speechRec.onend = () => {
+          _speechActive = false;
+          _btnVoiceRef.classList.remove("listening");
+          _btnVoiceRef.textContent = "🎙 Speak";
+        };
+        _speechRec.start();
+      } catch (e) {
+        toast("Could not start microphone: " + e.message);
+      }
+    });
+  }
+
+  // ============================================================================
+  // 2A. HISTORICAL NET WORTH CHART (MONTHLY SNAPSHOTS)
+  // ============================================================================
+  function computeCurrentNetWorthSnapshot() {
+    const s = computeAccountsSummary();
+    const invSum = computeInvestmentsSummary();
+    let totalInvestedTxns = 0;
+    Object.values(store.moneyTxns || {}).forEach(t => { if (t && t.type === "investment") totalInvestedTxns += (Number(t.amount) || 0); });
+    const invVal = invSum.count > 0 ? invSum.totalCurrent : totalInvestedTxns;
+    let totalRec = 0;
+    (store.moneyReceivables || []).forEach(r => { totalRec += Math.max(0, (Number(r.amount) || 0) - (Number(r.returnedAmount) || 0)); });
+    const estNw = Math.round((s.totalBank + invVal + totalRec - s.totalUtil) * 100) / 100;
+    return {
+      yearMonth: todayStr().slice(0, 7),
+      totalBanks: Math.round(s.totalBankOnly * 100) / 100,
+      totalCash: Math.round(s.totalCash * 100) / 100,
+      totalCardsUtilized: Math.round(s.totalUtil * 100) / 100,
+      totalInvestments: Math.round(invVal * 100) / 100,
+      totalReceivables: Math.round(totalRec * 100) / 100,
+      estNetWorth: estNw,
+      notes: "Auto snapshot"
+    };
+  }
+
+  let _lastAutoNwYm = "";
+  function renderMdNetWorthHistory() {
+    const curSnap = computeCurrentNetWorthSnapshot();
+    const ym = curSnap.yearMonth;
+    const prevSaved = store.netWorthSnapshots[ym];
+
+    // Auto-capture current month snapshot once if we have non-zero balances/investments and value shifted by >= ₹1
+    const hasRealWealth = (curSnap.totalBanks + curSnap.totalCash + curSnap.totalInvestments + curSnap.totalReceivables) > 0;
+    if (hasRealWealth && (!prevSaved || Math.abs((prevSaved.estNetWorth || 0) - curSnap.estNetWorth) >= 1)) {
+      store.netWorthSnapshots[ym] = Object.assign({}, prevSaved || {}, curSnap, { notes: (prevSaved && prevSaved.notes) || "Auto snapshot" });
+      if (_lastAutoNwYm !== ym + ":" + curSnap.estNetWorth) {
+        _lastAutoNwYm = ym + ":" + curSnap.estNetWorth;
+        saveNetWorthSnapshotToNeon(ym);
+      }
+    }
+
+    const snaps = Object.values(store.netWorthSnapshots || {})
+      .filter(x => x && /^\d{4}-\d{2}$/.test(x.yearMonth))
+      .sort((a, b) => a.yearMonth.localeCompare(b.yearMonth));
+
+    const momEl = document.getElementById("nwMomDelta");
+    if (momEl) {
+      if (snaps.length >= 2) {
+        const last = snaps[snaps.length - 1], prev = snaps[snaps.length - 2];
+        const diff = (last.estNetWorth || 0) - (prev.estNetWorth || 0);
+        const pct = Math.abs(prev.estNetWorth) > 0 ? (diff / Math.abs(prev.estNetWorth) * 100) : 0;
+        momEl.innerHTML = `<span class="delta-pill ${diff >= 0 ? "delta-up" : "delta-dn"}">${diff >= 0 ? "▲ +" : "▼ "}${fmtMoneyShort(Math.abs(diff))} (${diff >= 0 ? "+" : ""}${pct.toFixed(1)}% vs ${prev.yearMonth})</span>`;
+      } else {
+        momEl.innerHTML = "";
+      }
+    }
+
+    const chartEl = document.getElementById("mdNwHistoryChart");
+    const legEl = document.getElementById("mdNwHistoryLegend");
+    if (!chartEl) return;
+
+    if (!snaps.length) {
+      chartEl.innerHTML = `<div class="empty-state" style="padding:18px">Add your Bank Balances or Investments and tap <strong>Save Snapshot Now</strong> (or <strong>+ Add Past Month</strong>) to chart Net Worth growth over time.</div>`;
+      if (legEl) legEl.innerHTML = "";
+      return;
+    }
+
+    const W = Math.max(620, snaps.length * 64 + 90), H = 220, ML = 64, MR = 24, MT = 22, MB = 32;
+    const PW = W - ML - MR, PH = H - MT - MB;
+    const allVals = snaps.flatMap(s => [s.estNetWorth || 0, s.totalInvestments || 0, (s.totalBanks || 0) + (s.totalCash || 0)]);
+    const minY = Math.min(0, ...allVals);
+    const maxY = Math.max(1000, ...allVals) * 1.12;
+    const spanY = Math.max(1, maxY - minY);
+    const xAt = i => snaps.length === 1 ? (ML + PW / 2) : (ML + (PW * i / (snaps.length - 1)));
+    const yAt = v => MT + PH - ((v - minY) / spanY) * PH;
+
+    let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">`;
+    svg += `<defs><linearGradient id="nwAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2563eb" stop-opacity="0.28"/><stop offset="100%" stop-color="#2563eb" stop-opacity="0.02"/></linearGradient></defs>`;
+    for (let i = 0; i <= 4; i++) {
+      const val = minY + spanY * (i / 4);
+      const y = yAt(val);
+      svg += `<line x1="${ML}" y1="${y}" x2="${W - MR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3,3"/>`;
+      svg += `<text x="${ML - 7}" y="${y + 4}" text-anchor="end" font-size="10" fill="var(--muted)">${fmtMoneyShort(val)}</text>`;
+    }
+
+    const nwPts = snaps.map((s, i) => `${xAt(i).toFixed(1)},${yAt(s.estNetWorth || 0).toFixed(1)}`);
+    const invPts = snaps.map((s, i) => `${xAt(i).toFixed(1)},${yAt(s.totalInvestments || 0).toFixed(1)}`);
+    const liqPts = snaps.map((s, i) => `${xAt(i).toFixed(1)},${yAt((s.totalBanks || 0) + (s.totalCash || 0)).toFixed(1)}`);
+
+    if (snaps.length > 1) {
+      const baseY = yAt(minY).toFixed(1);
+      svg += `<polygon points="${xAt(0).toFixed(1)},${baseY} ${nwPts.join(" ")} ${xAt(snaps.length - 1).toFixed(1)},${baseY}" fill="url(#nwAreaGrad)"/>`;
+      svg += `<polyline fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="4,3" points="${invPts.join(" ")}"/>`;
+      svg += `<polyline fill="none" stroke="#0ea5e9" stroke-width="1.8" stroke-dasharray="2,3" points="${liqPts.join(" ")}"/>`;
+      svg += `<polyline fill="none" stroke="#2563eb" stroke-width="2.8" points="${nwPts.join(" ")}"/>`;
+    }
+
+    snaps.forEach((s, i) => {
+      const cx = xAt(i), cy = yAt(s.estNetWorth || 0);
+      const [yy, mm] = s.yearMonth.split("-");
+      const lbl = `${MONTH_NAMES[Number(mm) - 1]} '${yy.slice(2)}`;
+      svg += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="#2563eb" stroke="#fff" stroke-width="1.8"><title>${lbl}: Net Worth ${fmtMoney(s.estNetWorth)} | Portfolio ${fmtMoney(s.totalInvestments)} | Banks+Cash ${fmtMoney((s.totalBanks || 0) + (s.totalCash || 0))} | Cards ${fmtMoney(s.totalCardsUtilized)}</title></circle>`;
+      if (snaps.length <= 14 || i === snaps.length - 1 || i === 0) {
+        svg += `<text x="${cx}" y="${Math.max(13, cy - 8)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--text)">${fmtMoneyShort(s.estNetWorth)}</text>`;
+      }
+      svg += `<text x="${cx}" y="${H - MB + 16}" text-anchor="middle" font-size="10" fill="var(--muted)" font-weight="600">${lbl}</text>`;
+    });
+    svg += `</svg>`;
+    chartEl.innerHTML = svg;
+    if (legEl) {
+      legEl.innerHTML = `
+        <span><i class="dot" style="background:#2563eb"></i>Est. Net Worth</span>
+        <span><i class="dot" style="background:#10b981"></i>Investments</span>
+        <span><i class="dot" style="background:#0ea5e9"></i>Banks + Cash</span>
+        <span style="margin-left:auto">${snaps.length} month snapshot${snaps.length !== 1 ? "s" : ""} recorded</span>`;
+    }
+  }
+
+  const nwSnapModal = document.getElementById("nwSnapModal");
+  document.getElementById("btnSaveNwSnapNow").addEventListener("click", async () => {
+    const snap = computeCurrentNetWorthSnapshot();
+    store.netWorthSnapshots[snap.yearMonth] = snap;
+    await saveNetWorthSnapshotToNeon(snap.yearMonth);
+    renderMdNetWorthHistory();
+    toast(`Saved ${snap.yearMonth} Net Worth snapshot (${fmtMoney(snap.estNetWorth)})!`);
+  });
+  document.getElementById("btnAddPastNwSnap").addEventListener("click", () => {
+    const d = new Date(); d.setMonth(d.getMonth() - 1);
+    const prevYm = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    document.getElementById("inpNwYm").value = prevYm;
+    document.getElementById("inpNwBanks").value = "";
+    document.getElementById("inpNwInv").value = "";
+    document.getElementById("inpNwCards").value = "0";
+    document.getElementById("inpNwRec").value = "0";
+    document.getElementById("inpNwNotes").value = "";
+    nwSnapModal.classList.add("open");
+  });
+  document.getElementById("btnCloseNwModal").addEventListener("click", () => nwSnapModal.classList.remove("open"));
+  document.getElementById("btnCancelNwModal").addEventListener("click", () => nwSnapModal.classList.remove("open"));
+  nwSnapModal.addEventListener("click", e => { if (e.target === nwSnapModal) nwSnapModal.classList.remove("open"); });
+  document.getElementById("btnSaveNwModal").addEventListener("click", async () => {
+    const ym = document.getElementById("inpNwYm").value.trim();
+    if (!/^\d{4}-\d{2}$/.test(ym)) { toast("Enter Month as YYYY-MM (e.g., 2026-11)."); return; }
+    const banks = Number(document.getElementById("inpNwBanks").value) || 0;
+    const inv = Number(document.getElementById("inpNwInv").value) || 0;
+    const cards = Number(document.getElementById("inpNwCards").value) || 0;
+    const rec = Number(document.getElementById("inpNwRec").value) || 0;
+    store.netWorthSnapshots[ym] = {
+      yearMonth: ym, totalBanks: banks, totalCash: 0, totalCardsUtilized: cards,
+      totalInvestments: inv, totalReceivables: rec,
+      estNetWorth: Math.round((banks + inv + rec - cards) * 100) / 100,
+      notes: document.getElementById("inpNwNotes").value.trim()
+    };
+    nwSnapModal.classList.remove("open");
+    await saveNetWorthSnapshotToNeon(ym);
+    renderMdNetWorthHistory();
+    toast(`Saved Net Worth snapshot for ${ym}!`);
+  });
+
+  // ============================================================================
+  // 2B. MONTHLY CATEGORY BUDGETS (80% AMBER WARNING · 100%+ RED OVERSPEND)
+  // ============================================================================
+  function renderMdBudgets() {
+    const budgets = (store.moneyBudgets || []).filter(b => b && b.kind === "budget" && b.active !== false && Number(b.amount) > 0);
+    const targetYm = `${mdState.year}-${String(mdState.month).padStart(2, "0")}`;
+    const lbl = document.getElementById("mdBudgetMonthLbl");
+    if (lbl) lbl.textContent = `(${MONTH_NAMES[mdState.month - 1]} ${mdState.year})`;
+    const body = document.getElementById("mdBudgetsBody");
+    if (!body) return;
+
+    if (!budgets.length) {
+      body.innerHTML = `<div class="empty-state" style="padding:16px">No monthly spending caps set yet. Click <strong>+ Set Category Budgets</strong> to add soft limits for Groceries, Food &amp; Dining, Shopping, or Travel.</div>`;
+      return;
+    }
+
+    const spentByCat = {};
+    Object.values(store.moneyTxns || {}).forEach(t => {
+      if (!t || t.type !== "expense" || !t.date || !t.date.startsWith(targetYm)) return;
+      const k = (t.category || "").trim().toLowerCase();
+      spentByCat[k] = (spentByCat[k] || 0) + (Number(t.amount) || 0);
+    });
+
+    let totCap = 0, totSpent = 0, overCnt = 0, warnCnt = 0;
+    const rows = budgets.map(b => {
+      const cap = Number(b.amount) || 0;
+      const spent = spentByCat[(b.category || "").trim().toLowerCase()] || 0;
+      const pct = cap > 0 ? (spent / cap * 100) : 0;
+      totCap += cap; totSpent += spent;
+      if (pct >= 100) overCnt++;
+      else if (pct >= 80) warnCnt++;
+      return { b, cap, spent, pct };
+    }).sort((a, b) => b.pct - a.pct);
+
+    const sub = document.getElementById("mdBudgetSub");
+    if (sub) {
+      sub.textContent = `Budgeted spend: ${fmtMoney(totSpent)} / ${fmtMoney(totCap)} (${totCap > 0 ? Math.round(totSpent / totCap * 100) : 0}%)`
+        + (overCnt ? ` · ${overCnt} over budget` : "")
+        + (warnCnt ? ` · ${warnCnt} near limit` : "");
+    }
+
+    body.innerHTML = `<div class="budget-grid">${rows.map(({ b, cap, spent, pct }) => {
+      const stCls = pct >= 100 ? "over" : (pct >= 80 ? "warn" : "");
+      const barCol = pct >= 100 ? "var(--nprod)" : (pct >= 80 ? "#f59e0b" : "var(--prod)");
+      const rem = cap - spent;
+      return `<div class="budget-item ${stCls}">
+        <div class="budget-top">
+          <strong>${esc(b.category)}</strong>
+          <span style="font-size:0.8rem;font-weight:800;color:${barCol}">${fmtMoney(spent)} <span style="color:var(--muted);font-weight:600">/ ${fmtMoney(cap)} (${Math.round(pct)}%)</span></span>
+        </div>
+        <div class="budget-bar"><span style="width:${Math.min(100, pct).toFixed(1)}%;background:${barCol}"></span></div>
+        <div style="display:flex;justify-content:space-between;font-size:0.71rem;color:var(--muted);font-weight:600">
+          <span>${rem >= 0 ? fmtMoney(rem) + " left this month" : "Over by " + fmtMoney(Math.abs(rem))}</span>
+          <span>${pct >= 100 ? "⚠ Over Cap" : (pct >= 80 ? "⚠ Watch Spend" : "✓ On Track")}</span>
+        </div>
+      </div>`;
+    }).join("")}</div>`;
+  }
+
+  const budgetModal = document.getElementById("budgetModal");
+  function renderBudgetMgrList() {
+    const sel = document.getElementById("selBudgetCat");
+    const expCats = (store.moneyCategories || []).filter(c => c && c.type === "expense");
+    if (sel) sel.innerHTML = expCats.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join("");
+    const list = (store.moneyBudgets || []).filter(b => b && b.kind === "budget");
+    const el = document.getElementById("budgetMgrList");
+    if (!list.length) {
+      el.innerHTML = `<div class="empty-state" style="padding:14px">No category caps added yet.</div>`;
+      return;
+    }
+    el.innerHTML = list.map(b => `
+      <div class="cat-mgr-row" style="grid-template-columns:1fr 110px auto" data-id="${esc(b.id)}">
+        <strong style="font-size:0.82rem">${esc(b.category)}</strong>
+        <input type="text" inputmode="decimal" class="bm-amt" value="${Number(b.amount || 0)}">
+        <button type="button" class="btn-xs danger bm-del">✕</button>
+      </div>`).join("");
+    el.querySelectorAll(".cat-mgr-row").forEach(row => {
+      const id = row.dataset.id;
+      row.querySelector(".bm-amt").addEventListener("change", e => {
+        const item = store.moneyBudgets.find(x => x.id === id);
+        if (!item) return;
+        item.amount = Math.max(0, Number(e.target.value) || 0);
+        saveMoneyBudgetsToNeon();
+        renderMdBudgets();
+      });
+      row.querySelector(".bm-del").addEventListener("click", () => {
+        store.moneyBudgets = store.moneyBudgets.filter(x => x.id !== id);
+        saveMoneyBudgetsToNeon();
+        renderBudgetMgrList();
+        renderMdBudgets();
+      });
+    });
+  }
+
+  document.getElementById("btnManageBudgets").addEventListener("click", () => {
+    renderBudgetMgrList();
+    budgetModal.classList.add("open");
+  });
+  document.getElementById("btnCloseBudgetModal").addEventListener("click", () => budgetModal.classList.remove("open"));
+  document.getElementById("btnDoneBudgetModal").addEventListener("click", () => budgetModal.classList.remove("open"));
+  budgetModal.addEventListener("click", e => { if (e.target === budgetModal) budgetModal.classList.remove("open"); });
+  document.getElementById("btnAddBudget").addEventListener("click", () => {
+    const cat = document.getElementById("selBudgetCat").value;
+    const amt = Number(document.getElementById("inpBudgetAmt").value);
+    if (!cat || !(amt > 0)) { toast("Select a category and enter a positive monthly limit."); return; }
+    const existing = store.moneyBudgets.find(b => b && b.kind === "budget" && b.category.toLowerCase() === cat.toLowerCase());
+    if (existing) { existing.amount = amt; existing.active = true; }
+    else { store.moneyBudgets.push({ id: makeId("bud"), kind: "budget", name: cat, category: cat, amount: amt, active: true }); }
+    document.getElementById("inpBudgetAmt").value = "";
+    saveMoneyBudgetsToNeon();
+    renderBudgetMgrList();
+    renderMdBudgets();
+    toast(`Budget set: ${cat} → ${fmtMoney(amt)}/month`);
+  });
+
+  // ============================================================================
+  // 2C. AUTO-QUEUED SIPS, EMIS & SUBSCRIPTIONS (FEEDS INTO PENDING APPROVALS)
+  // ============================================================================
+  async function autoQueueDueRecurringBills(silent) {
+    const bills = (store.moneyBudgets || []).filter(b => b && b.kind === "recurring_bill" && b.active !== false && Number(b.amount) > 0);
+    if (!bills.length) return 0;
+
+    const now = new Date();
+    const yr = now.getFullYear(), mo = now.getMonth() + 1, todayDay = now.getDate();
+    const ym = `${yr}-${String(mo).padStart(2, "0")}`;
+    const existingMsgIds = new Set((store.moneyPending || []).map(p => p && p.emailMsgId).filter(Boolean));
+    const newlyQueued = [];
+
+    bills.forEach(b => {
+      const dueDay = Math.max(1, Math.min(28, Number(b.dueDay || 1)));
+      if (todayDay < dueDay) return;
+      if (b.freq === "quarterly" && ![1, 4, 7, 10].includes(mo)) return;
+      if (b.freq === "yearly" && mo !== 1) return;
+      const msgId = `auto_bill_${b.id}_${ym}`;
+      if (existingMsgIds.has(msgId)) return;
+
+      const dueDate = `${ym}-${String(dueDay).padStart(2, "0")}`;
+      const txType = (b.taxSection === "investment" || b.taxSection === "income") ? b.taxSection : "expense";
+      const acctName = getAccountDisplayName(b.accountRef) || "";
+      const pendRow = {
+        id: makeId("abp"),
+        emailMsgId: msgId,
+        date: dueDate,
+        type: txType,
+        category: b.category || (txType === "investment" ? "Mutual Funds / SIP" : "Bills & Utilities"),
+        title: b.name || "Scheduled Bill / SIP",
+        amount: Number(b.amount || 0),
+        paymentMode: acctName || "Auto-Debit",
+        accountHint: acctName,
+        cardLast4: "",
+        suggestedAcctRef: b.accountRef || "",
+        suggestedToRef: "",
+        notes: b.notes || `Auto-queued ${b.freq || "monthly"} rule`,
+        sourceSender: "Auto-Bill Scheduler",
+        sourceSubject: `Scheduled ${b.freq || "monthly"} ${txType}: ${b.name} (Day ${dueDay})`,
+        status: "pending",
+        approvedTxnId: "",
+        createdAt: new Date().toISOString()
+      };
+      store.moneyPending.unshift(pendRow);
+      existingMsgIds.add(msgId);
+      newlyQueued.push(pendRow);
+    });
+
+    if (!newlyQueued.length) {
+      if (!silent) toast("All due SIPs, EMIs & subscriptions for this month are already queued!");
+      return 0;
+    }
+
+    persistLocal();
+    if (ghCfg && ghConnected) {
+      try {
+        await sbUpsertChunks("money_pending", newlyQueued.map(p => ({
+          user_id: ghCfg.userId, id: p.id, email_msg_id: p.emailMsgId, date: p.date,
+          type: p.type, category: p.category, title: p.title, amount: p.amount,
+          payment_mode: p.paymentMode, account_hint: p.accountHint, card_last4: "",
+          suggested_acct_ref: p.suggestedAcctRef, suggested_to_ref: "", notes: p.notes,
+          source_sender: p.sourceSender, source_subject: p.sourceSubject, status: "pending",
+          approved_txn_id: ""
+        })), "user_id,email_msg_id");
+      } catch (e) {}
+    }
+    updatePendingBadgeAndBanner();
+    if (!silent) toast(`Queued ${newlyQueued.length} due SIP/EMI/bill item(s) into Pending Approvals!`);
+    return newlyQueued.length;
+  }
+
+  function renderMoneyAutoBillsTab() {
+    const bills = (store.moneyBudgets || []).filter(b => b && b.kind === "recurring_bill");
+    const active = bills.filter(b => b.active !== false);
+    const monthlyTot = active.reduce((s, b) => {
+      const a = Number(b.amount || 0);
+      return s + (b.freq === "yearly" ? a / 12 : (b.freq === "quarterly" ? a / 3 : a));
+    }, 0);
+    document.getElementById("mnListMeta").textContent =
+      `${active.length} active schedule(s) · Est. monthly commitment: ${fmtMoney(monthlyTot)} · Due items auto-appear in Pending Approvals for 1-tap confirmation`;
+
+    const body = document.getElementById("mnListBody");
+    if (!bills.length) {
+      body.innerHTML = `<div class="empty-state">No recurring SIPs, EMIs, or subscriptions yet. Click <strong>+ Add SIP / EMI / Bill</strong> to auto-queue them into Pending Approvals every month!</div>`;
+      return;
+    }
+    body.innerHTML = `<div class="ab-list">${bills.map(b => {
+      const txType = (b.taxSection === "investment" || b.taxSection === "income") ? b.taxSection : "expense";
+      const badgeCls = txType === "investment" ? "b-inv" : (txType === "income" ? "b-inc" : "b-exp");
+      const acctNm = getAccountDisplayName(b.accountRef) || "Default Account";
+      return `<div class="ab-card ${b.active === false ? "paused" : ""}" data-id="${esc(b.id)}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+          <div>
+            <strong style="font-size:0.9rem">${esc(b.name)}</strong>
+            <div style="font-size:0.73rem;color:var(--muted);margin-top:2px">
+              <span class="badge ${badgeCls}">${esc(txType)}</span> · ${esc(b.category)} · Day ${b.dueDay} (${esc(b.freq || "monthly")})
+            </div>
+          </div>
+          <strong style="font-size:0.98rem;font-variant-numeric:tabular-nums">${fmtMoney(b.amount)}</strong>
+        </div>
+        <div style="font-size:0.72rem;color:var(--muted)">Account: <strong>${esc(acctNm)}</strong>${b.notes ? " · " + esc(b.notes) : ""}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px dashed var(--border)">
+          <button type="button" class="btn-xs ab-toggle">${b.active === false ? "Resume" : "Pause"}</button>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="btn-xs primary ab-queue-now">Queue Now</button>
+            <button type="button" class="btn-xs ab-edit">Edit</button>
+            <button type="button" class="btn-xs danger ab-del">Delete</button>
+          </div>
+        </div>
+      </div>`;
+    }).join("")}</div>`;
+
+    body.querySelectorAll(".ab-card").forEach(card => {
+      const id = card.dataset.id;
+      const item = store.moneyBudgets.find(x => x.id === id);
+      if (!item) return;
+      card.querySelector(".ab-toggle").addEventListener("click", async () => {
+        item.active = item.active === false ? true : false;
+        await saveMoneyBudgetsToNeon();
+        renderMoneyAutoBillsTab();
+      });
+      card.querySelector(".ab-queue-now").addEventListener("click", async () => {
+        const ym = todayStr().slice(0, 7);
+        const msgId = `auto_bill_${item.id}_${ym}_${Date.now().toString(36)}`;
+        const txType = (item.taxSection === "investment" || item.taxSection === "income") ? item.taxSection : "expense";
+        const acctName = getAccountDisplayName(item.accountRef) || "";
+        const pendRow = {
+          id: makeId("abp"), emailMsgId: msgId, date: todayStr(), type: txType,
+          category: item.category || "Bills & Utilities", title: item.name, amount: Number(item.amount || 0),
+          paymentMode: acctName || "Auto-Debit", accountHint: acctName, cardLast4: "",
+          suggestedAcctRef: item.accountRef || "", suggestedToRef: "",
+          notes: item.notes || "Queued manually from Auto-Bills",
+          sourceSender: "Auto-Bill Scheduler", sourceSubject: `Manual queue: ${item.name}`,
+          status: "pending", approvedTxnId: "", createdAt: new Date().toISOString()
+        };
+        store.moneyPending.unshift(pendRow);
+        persistLocal();
+        if (ghCfg && ghConnected) {
+          try {
+            await sbUpsertChunks("money_pending", [{
+              user_id: ghCfg.userId, id: pendRow.id, email_msg_id: pendRow.emailMsgId, date: pendRow.date,
+              type: pendRow.type, category: pendRow.category, title: pendRow.title, amount: pendRow.amount,
+              payment_mode: pendRow.paymentMode, account_hint: pendRow.accountHint, card_last4: "",
+              suggested_acct_ref: pendRow.suggestedAcctRef, suggested_to_ref: "", notes: pendRow.notes,
+              source_sender: pendRow.sourceSender, source_subject: pendRow.sourceSubject, status: "pending", approved_txn_id: ""
+            }], "user_id,email_msg_id");
+          } catch (e) {}
+        }
+        updatePendingBadgeAndBanner();
+        toast(`Queued "${item.name}" into Pending Approvals!`);
+      });
+      card.querySelector(".ab-edit").addEventListener("click", () => openAutoBillModal(item));
+      card.querySelector(".ab-del").addEventListener("click", async () => {
+        if (!confirm(`Delete recurring bill/SIP "${item.name}"?`)) return;
+        store.moneyBudgets = store.moneyBudgets.filter(x => x.id !== id);
+        await saveMoneyBudgetsToNeon();
+        renderMoneyAutoBillsTab();
+      });
+    });
+  }
+
+  const autoBillModal = document.getElementById("autoBillModal");
+  function syncAbCatSelect(txType, currentVal) {
+    const sel = document.getElementById("selAbCat");
+    const cats = (store.moneyCategories || []).filter(c => c && c.type === txType);
+    sel.innerHTML = cats.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join("");
+    if (currentVal && cats.some(c => c.name === currentVal)) sel.value = currentVal;
+  }
+  function openAutoBillModal(existing) {
+    const isEdit = Boolean(existing);
+    document.getElementById("abModalTitle").textContent = isEdit ? "Edit Recurring SIP / EMI / Bill" : "Add Recurring SIP / EMI / Subscription";
+    document.getElementById("inpAbId").value = isEdit ? existing.id : "";
+    document.getElementById("inpAbName").value = isEdit ? existing.name : "";
+    const txType = isEdit ? (existing.taxSection || "expense") : "expense";
+    document.getElementById("selAbType").value = txType;
+    syncAbCatSelect(txType, isEdit ? existing.category : "");
+    document.getElementById("inpAbAmt").value = isEdit ? String(existing.amount || "") : "";
+    document.getElementById("inpAbDueDay").value = isEdit ? String(existing.dueDay || 5) : "5";
+    document.getElementById("selAbFreq").value = isEdit ? (existing.freq || "monthly") : "monthly";
+    // Populate accounts
+    const aSel = document.getElementById("selAbAcct");
+    const bankOpts = (store.moneyAccounts.banks || []).map(b => `<option value="bank:${esc(b.id)}">${acctIcon(b)} ${esc(b.name)}</option>`).join("");
+    const cardOpts = (store.moneyAccounts.cards || []).map(c => `<option value="card:${esc(c.id)}">💳 ${esc(c.name)}</option>`).join("");
+    aSel.innerHTML = `<option value="">-- Select Account --</option>${bankOpts}${cardOpts}`;
+    if (isEdit && existing.accountRef) aSel.value = existing.accountRef;
+    document.getElementById("inpAbNotes").value = isEdit ? (existing.notes || "") : "";
+    document.getElementById("chkAbActive").checked = isEdit ? (existing.active !== false) : true;
+    autoBillModal.classList.add("open");
+  }
+  document.getElementById("selAbType").addEventListener("change", e => syncAbCatSelect(e.target.value, ""));
+  document.getElementById("btnAddAutoBill").addEventListener("click", () => openAutoBillModal(null));
+  document.getElementById("btnQueueDueBills").addEventListener("click", () => autoQueueDueRecurringBills(false));
+  document.getElementById("btnCloseAbModal").addEventListener("click", () => autoBillModal.classList.remove("open"));
+  document.getElementById("btnCancelAbModal").addEventListener("click", () => autoBillModal.classList.remove("open"));
+  autoBillModal.addEventListener("click", e => { if (e.target === autoBillModal) autoBillModal.classList.remove("open"); });
+  document.getElementById("btnSaveAbModal").addEventListener("click", async () => {
+    const nm = document.getElementById("inpAbName").value.trim();
+    const amt = Number(document.getElementById("inpAbAmt").value);
+    if (!nm || !(amt > 0)) { toast("Enter a title and positive amount."); return; }
+    const editId = document.getElementById("inpAbId").value;
+    const obj = {
+      id: editId || makeId("ab"),
+      kind: "recurring_bill",
+      name: nm,
+      taxSection: document.getElementById("selAbType").value || "expense",
+      category: document.getElementById("selAbCat").value || "Bills & Utilities",
+      amount: amt,
+      dueDay: Math.max(1, Math.min(28, Number(document.getElementById("inpAbDueDay").value || 5))),
+      freq: document.getElementById("selAbFreq").value || "monthly",
+      accountRef: document.getElementById("selAbAcct").value || "",
+      active: document.getElementById("chkAbActive").checked,
+      notes: document.getElementById("inpAbNotes").value.trim()
+    };
+    const idx = store.moneyBudgets.findIndex(x => x.id === obj.id);
+    if (idx >= 0) store.moneyBudgets[idx] = obj;
+    else store.moneyBudgets.push(obj);
+    autoBillModal.classList.remove("open");
+    await saveMoneyBudgetsToNeon();
+    renderMoneyAutoBillsTab();
+    toast(`Saved recurring schedule "${nm}"!`);
+  });
+
+  // ============================================================================
+  // 2D. INDIAN FY TAX-SAVING (80C / 80CCD / 80D) & FINANCIAL GOAL BUCKETS
+  // ============================================================================
+  function getCurrentIndianFY() {
+    const n = new Date();
+    const y = n.getFullYear(), m = n.getMonth() + 1;
+    const startYr = m >= 4 ? y : (y - 1);
+    return {
+      label: `FY ${startYr}–${String(startYr + 1).slice(2)}`,
+      startDate: `${startYr}-04-01`,
+      endDate: `${startYr + 1}-03-31`
+    };
+  }
+
+  function calcTaxGoalProgress(bucket, fy) {
+    const manualBase = Number(bucket.goalTarget || 0);
+    const kws = String(bucket.category || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+    if (!kws.length) return manualBase;
+
+    const isTax = bucket.taxSection && bucket.taxSection !== "Goal";
+    let autoAmt = 0;
+
+    if (isTax) {
+      // Sum FY transactions (investments or expenses) matching keywords
+      Object.values(store.moneyTxns || {}).forEach(t => {
+        if (!t || !t.date || t.date < fy.startDate || t.date > fy.endDate) return;
+        if (t.type !== "investment" && t.type !== "expense") return;
+        const hay = `${t.title || ""} ${t.category || ""} ${t.notes || ""}`.toLowerCase();
+        if (kws.some(k => hay.includes(k))) autoAmt += Number(t.amount || 0);
+      });
+    } else {
+      // For Financial Goal buckets, sum matching Investment Portfolio holdings' current value
+      (store.moneyInvestments || []).forEach(h => {
+        const hay = `${h.name || ""} ${h.section || ""} ${h.notes || ""}`.toLowerCase();
+        if (kws.some(k => hay.includes(k))) autoAmt += Number(h.currentValue || h.invested || 0);
+      });
+    }
+    return manualBase + autoAmt;
+  }
+
+  function renderMdTaxGoals() {
+    ensureDefaultV3Data();
+    const fy = getCurrentIndianFY();
+    const fyLbl = document.getElementById("mdFyLabel");
+    if (fyLbl) fyLbl.textContent = `(${fy.label} · Apr–Mar)`;
+    const grid = document.getElementById("mdTaxGoalsGrid");
+    if (!grid) return;
+
+    const buckets = (store.moneyBudgets || []).filter(b => b && b.kind === "tax_goal" && b.active !== false);
+    if (!buckets.length) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;padding:14px">No tax or goal buckets yet. Click <strong>+ Manage Tax &amp; Goals</strong> to add one.</div>`;
+      return;
+    }
+
+    grid.innerHTML = buckets.map(b => {
+      const target = Math.max(1, Number(b.amount || 1));
+      const achieved = calcTaxGoalProgress(b, fy);
+      const pct = Math.min(100, (achieved / target) * 100);
+      const rem = Math.max(0, target - achieved);
+      const isTax = b.taxSection && b.taxSection !== "Goal";
+      const col = pct >= 100 ? "var(--prod)" : (isTax ? "#2563eb" : "#8b5cf6");
+      return `<div class="tax-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <span class="badge ${isTax ? "b-inv" : "b-q2"}">${esc(b.taxSection || "Goal")}</span>
+          <span style="font-size:0.74rem;font-weight:800;color:${col}">${Math.round(pct)}%</span>
+        </div>
+        <div style="font-size:0.86rem;font-weight:800;color:var(--text)">${esc(b.name)}</div>
+        <div class="budget-bar"><span style="width:${pct.toFixed(1)}%;background:${col}"></span></div>
+        <div style="display:flex;justify-content:space-between;font-size:0.73rem;font-weight:700">
+          <span>${fmtMoney(achieved)}</span>
+          <span style="color:var(--muted)">of ${fmtMoney(target)}</span>
+        </div>
+        <div style="font-size:0.7rem;color:var(--muted)">${rem > 0 ? `${fmtMoney(rem)} remaining${isTax ? " before Mar 31" : " to target"}` : "✓ Target / Limit Reached!"}</div>
+      </div>`;
+    }).join("");
+  }
+
+  const taxGoalModal = document.getElementById("taxGoalModal");
+  function renderTgMgrList() {
+    const list = (store.moneyBudgets || []).filter(b => b && b.kind === "tax_goal");
+    const el = document.getElementById("tgMgrList");
+    if (!list.length) { el.innerHTML = `<div class="empty-state" style="padding:14px">No tax/goal buckets yet.</div>`; return; }
+    el.innerHTML = list.map(b => `
+      <div class="cat-mgr-row" style="grid-template-columns:1fr 95px 95px auto" data-id="${esc(b.id)}">
+        <div>
+          <strong style="font-size:0.8rem">${esc(b.name)}</strong>
+          <div style="font-size:0.68rem;color:var(--muted)">${esc(b.taxSection || "Goal")} · keys: ${esc(b.category || "manual")}</div>
+        </div>
+        <input type="text" inputmode="decimal" class="tg-target" value="${Number(b.amount || 0)}" title="Target / Limit ₹">
+        <input type="text" inputmode="decimal" class="tg-base" value="${Number(b.goalTarget || 0)}" title="Manual / Base Amount ₹">
+        <button type="button" class="btn-xs danger tg-del">✕</button>
+      </div>`).join("");
+    el.querySelectorAll(".cat-mgr-row").forEach(row => {
+      const id = row.dataset.id;
+      const item = store.moneyBudgets.find(x => x.id === id);
+      if (!item) return;
+      row.querySelector(".tg-target").addEventListener("change", e => {
+        item.amount = Math.max(0, Number(e.target.value) || 0);
+        saveMoneyBudgetsToNeon();
+        renderMdTaxGoals();
+      });
+      row.querySelector(".tg-base").addEventListener("change", e => {
+        item.goalTarget = Math.max(0, Number(e.target.value) || 0);
+        saveMoneyBudgetsToNeon();
+        renderMdTaxGoals();
+      });
+      row.querySelector(".tg-del").addEventListener("click", () => {
+        store.moneyBudgets = store.moneyBudgets.filter(x => x.id !== id);
+        saveMoneyBudgetsToNeon();
+        renderTgMgrList();
+        renderMdTaxGoals();
+      });
+    });
+  }
+
+  document.getElementById("btnManageTaxGoals").addEventListener("click", () => {
+    renderTgMgrList();
+    taxGoalModal.classList.add("open");
+  });
+  document.getElementById("btnCloseTgModal").addEventListener("click", () => taxGoalModal.classList.remove("open"));
+  document.getElementById("btnDoneTgModal").addEventListener("click", () => taxGoalModal.classList.remove("open"));
+  taxGoalModal.addEventListener("click", e => { if (e.target === taxGoalModal) taxGoalModal.classList.remove("open"); });
+  document.getElementById("btnAddTgBucket").addEventListener("click", () => {
+    const nm = document.getElementById("inpTgName").value.trim();
+    const target = Number(document.getElementById("inpTgTarget").value);
+    if (!nm || !(target > 0)) { toast("Enter a bucket name and positive target/limit."); return; }
+    store.moneyBudgets.push({
+      id: makeId("tg"),
+      kind: "tax_goal",
+      name: nm,
+      taxSection: document.getElementById("selTgSection").value || "Goal",
+      amount: target,
+      goalTarget: Math.max(0, Number(document.getElementById("inpTgManual").value) || 0),
+      category: document.getElementById("inpTgKeywords").value.trim(),
+      active: true,
+      notes: ""
+    });
+    document.getElementById("inpTgName").value = "";
+    document.getElementById("inpTgTarget").value = "";
+    document.getElementById("inpTgManual").value = "";
+    document.getElementById("inpTgKeywords").value = "";
+    saveMoneyBudgetsToNeon();
+    renderTgMgrList();
+    renderMdTaxGoals();
+    toast(`Added bucket "${nm}"!`);
+  });
 
   initApp();
 })();
