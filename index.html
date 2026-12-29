@@ -2680,42 +2680,7 @@
     color: var(--text); font-variant-numeric: tabular-nums;
   }
 
-  /* Lightweight Workout Log Card */
-  .wo-card { padding: 14px 16px; margin-bottom: 14px; }
-  .wo-ex-list { display: flex; flex-direction: column; gap: 7px; margin: 10px 0; }
-  .wo-ex-row {
-    display: grid;
-    grid-template-columns: 24px minmax(150px, 1.8fr) 68px 84px minmax(90px, 1fr) 30px;
-    gap: 7px; align-items: center;
-    padding: 7px 9px; border-radius: 10px;
-    background: var(--glass-bg-subtle); border: 1px solid var(--border);
-  }
-  .wo-ex-row.done { opacity: 0.72; border-left: 3px solid var(--prod); }
-  .wo-ex-row input[type="text"], .wo-ex-row input[type="number"] {
-    width: 100%; padding: 5px 7px; font-size: 0.78rem;
-  }
-  .wo-last-hint {
-    font-size: 0.71rem; color: var(--muted); padding: 6px 10px;
-    border-radius: 8px; background: var(--surface-2); border: 1px dashed var(--border);
-    margin-top: 8px;
-  }
-  @media (max-width: 760px) {
-    .wo-ex-row { grid-template-columns: 22px 1fr 28px; }
-    .wo-ex-row .wo-sets-wrap { grid-column: 2 / -1; display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 6px; }
-  }
 
-  /* Voice-to-Text Mic Button */
-  .btn-mic {
-    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
-  }
-  .btn-mic.listening {
-    background: var(--nprod) !important; color: #fff !important; border-color: var(--nprod) !important;
-    animation: micPulse 1.2s ease-in-out infinite;
-  }
-  @keyframes micPulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
-    50% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
-  }
 
   /* Budgets, Tax Buckets & Auto-Bills */
   .budget-grid {
@@ -2752,9 +2717,98 @@
   .ab-card.paused { opacity: 0.6; border-left-color: var(--muted); }
 
   @media (max-width: 860px) {
-    .habit-strip-card, .wo-card { padding: 11px 12px; margin-bottom: 11px; }
+    .habit-strip-card { padding: 11px 12px; margin-bottom: 11px; }
     .habit-chip { padding: 5px 9px; font-size: 0.72rem; }
     .focus-timer-bar { width: 100%; justify-content: space-between; }
+  }
+
+  /* ==================== 360° ALL-DATA DASHBOARD & HABIT ANALYTICS ==================== */
+  .d360-banner {
+    background: linear-gradient(135deg, #0f2547 0%, #1a3d7a 52%, #134e6f 100%);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 18px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 28px -6px rgba(15, 37, 71, 0.26);
+  }
+  [data-theme="dark"] .d360-banner {
+    background: linear-gradient(135deg, #0d1d3a 0%, #153161 52%, #0e3d59 100%);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+  .d360-hdr {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+  }
+  .d360-grid {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px;
+  }
+  @media (max-width: 1180px) { .d360-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .d360-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .d360-tile {
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 13px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: background .14s ease, transform .14s ease;
+    text-align: left;
+    color: #fff;
+  }
+  .d360-tile:hover { background: rgba(255, 255, 255, 0.18); transform: translateY(-1px); }
+  .d360-lbl { font-size: 0.64rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; opacity: 0.84; }
+  .d360-val { font-size: 1.15rem; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .d360-sub { font-size: 0.69rem; opacity: 0.84; margin-top: 3px; line-height: 1.3; }
+
+  .hab-dash-grid {
+    display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; align-items: start;
+  }
+  @media (max-width: 960px) { .hab-dash-grid { grid-template-columns: 1fr; } }
+  .hab-bar-list { display: flex; flex-direction: column; gap: 8px; }
+  .hab-stat-row {
+    background: var(--glass-bg-subtle); border: 1px solid var(--border);
+    border-radius: 11px; padding: 9px 11px;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .hab-stat-top {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 0.8rem;
+  }
+  .hab-corr-strip {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+    margin-top: 10px;
+  }
+  @media (max-width: 600px) { .hab-corr-strip { grid-template-columns: 1fr; } }
+  .hab-corr-box {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 10px;
+  }
+  .hab-corr-lbl { font-size: 0.64rem; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+  .hab-corr-val { font-size: 0.94rem; font-weight: 800; margin-top: 2px; color: var(--text); }
+  .hab-corr-sub { font-size: 0.68rem; color: var(--muted); margin-top: 1px; }
+
+  .dash-mini-list { display: flex; flex-direction: column; gap: 7px; }
+  .dash-mini-item {
+    background: var(--glass-bg-subtle); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 11px;
+    display: flex; flex-direction: column; gap: 4px;
+    font-size: 0.79rem;
+  }
+  .dash-mini-item.clickable { cursor: pointer; }
+  .dash-mini-item.clickable:hover { border-color: rgba(37, 99, 235, 0.35); background: var(--glass-bg-hover); }
+  .dash-mini-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .td-hab-card {
+    border-left: 4px solid #10b981;
+    padding: 13px 16px;
+    margin-bottom: 16px;
+  }
+  .td-hab-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+  .td-hab-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    font-size: 0.74rem; font-weight: 700;
   }
 </style>
 </head>
@@ -2902,45 +2956,11 @@
       <div class="slot-list" id="dailySlotList"></div>
     </div>
 
-    <!-- Lightweight Workout & Mobility Log (Collapsible) -->
-    <div class="card wo-card" id="dailyWorkoutCard">
-      <div class="card-hdr" style="margin-bottom:0">
-        <div>
-          <div class="card-title" style="font-size:0.92rem">💪 Workout &amp; Mobility Log <span id="woSummaryBadge" style="font-size:0.74rem;font-weight:700;color:var(--muted)"></span></div>
-          <div class="card-sub">Track sets, reps &amp; progression, then log the finished session straight into your 30-min schedule</div>
-        </div>
-        <div class="controls">
-          <button type="button" class="btn-xs" id="btnToggleWorkout">Log Workout ▾</button>
-        </div>
-      </div>
-      <div id="woBodyWrap" style="display:none;margin-top:11px;padding-top:10px;border-top:1px solid var(--border)">
-        <div class="controls" style="margin-bottom:8px">
-          <select id="selWoPreset" style="font-size:0.78rem">
-            <option value="Day 1: Push & Quads">Day 1: Push &amp; Quads</option>
-            <option value="Day 2: Back & Glutes">Day 2: Back &amp; Glutes</option>
-            <option value="Day 3: Power & Core">Day 3: Power &amp; Core</option>
-            <option value="Mobility & Stretch">Mobility &amp; Stretch</option>
-            <option value="Custom Session">Custom Session</option>
-          </select>
-          <button type="button" class="btn-xs" id="btnWoLoadPreset">Load Preset</button>
-          <button type="button" class="btn-xs" id="btnWoAddEx">+ Add Exercise</button>
-          <select id="selWoSlot" title="Schedule time slot" style="font-size:0.76rem;margin-left:auto"></select>
-          <button type="button" class="btn-xs primary" id="btnWoLogToSched" title="Auto-fills your 30-min schedule as Health & Fitness (Q2, High Energy, Productive)">+ Log to Schedule</button>
-        </div>
-        <div class="wo-ex-list" id="woExList"></div>
-        <div class="controls" style="margin-top:8px">
-          <input type="text" id="inpWoNotes" placeholder="Session notes (e.g., Indoor bedroom, AQI safe, felt strong)..." style="flex:1;min-width:180px">
-          <button type="button" class="btn btn-primary" id="btnWoSave">Save Workout</button>
-        </div>
-        <div class="wo-last-hint" id="woLastHint" style="display:none"></div>
-      </div>
-    </div>
-
     <div class="card">
       <div class="card-hdr">
         <div>
           <div class="card-title">End-of-Day Reflection</div>
-          <div class="card-sub">Type or tap 🎙 Speak for hands-free voice-to-text reflection (saved with your daily log)</div>
+          <div class="card-sub">Saved alongside your daily log to track what mix of tasks makes you happiest</div>
         </div>
       </div>
       <div class="ref-row">
@@ -2951,7 +2971,6 @@
           <button class="pill active" data-val="">Clear</button>
         </div>
         <input type="text" id="refTakeaway" placeholder="Why did you feel this way? / Key takeaway for tomorrow...">
-        <button type="button" class="btn btn-mic" id="btnVoiceRef" title="Dictate your evening reflection using your microphone">🎙 Speak</button>
         <button class="btn btn-primary" id="btnSaveDayBottom">Save Day</button>
       </div>
     </div>
@@ -3065,6 +3084,17 @@
       <div class="active-chips" id="activeChips" style="width:100%"></div>
     </div>
 
+    <!-- 360° All-Data Command Strip (Habits · Sleep · Plan Execution · Goals · Wealth · Action Alerts) -->
+    <div class="d360-banner" id="dash360Banner">
+      <div class="d360-hdr">
+        <div>
+          <div style="font-size:1.0rem;font-weight:800;letter-spacing:-0.015em">360° Life Command Overview</div>
+          <div style="font-size:0.73rem;opacity:0.86;margin-top:1px" id="dash360Sub">Unified visibility across Time, Daily Habits, Sleep, Goals, Recurring Plans &amp; Wealth · Tap any tile to open</div>
+        </div>
+      </div>
+      <div class="d360-grid" id="dash360Grid"></div>
+    </div>
+
     <div class="kpi-grid" id="kpiGrid"></div>
 
     <div class="grid-hero">
@@ -3156,8 +3186,89 @@
       </div>
     </div>
 
+    <!-- Daily Habits & Supplements Analytics Card -->
+    <div class="card" id="dashHabitsCard">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title">✓ Daily Habits &amp; Supplements Analytics</div>
+          <div class="card-sub" id="dashHabitsSub">Consistency %, streaks, daily adherence trend, and correlation with Productivity &amp; Happiness</div>
+        </div>
+        <div class="controls">
+          <div class="pill-group" id="dashHabRange">
+            <button type="button" class="pill" data-val="7">7 Days</button>
+            <button type="button" class="pill active" data-val="30">30 Days</button>
+            <button type="button" class="pill" data-val="filtered">Filtered Period</button>
+          </div>
+          <button type="button" class="btn-xs primary" id="btnDashOpenHabits">Check Today →</button>
+        </div>
+      </div>
+      <div class="hab-dash-grid">
+        <div>
+          <div style="font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:7px">Per-Habit Consistency &amp; Streaks</div>
+          <div class="hab-bar-list" id="dashHabBars"></div>
+        </div>
+        <div>
+          <div style="font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:7px" id="dashHabChartLbl">Daily Habit Completion Trend (%)</div>
+          <div class="chart-wrap" id="dashHabTrendChart"></div>
+          <div class="hab-corr-strip" id="dashHabCorrStrip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- All-Data Cross-Visibility Row 1: Category Time Distribution + Plan vs Actual & Reflections -->
+    <div class="grid-2">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-hdr">
+          <div>
+            <div class="card-title">Time by Category (Click to Filter)</div>
+            <div class="card-sub" id="dashCatSub">Avg hrs/day, total hours &amp; productivity % across all logged categories</div>
+          </div>
+        </div>
+        <div class="bar-list" id="dashCatBars"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <div class="card-hdr">
+          <div>
+            <div class="card-title" id="dashPlanRefTitle">Plan vs. Actual &amp; Recent Reflections</div>
+            <div class="card-sub" id="dashPlanRefSub">How closely actual logs match your weekly &amp; recurring plans, plus latest takeaways</div>
+          </div>
+          <div class="pill-group" id="dashPlanRefTab">
+            <button type="button" class="pill active" data-val="plan">Plan &amp; Recurring</button>
+            <button type="button" class="pill" data-val="reflections">Reflections</button>
+          </div>
+        </div>
+        <div id="dashPlanRefBody"></div>
+      </div>
+    </div>
+
+    <!-- All-Data Cross-Visibility Row 2: Active Goals Progress + Wealth, Budgets & Tax Digest -->
+    <div class="grid-2" style="margin-top:16px">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-hdr">
+          <div>
+            <div class="card-title">🎯 Active Goals &amp; Chunk Progress</div>
+            <div class="card-sub" id="dashGoalsSub">Live progress across your goals, weekly milestones &amp; daily chunks</div>
+          </div>
+          <button type="button" class="btn-xs primary" id="btnDashOpenGoals">Open Goals →</button>
+        </div>
+        <div class="dash-mini-list" id="dashGoalsList"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <div class="card-hdr">
+          <div>
+            <div class="card-title">💰 Wealth, Budgets &amp; Tax Snapshot</div>
+            <div class="card-sub" id="dashWealthSub">Live balances, credit utilization, monthly budgets, pending approvals &amp; FY tax limits</div>
+          </div>
+          <button type="button" class="btn-xs primary" id="btnDashOpenWealth">Open Wealth →</button>
+        </div>
+        <div id="dashWealthDigest"></div>
+      </div>
+    </div>
+
     <!-- Monthly & Yearly Benchmark Comparison Card -->
-    <div class="card" id="cmpCard">
+    <div class="card" id="cmpCard" style="margin-top:16px">
       <div class="card-hdr">
         <div>
           <div class="card-title">Monthly &amp; Yearly Comparison (Daily Averages)</div>
@@ -3308,6 +3419,18 @@
           <div id="tdSleepWeekChart"></div>
         </div>
       </div>
+    </div>
+
+    <!-- Period-Synced Daily Habits & Supplements Summary -->
+    <div class="card td-hab-card" id="tdHabitsCard">
+      <div class="card-hdr" style="margin-bottom:4px">
+        <div>
+          <div class="card-title" style="font-size:0.94rem">✓ Daily Habits &amp; Supplements <span id="tdHabPeriodLbl" style="font-size:0.75rem;font-weight:700;color:var(--muted)"></span></div>
+          <div class="card-sub" id="tdHabSub">Adherence across your selected period</div>
+        </div>
+        <span id="tdHabRateBadge" class="badge b-q0">—</span>
+      </div>
+      <div class="td-hab-chips" id="tdHabChips"></div>
     </div>
 
     <!-- Interactive Charts Row: Category Donut + Daily/Weekly/Monthly Trend -->
@@ -7469,10 +7592,6 @@
             moneyInvestments: store.moneyInvestments,
             moneyPending: store.moneyPending || [],
             recurringPlans: store.recurringPlans || [],
-      habitDefs: store.habitDefs || [],
-      habitLogs: store.habitLogs || {},
-      moneyBudgets: store.moneyBudgets || [],
-      netWorthSnapshots: store.netWorthSnapshots || {},
             habitDefs: store.habitDefs || [],
             moneyBudgets: store.moneyBudgets || [],
             netWorthSnapshots: store.netWorthSnapshots || {},
@@ -7577,6 +7696,8 @@
     dashHideSleep: false,
     hmMode: "prod",
     sideTab: "energy",
+    habRange: "30",
+    planRefTab: "plan",
     category: "all",
     tvMode: "bycat",
     hideRoutine: false
@@ -8234,7 +8355,6 @@
     renderDailyGoalBanner();
     renderDailyRecurringBanner();
     if (typeof renderDailyHabits === "function") renderDailyHabits();
-    if (typeof renderDailyWorkout === "function") renderDailyWorkout();
     updateDailySummaryPill();
     const catNames = getCategoryNames();
 
@@ -9503,6 +9623,11 @@
     renderTrend(recs);
     renderHeatmap(recsNoS);
     renderSidePanel(recs);
+    if (typeof renderDash360Banner === "function") renderDash360Banner(recs);
+    if (typeof renderDashHabitsAnalytics === "function") renderDashHabitsAnalytics();
+    if (typeof renderDashCategoryBreakdown === "function") renderDashCategoryBreakdown(recs);
+    if (typeof renderDashPlanAndReflections === "function") renderDashPlanAndReflections(recs);
+    if (typeof renderDashGoalsAndWealth === "function") renderDashGoalsAndWealth();
     renderBenchmarkCard();
   }
 
@@ -9646,6 +9771,21 @@
       const slDates = Object.keys(sleepMap);
       const slTot = slDates.reduce((s, d) => s + sleepMap[d], 0);
       stats.trueAvgSleep = slDates.length ? slTot / slDates.length : null;
+      const actHabIds = (store.habitDefs || []).filter(h => h && h.active !== false).map(h => h.id);
+      let hDays = 0, hPctSum = 0;
+      if (actHabIds.length) {
+        Object.entries(store.habitLogs || {}).forEach(([hdt, hlog]) => {
+          if (!hdt || !hdt.startsWith(pk + "-") || !hlog || !Array.isArray(hlog.checks) || !hlog.checks.length) return;
+          const hdi = parseDateInfo(hdt);
+          if (ui.dayType === "wd" && hdi.isWeekend) return;
+          if (ui.dayType === "we" && !hdi.isWeekend) return;
+          const done = actHabIds.filter(id => hlog.checks.includes(id)).length;
+          hDays++;
+          hPctSum += (done / actHabIds.length) * 100;
+        });
+      }
+      stats.habitPct = hDays > 0 ? (hPctSum / hDays) : null;
+      stats.habitDays = hDays;
       const lbl = gran === "yearly" ? pk : `${MONTH_NAMES[Number(pk.slice(5)) - 1]} ${pk.slice(0, 4)}`;
       return { key: pk, lbl, stats };
     });
@@ -9677,6 +9817,8 @@
       const ov = computeMetrics(allRecs);
       const allSleepDays = rows.filter(r => r.stats.trueAvgSleep !== null);
       const ovSleep = allSleepDays.length ? (allSleepDays.reduce((s, r) => s + r.stats.trueAvgSleep, 0) / allSleepDays.length) : null;
+      const allHabPeriods = rows.filter(r => r.stats.habitPct !== null && r.stats.habitPct !== undefined);
+      const ovHabPct = allHabPeriods.length ? (allHabPeriods.reduce((s, r) => s + r.stats.habitPct, 0) / allHabPeriods.length) : null;
 
       // Display newest period first for easy scanning, while computing deltas against chronologically previous period
       const displayRows = [...rows].reverse();
@@ -9701,6 +9843,7 @@
           <th style="color:var(--q3)">Q3 (YN) h/d</th>
           <th style="color:var(--q4)">Q4 (NN) h/d</th>
           <th>Sleep h/d</th>
+          <th style="color:var(--prod)">Habits %</th>
           <th>Happy %</th>
         </tr></thead>
         <tbody>
@@ -9720,6 +9863,7 @@
               <td>${s.avgQ.q3.toFixed(2)}</td>
               <td>${s.avgQ.q4.toFixed(2)}</td>
               <td>${s.trueAvgSleep !== null ? s.trueAvgSleep.toFixed(1) + "h" : "—"}</td>
+              <td>${s.habitPct !== null && s.habitPct !== undefined ? ("<strong>" + Math.round(s.habitPct) + "%</strong> <span style=\"font-size:0.67rem;color:var(--muted)\">(" + s.habitDays + "d)</span>") : "—"}</td>
               <td>${s.happyPct !== null ? Math.round(s.happyPct) + "%" : "—"}</td>
             </tr>`;
           }).join("")}
@@ -9735,6 +9879,7 @@
           <td>${ov.avgQ.q3.toFixed(2)}</td>
           <td>${ov.avgQ.q4.toFixed(2)}</td>
           <td>${ovSleep !== null ? ovSleep.toFixed(1) + "h" : "—"}</td>
+          <td>${ovHabPct !== null ? Math.round(ovHabPct) + "%" : "—"}</td>
           <td>${ov.happyPct !== null ? Math.round(ov.happyPct) + "%" : "—"}</td>
         </tr></tfoot>
       </table></div>`;
@@ -9776,6 +9921,7 @@
         { lbl: "Q3: Delegate (YN) / Day", vA: a.avgQ.q3.toFixed(2)+"h", vB: b.avgQ.q3.toFixed(2)+"h", delta: fmtDelta(b.avgQ.q3, a.avgQ.q3, "h", true), sub: `Lower is usually better` },
         { lbl: "Q4: Eliminate (NN) / Day", vA: a.avgQ.q4.toFixed(2)+"h", vB: b.avgQ.q4.toFixed(2)+"h", delta: fmtDelta(b.avgQ.q4, a.avgQ.q4, "h", true), sub: `Lower means fewer leaks` },
         { lbl: "Avg Sleep / Night", vA: a.trueAvgSleep !== null ? a.trueAvgSleep.toFixed(1)+"h" : "—", vB: b.trueAvgSleep !== null ? b.trueAvgSleep.toFixed(1)+"h" : "—", delta: fmtDelta(b.trueAvgSleep, a.trueAvgSleep, "h"), sub: `Logged days: ${a.days}d → ${b.days}d` },
+        { lbl: "Daily Habits Consistency", vA: a.habitPct !== null && a.habitPct !== undefined ? Math.round(a.habitPct)+"%" : "—", vB: b.habitPct !== null && b.habitPct !== undefined ? Math.round(b.habitPct)+"%" : "—", delta: fmtDelta(b.habitPct, a.habitPct, "%"), sub: `Habit days: ${a.habitDays || 0}d → ${b.habitDays || 0}d` },
         { lbl: "Happy Days %", vA: a.happyPct !== null ? Math.round(a.happyPct)+"%" : "—", vB: b.happyPct !== null ? Math.round(b.happyPct)+"%" : "—", delta: fmtDelta(b.happyPct, a.happyPct, "%"), sub: `Reflections: ${a.hTot}d → ${b.hTot}d` }
       ];
 
@@ -10291,6 +10437,7 @@
 
     // 2c. Dedicated Sleep Tracker Block
     renderTdSleepBlock();
+    if (typeof renderTdHabitsCard === "function") renderTdHabitsCard();
 
     // 3. Category Breakdown Donut + Switchable Bars (Avg/Day, Total, Prod %)
     renderTdCategoryChart(recsAllCats, totAllCatHrs);
@@ -17188,35 +17335,6 @@
     { id: "hab_mobility", name: "Mobility / Stretch", group: "Health", color: "#14b8a6", active: true, sortOrder: 6 }
   ];
 
-  const WORKOUT_PRESETS = {
-    "Day 1: Push & Quads": [
-      { name: "Archer Push-Up (or Push-Ups)", sets: 3, reps: "10-12", load: "Bodyweight", done: false },
-      { name: "Hindu / Pike Push-Up", sets: 3, reps: "10-12", load: "Bodyweight", done: false },
-      { name: "Reverse Lunges", sets: 3, reps: "12/leg", load: "Bodyweight", done: false },
-      { name: "Bulgarian Split / Tempo Squat", sets: 3, reps: "12-15", load: "Bodyweight", done: false }
-    ],
-    "Day 2: Back & Glutes": [
-      { name: "Reverse Snow Angels", sets: 3, reps: "15", load: "Bodyweight", done: false },
-      { name: "Bird Dog (Controlled Hold)", sets: 3, reps: "12/side", load: "Bodyweight", done: false },
-      { name: "Glute Bridge March", sets: 3, reps: "16", load: "Bodyweight", done: false },
-      { name: "Band / Towel Rows", sets: 3, reps: "12-15", load: "Band", done: false }
-    ],
-    "Day 3: Power & Core": [
-      { name: "Bear Crawl", sets: 3, reps: "40 sec", load: "Bodyweight", done: false },
-      { name: "V-Ups / Hollow Hold", sets: 3, reps: "12-15", load: "Bodyweight", done: false },
-      { name: "Commando Plank", sets: 3, reps: "12", load: "Bodyweight", done: false },
-      { name: "Mountain Climbers Finisher", sets: 2, reps: "45 sec", load: "Bodyweight", done: false }
-    ],
-    "Mobility & Stretch": [
-      { name: "Thoracic Openers & Cat-Cow", sets: 2, reps: "10", load: "Mobility", done: false },
-      { name: "90/90 Hip Switches", sets: 2, reps: "10/side", load: "Mobility", done: false },
-      { name: "Deep Squat & Hamstring Stretch", sets: 2, reps: "60 sec", load: "Mobility", done: false }
-    ],
-    "Custom Session": [
-      { name: "", sets: 3, reps: "10", load: "", done: false }
-    ]
-  };
-
   const DEFAULT_TAX_GOALS = [
     { id: "tg_80c", kind: "tax_goal", name: "Section 80C (PPF / SSY / EPF / ELSS)", taxSection: "80C", amount: 150000, goalTarget: 0, category: "ppf,ssy,sukanya,epf,vpf,elss,tax saver", active: true, notes: "FY Tax Deduction Cap ₹1.5L" },
     { id: "tg_80ccd", kind: "tax_goal", name: "Section 80CCD(1B) — NPS", taxSection: "80CCD(1B)", amount: 50000, goalTarget: 0, category: "nps", active: true, notes: "Additional NPS Deduction ₹50k" },
@@ -17723,224 +17841,6 @@
     updateFtDisplay();
   });
   document.getElementById("btnFtLog").addEventListener("click", logFocusToCurrentSlot);
-
-  // ============================================================================
-  // 1C. LIGHTWEIGHT WORKOUT LOG + PROGRESSION HINT + AUTO-LOG TO SCHEDULE
-  // ============================================================================
-  let _woOpen = false;
-  let _woDraft = { split: "Day 1: Push & Quads", exercises: [], notes: "" };
-
-  // Populate Workout schedule time slot selector (default 04:00 PM)
-  const selWoSlot = document.getElementById("selWoSlot");
-  if (selWoSlot) {
-    SLOTS.forEach((sl, idx) => {
-      const o = document.createElement("option");
-      o.value = String(idx);
-      o.textContent = "Slot: " + sl.split(" - ")[0];
-      selWoSlot.appendChild(o);
-    });
-    selWoSlot.value = "24"; // 04:00 PM
-  }
-
-  function findPreviousWorkout(splitName, beforeDate) {
-    const dates = Object.keys(store.habitLogs || {}).filter(d => d < beforeDate).sort().reverse();
-    for (const d of dates) {
-      const w = store.habitLogs[d] && store.habitLogs[d].workout;
-      if (w && w.exercises && w.exercises.length && (!splitName || w.split === splitName)) {
-        return { date: d, workout: w };
-      }
-    }
-    return null;
-  }
-
-  function renderWorkoutRows() {
-    const listEl = document.getElementById("woExList");
-    if (!listEl) return;
-    if (!_woDraft.exercises || !_woDraft.exercises.length) {
-      listEl.innerHTML = `<div style="font-size:0.76rem;color:var(--muted);padding:6px 2px">Pick a split above and click <strong>Load Preset</strong> or <strong>+ Add Exercise</strong>.</div>`;
-    } else {
-      listEl.innerHTML = _woDraft.exercises.map((ex, i) => `
-        <div class="wo-ex-row ${ex.done ? "done" : ""}" data-i="${i}">
-          <input type="checkbox" class="dy-check wo-chk" ${ex.done ? "checked" : ""}>
-          <input type="text" class="wo-name" value="${esc(ex.name)}" placeholder="Exercise name">
-          <div class="wo-sets-wrap" style="display:contents">
-            <input type="number" class="wo-sets" value="${esc(ex.sets)}" min="1" max="20" placeholder="Sets" title="Sets">
-            <input type="text" class="wo-reps" value="${esc(ex.reps)}" placeholder="Reps" title="Reps / Time">
-            <input type="text" class="wo-load" value="${esc(ex.load)}" placeholder="Weight / Cue" title="Load / Notes">
-          </div>
-          <button type="button" class="btn-xs danger wo-rm" title="Remove">✕</button>
-        </div>`).join("");
-      listEl.querySelectorAll(".wo-ex-row").forEach(row => {
-        const i = Number(row.dataset.i);
-        row.querySelector(".wo-chk").addEventListener("change", e => {
-          _woDraft.exercises[i].done = e.target.checked;
-          row.classList.toggle("done", e.target.checked);
-        });
-        row.querySelector(".wo-name").addEventListener("input", e => { _woDraft.exercises[i].name = e.target.value; });
-        row.querySelector(".wo-sets").addEventListener("input", e => { _woDraft.exercises[i].sets = Number(e.target.value || 0); });
-        row.querySelector(".wo-reps").addEventListener("input", e => { _woDraft.exercises[i].reps = e.target.value; });
-        row.querySelector(".wo-load").addEventListener("input", e => { _woDraft.exercises[i].load = e.target.value; });
-        row.querySelector(".wo-rm").addEventListener("click", () => {
-          _woDraft.exercises.splice(i, 1);
-          renderWorkoutRows();
-        });
-      });
-    }
-
-    const hintEl = document.getElementById("woLastHint");
-    const prev = findPreviousWorkout(_woDraft.split, ui.dailyDate);
-    if (hintEl) {
-      if (prev) {
-        const summary = prev.workout.exercises.slice(0, 4).map(e => `${e.name}: ${e.sets}×${e.reps}${e.load ? " (" + e.load + ")" : ""}`).join(" · ");
-        hintEl.style.display = "block";
-        hintEl.innerHTML = `<strong>Last ${esc(prev.workout.split)} (${prev.date}):</strong> ${esc(summary)}`;
-      } else {
-        hintEl.style.display = "none";
-      }
-    }
-  }
-
-  function renderDailyWorkout() {
-    const dt = ui.dailyDate;
-    const saved = store.habitLogs[dt] && store.habitLogs[dt].workout;
-    const badge = document.getElementById("woSummaryBadge");
-    if (saved && saved.exercises && saved.exercises.length) {
-      _woDraft = {
-        split: saved.split || "Custom Session",
-        exercises: saved.exercises.map(e => Object.assign({}, e)),
-        notes: saved.notes || ""
-      };
-      const doneCnt = saved.exercises.filter(e => e.done).length;
-      if (badge) badge.textContent = `· ${saved.split} (${doneCnt}/${saved.exercises.length} done)`;
-    } else {
-      const defSplit = document.getElementById("selWoPreset") ? document.getElementById("selWoPreset").value : "Day 1: Push & Quads";
-      _woDraft = { split: defSplit, exercises: [], notes: "" };
-      if (badge) badge.textContent = "";
-    }
-    const sel = document.getElementById("selWoPreset");
-    if (sel && WORKOUT_PRESETS[_woDraft.split]) sel.value = _woDraft.split;
-    const nInp = document.getElementById("inpWoNotes");
-    if (nInp) nInp.value = _woDraft.notes || "";
-    const wrap = document.getElementById("woBodyWrap");
-    const btn = document.getElementById("btnToggleWorkout");
-    if (wrap) wrap.style.display = _woOpen ? "block" : "none";
-    if (btn) btn.textContent = _woOpen ? "Hide Workout ▴" : (saved && saved.exercises && saved.exercises.length ? "View / Edit Workout ▾" : "Log Workout ▾");
-    if (_woOpen) renderWorkoutRows();
-  }
-
-  document.getElementById("btnToggleWorkout").addEventListener("click", () => {
-    _woOpen = !_woOpen;
-    if (_woOpen && !_woDraft.exercises.length) {
-      const preset = WORKOUT_PRESETS[_woDraft.split] || WORKOUT_PRESETS["Day 1: Push & Quads"];
-      _woDraft.exercises = preset.map(e => Object.assign({}, e));
-    }
-    renderDailyWorkout();
-  });
-  document.getElementById("btnWoLoadPreset").addEventListener("click", () => {
-    const sp = document.getElementById("selWoPreset").value;
-    _woDraft.split = sp;
-    _woDraft.exercises = (WORKOUT_PRESETS[sp] || WORKOUT_PRESETS["Custom Session"]).map(e => Object.assign({}, e));
-    renderWorkoutRows();
-  });
-  document.getElementById("btnWoAddEx").addEventListener("click", () => {
-    _woDraft.exercises.push({ name: "", sets: 3, reps: "12", load: "", done: false });
-    renderWorkoutRows();
-  });
-  document.getElementById("btnWoSave").addEventListener("click", async () => {
-    const dt = ui.dailyDate;
-    const cleaned = (_woDraft.exercises || []).filter(e => e && e.name && e.name.trim());
-    if (!store.habitLogs[dt]) store.habitLogs[dt] = { checks: [], workout: null };
-    store.habitLogs[dt].workout = cleaned.length
-      ? { split: document.getElementById("selWoPreset").value, exercises: cleaned, notes: document.getElementById("inpWoNotes").value.trim() }
-      : null;
-    renderDailyWorkout();
-    await saveHabitDayToNeon(dt);
-    toast(cleaned.length ? `Saved workout (${cleaned.length} exercises) for ${dt}!` : "Cleared workout log.");
-  });
-  document.getElementById("btnWoLogToSched").addEventListener("click", async () => {
-    const dt = ui.dailyDate;
-    const startIdx = Math.max(0, Math.min(46, Number(document.getElementById("selWoSlot").value || 24)));
-    const split = document.getElementById("selWoPreset").value || "Workout";
-    const taskTitle = `Workout — ${split}`;
-    for (let i = startIdx; i <= Math.min(47, startIdx + 1); i++) {
-      const entry = getOrInitEntry(dt, SLOTS[i]);
-      entry.actual = taskTitle;
-      entry.category = "Health & Fitness";
-      entry.urgent = "N";
-      entry.important = "Y";
-      entry.energy = "High";
-      entry.prod = "Productive";
-    }
-    markDailyDirty(true);
-    // Also save workout log if exercises present
-    const cleaned = (_woDraft.exercises || []).filter(e => e && e.name && e.name.trim());
-    if (cleaned.length) {
-      if (!store.habitLogs[dt]) store.habitLogs[dt] = { checks: [], workout: null };
-      store.habitLogs[dt].workout = { split, exercises: cleaned, notes: document.getElementById("inpWoNotes").value.trim() };
-      saveHabitDayToNeon(dt);
-    }
-    renderDaily();
-    toast(`Logged 1.0 hr "${taskTitle}" into ${SLOTS[startIdx].split(" - ")[0]} — click Save Day!`);
-  });
-
-  // ============================================================================
-  // 1D. VOICE-TO-TEXT EVENING REFLECTION (NATIVE WEB SPEECH API)
-  // ============================================================================
-  let _speechRec = null;
-  let _speechActive = false;
-  const _btnVoiceRef = document.getElementById("btnVoiceRef");
-  if (_btnVoiceRef) {
-    _btnVoiceRef.addEventListener("click", () => {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        toast("Voice dictation is not supported in this browser — try Chrome or Safari.");
-        return;
-      }
-      if (_speechActive && _speechRec) {
-        try { _speechRec.stop(); } catch (e) {}
-        return;
-      }
-      try {
-        _speechRec = new SR();
-        _speechRec.lang = "en-IN";
-        _speechRec.interimResults = false;
-        _speechRec.continuous = false;
-        _speechRec.onstart = () => {
-          _speechActive = true;
-          _btnVoiceRef.classList.add("listening");
-          _btnVoiceRef.textContent = "⏹ Stop";
-          toast("Listening... speak your reflection.");
-        };
-        _speechRec.onresult = ev => {
-          let transcript = "";
-          for (let i = ev.resultIndex; i < ev.results.length; i++) {
-            if (ev.results[i].isFinal) transcript += ev.results[i][0].transcript;
-          }
-          transcript = transcript.trim();
-          if (transcript) {
-            const inp = document.getElementById("refTakeaway");
-            const cur = inp.value.trim();
-            inp.value = cur ? (cur + (/[.!?]$/.test(cur) ? " " : ". ") + transcript) : transcript;
-            if (!store.reflections[ui.dailyDate]) store.reflections[ui.dailyDate] = { happy: "", takeaway: "" };
-            store.reflections[ui.dailyDate].takeaway = inp.value;
-            markDailyDirty(true);
-            toast("Added voice reflection — click Save Day!");
-          }
-        };
-        _speechRec.onerror = ev => {
-          toast("Voice input notice: " + (ev && ev.error ? ev.error : "could not hear speech"));
-        };
-        _speechRec.onend = () => {
-          _speechActive = false;
-          _btnVoiceRef.classList.remove("listening");
-          _btnVoiceRef.textContent = "🎙 Speak";
-        };
-        _speechRec.start();
-      } catch (e) {
-        toast("Could not start microphone: " + e.message);
-      }
-    });
-  }
 
   // ============================================================================
   // 2A. HISTORICAL NET WORTH CHART (MONTHLY SNAPSHOTS)
@@ -18584,6 +18484,706 @@
     renderMdTaxGoals();
     toast(`Added bucket "${nm}"!`);
   });
+
+
+  // ============================================================================
+  // 360° ALL-DATA DASHBOARD & DAILY HABITS ANALYTICS ENGINE
+  // ============================================================================
+  function switchAppView(viewName, moneySubView) {
+    ui.view = viewName;
+    if (viewName === "money" && moneySubView) moneyState.subView = moneySubView;
+    document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.view === viewName));
+    updateNavLens(false);
+    document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + viewName));
+    renderCurrentView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function calcBestHabitStreak(habitId) {
+    const dates = Object.keys(store.habitLogs || {})
+      .filter(d => store.habitLogs[d] && Array.isArray(store.habitLogs[d].checks) && store.habitLogs[d].checks.includes(habitId))
+      .sort();
+    if (!dates.length) return 0;
+    let best = 1, cur = 1;
+    for (let i = 1; i < dates.length; i++) {
+      if (addDays(dates[i - 1], 1) === dates[i]) { cur++; if (cur > best) best = cur; }
+      else cur = 1;
+    }
+    return best;
+  }
+
+  function getHabitWindowDates(mode) {
+    const td = todayStr();
+    if (mode === "7" || mode === "30") {
+      const n = Number(mode);
+      const out = [];
+      for (let i = n - 1; i >= 0; i--) out.push(addDays(td, -i));
+      return out;
+    }
+    const allDates = new Set();
+    Object.keys(store.habitLogs || {}).forEach(d => { if (/^\d{4}-\d{2}-\d{2}$/.test(d)) allDates.add(d); });
+    Object.values(store.logsMap || {}).forEach(r => { if (r && r.date) allDates.add(r.date); });
+    allDates.add(td);
+    return [...allDates].filter(d => {
+      const di = parseDateInfo(d);
+      if (ui.year !== "all" && di.year !== Number(ui.year)) return false;
+      if (ui.quarter !== "all" && di.quarter !== Number(ui.quarter)) return false;
+      if (ui.month !== "all" && di.month !== Number(ui.month)) return false;
+      if (ui.dayType === "wd" && di.isWeekend) return false;
+      if (ui.dayType === "we" && !di.isWeekend) return false;
+      return d <= td;
+    }).sort();
+  }
+
+  function renderDash360Banner(recs) {
+    ensureDefaultV3Data();
+    const grid = document.getElementById("dash360Grid");
+    if (!grid) return;
+
+    const td = todayStr();
+    const curYm = td.slice(0, 7);
+
+    const activeHabits = (store.habitDefs || []).filter(h => h && h.active !== false);
+    const todayLog = store.habitLogs[td] || { checks: [] };
+    const todayDone = activeHabits.filter(h => (todayLog.checks || []).includes(h.id)).length;
+    const overallStreak = calcOverallHabitStreak(td);
+    const last30 = getHabitWindowDates("30");
+    let hLoggedDays = 0, hPctSum = 0;
+    if (activeHabits.length) {
+      last30.forEach(d => {
+        const hl = store.habitLogs[d];
+        if (hl && Array.isArray(hl.checks) && hl.checks.length) {
+          hLoggedDays++;
+          hPctSum += (activeHabits.filter(h => hl.checks.includes(h.id)).length / activeHabits.length) * 100;
+        }
+      });
+    }
+    const avg30Hab = hLoggedDays > 0 ? Math.round(hPctSum / hLoggedDays) : null;
+
+    const sleepByDay = {};
+    filterLogs({ includeSleep: true }).forEach(r => {
+      if (isSleepRecord(r)) sleepByDay[r.date] = (sleepByDay[r.date] || 0) + (r.hours || 0.5);
+    });
+    const slDates = Object.keys(sleepByDay);
+    const avgSleep = slDates.length ? (slDates.reduce((s, d) => s + sleepByDay[d], 0) / slDates.length) : null;
+    const goalSl = typeof sleepGoalHrs === "number" ? sleepGoalHrs : 7.5;
+
+    let plannedSlots = 0, executedPlanned = 0;
+    recs.forEach(r => {
+      if (r.planned && r.planned.trim()) {
+        plannedSlots++;
+        if (r.actual || r.prod || r.energy || r.category) executedPlanned++;
+      }
+    });
+    const execPct = plannedSlots > 0 ? Math.round(executedPlanned / plannedSlots * 100) : null;
+    const activeRecCount = (store.recurringPlans || []).filter(p => p && p.active !== false).length;
+
+    const activeGoals = (store.goals || []).filter(g => g && g.status !== "Completed" && g.status !== "Paused");
+    let totChunks = 0, doneChunks = 0, overdueChunks = 0, todayChunks = 0;
+    activeGoals.forEach(g => {
+      (g.weeklyChunks || []).forEach(wk => {
+        (wk.dailyChunks || []).forEach(dc => {
+          totChunks++;
+          if (dc.done) doneChunks++;
+          else if (dc.date) {
+            if (dc.date === td) todayChunks++;
+            else if (dc.date < td) overdueChunks++;
+          }
+        });
+      });
+    });
+    const goalPct = totChunks > 0 ? Math.round(doneChunks / totChunks * 100) : 0;
+
+    const nw = computeCurrentNetWorthSnapshot();
+    let moInc = 0, moExp = 0;
+    Object.values(store.moneyTxns || {}).forEach(t => {
+      if (!t || !t.date || !t.date.startsWith(curYm)) return;
+      if (t.type === "income") moInc += Number(t.amount || 0);
+      else if (t.type === "expense") moExp += Number(t.amount || 0);
+    });
+    const saveRate = moInc > 0 ? Math.round((moInc - moExp) / moInc * 100) : null;
+
+    const pendAppCnt = (store.moneyPending || []).filter(p => p && p.status === "pending").length;
+    const spentByCatMo = {};
+    Object.values(store.moneyTxns || {}).forEach(t => {
+      if (!t || t.type !== "expense" || !t.date || !t.date.startsWith(curYm)) return;
+      const k = (t.category || "").trim().toLowerCase();
+      spentByCatMo[k] = (spentByCatMo[k] || 0) + (Number(t.amount) || 0);
+    });
+    let budAlertCnt = 0;
+    (store.moneyBudgets || []).filter(b => b && b.kind === "budget" && b.active !== false && Number(b.amount) > 0).forEach(b => {
+      const sp = spentByCatMo[(b.category || "").trim().toLowerCase()] || 0;
+      if (sp / Number(b.amount) >= 0.8) budAlertCnt++;
+    });
+    let overdueRecCnt = 0;
+    (store.moneyReceivables || []).forEach(r => {
+      const bal = Math.max(0, (Number(r.amount) || 0) - (Number(r.returnedAmount) || 0));
+      if (bal > 0 && r.expectedReturnDate && r.expectedReturnDate < td) overdueRecCnt++;
+    });
+    const totalAlerts = pendAppCnt + budAlertCnt + overdueRecCnt;
+    const alertParts = [];
+    if (pendAppCnt) alertParts.push(pendAppCnt + " pending");
+    if (budAlertCnt) alertParts.push(budAlertCnt + " budget>=80%");
+    if (overdueRecCnt) alertParts.push(overdueRecCnt + " lent due");
+
+    const tiles = [
+      {
+        view: "daily", subView: "",
+        lbl: "Daily Habits",
+        val: `${todayDone}/${activeHabits.length} today`,
+        sub: `${overallStreak > 0 ? "🔥 " + overallStreak + "d streak" : "Start streak"}${avg30Hab !== null ? " · 30d avg " + avg30Hab + "%" : ""}`
+      },
+      {
+        view: "tasks", subView: "",
+        lbl: "Avg Sleep / Night",
+        val: avgSleep !== null ? `${avgSleep.toFixed(1)} hrs` : "—",
+        sub: avgSleep !== null ? `${slDates.length} night(s) · Goal ${goalSl.toFixed(1)}h (${avgSleep >= goalSl - 0.3 ? "On track" : "Below goal"})` : "Log Sleep in Daily Log"
+      },
+      {
+        view: "weekly", subView: "",
+        lbl: "Plan Execution",
+        val: execPct !== null ? `${execPct}% done` : `${activeRecCount} Rules`,
+        sub: `${(plannedSlots * 0.5).toFixed(1)}h planned · ${activeRecCount} recurring rule${activeRecCount !== 1 ? "s" : ""}`
+      },
+      {
+        view: "goals", subView: "",
+        lbl: "Active Goals",
+        val: `${activeGoals.length} · ${goalPct}%`,
+        sub: totChunks > 0 ? `${doneChunks}/${totChunks} chunks${todayChunks ? " · " + todayChunks + " today" : ""}${overdueChunks ? " · " + overdueChunks + " overdue" : ""}` : "Add weekly/daily chunks"
+      },
+      {
+        view: "money-dash", subView: "",
+        lbl: "Est. Net Worth",
+        val: fmtMoneyShort(nw.estNetWorth),
+        sub: `Banks ${fmtMoneyShort(nw.totalBanks + nw.totalCash)} · Inv ${fmtMoneyShort(nw.totalInvestments)}${saveRate !== null ? " · Sav " + saveRate + "%" : ""}`
+      },
+      {
+        view: "money", subView: pendAppCnt > 0 ? "pending" : (overdueRecCnt > 0 ? "receivables" : "accounts"),
+        lbl: "Action Queue",
+        val: totalAlerts > 0 ? `${totalAlerts} item${totalAlerts !== 1 ? "s" : ""}` : "All Clear ✓",
+        sub: totalAlerts > 0 ? alertParts.join(" · ") : "No pending approvals or overdue bills"
+      }
+    ];
+
+    grid.innerHTML = tiles.map((t, i) => `
+      <button type="button" class="d360-tile" data-idx="${i}">
+        <div class="d360-lbl">${t.lbl}</div>
+        <div class="d360-val">${t.val}</div>
+        <div class="d360-sub">${t.sub}</div>
+      </button>`).join("");
+
+    grid.querySelectorAll(".d360-tile").forEach(btn => {
+      const t = tiles[Number(btn.dataset.idx)];
+      btn.addEventListener("click", () => switchAppView(t.view, t.subView));
+    });
+  }
+
+  function renderDashHabitsAnalytics() {
+    ensureDefaultV3Data();
+    const activeHabits = (store.habitDefs || []).filter(h => h && h.active !== false);
+    const rangePills = document.getElementById("dashHabRange");
+    if (rangePills) {
+      rangePills.querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === ui.habRange));
+    }
+
+    const dates = getHabitWindowDates(ui.habRange);
+    const td = todayStr();
+    const barsEl = document.getElementById("dashHabBars");
+    const chartEl = document.getElementById("dashHabTrendChart");
+    const corrEl = document.getElementById("dashHabCorrStrip");
+    const subEl = document.getElementById("dashHabitsSub");
+    const chartLbl = document.getElementById("dashHabChartLbl");
+
+    if (!barsEl || !chartEl) return;
+    if (!activeHabits.length) {
+      barsEl.innerHTML = `<div class="empty-state" style="padding:14px">Add habits in Daily Log to track consistency &amp; streaks here.</div>`;
+      chartEl.innerHTML = "";
+      if (corrEl) corrEl.innerHTML = "";
+      return;
+    }
+
+    const loggedDatesInWin = dates.filter(d => store.habitLogs[d] && Array.isArray(store.habitLogs[d].checks) && store.habitLogs[d].checks.length > 0);
+    const denomCount = Math.max(1, ui.habRange === "filtered" ? (loggedDatesInWin.length || dates.length) : dates.length);
+    const winName = ui.habRange === "7" ? "Last 7 Days" : (ui.habRange === "30" ? "Last 30 Days" : `Filtered Period (${dates.length}d)`);
+
+    const perHab = activeHabits.map(h => {
+      let hits = 0;
+      dates.forEach(d => {
+        const hl = store.habitLogs[d];
+        if (hl && Array.isArray(hl.checks) && hl.checks.includes(h.id)) hits++;
+      });
+      const pct = Math.round((hits / denomCount) * 100);
+      const curSt = calcHabitStreak(h.id, td);
+      const bestSt = calcBestHabitStreak(h.id);
+      return { h, hits, pct, curSt, bestSt };
+    }).sort((a, b) => b.pct - a.pct || b.curSt - a.curSt);
+
+    const avgAllPct = Math.round(perHab.reduce((s, x) => s + x.pct, 0) / perHab.length);
+    if (subEl) {
+      subEl.textContent = `${winName} · ${loggedDatesInWin.length} day(s) tracked · Overall consistency: ${avgAllPct}% across ${activeHabits.length} active habits`;
+    }
+    if (chartLbl) chartLbl.textContent = `Daily Habit Completion % — ${winName}`;
+
+    barsEl.innerHTML = perHab.map(({ h, hits, pct, curSt, bestSt }) => {
+      const col = safeColor(h.color, "#10b981");
+      const streakTxt = curSt > 0 ? ("🔥 " + curSt + "d") : "0d";
+      const streakCol = curSt > 0 ? "#d97706" : "var(--muted)";
+      return `<div class="hab-stat-row">
+        <div class="hab-stat-top">
+          <span style="display:inline-flex;align-items:center;gap:6px">
+            <span class="cat-dot" style="background:${col}"></span>
+            <strong>${esc(h.name)}</strong>
+            <span style="font-size:0.67rem;color:var(--muted);font-weight:600">${esc(h.group || "")}</span>
+          </span>
+          <span style="font-size:0.75rem;font-weight:800;font-variant-numeric:tabular-nums">
+            ${pct}% <span style="color:var(--muted);font-weight:600">(${hits}/${denomCount}d)</span>
+          </span>
+        </div>
+        <div class="bar-track" style="height:7px"><span style="width:${Math.min(100, pct)}%;background:${col}"></span></div>
+        <div style="display:flex;justify-content:space-between;font-size:0.68rem;color:var(--muted);font-weight:600">
+          <span>Current streak: <strong style="color:${streakCol}">${streakTxt}</strong></span>
+          <span>Best streak: <strong>🏆 ${bestSt}d</strong></span>
+        </div>
+      </div>`;
+    }).join("");
+
+    const chartDates = dates.slice(-35);
+    const W = Math.max(460, chartDates.length * 20 + 54), H = 175, ML = 36, MR = 12, MT = 18, MB = 28;
+    const PW = W - ML - MR, PH = H - MT - MB;
+    const step = PW / Math.max(1, chartDates.length);
+    const bw = Math.min(22, Math.max(6, step * 0.68));
+
+    let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">`;
+    [0, 50, 100].forEach(val => {
+      const y = MT + PH - (val / 100) * PH;
+      svg += `<line x1="${ML}" y1="${y}" x2="${W - MR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3,3"/>`;
+      svg += `<text x="${ML - 5}" y="${y + 3}" text-anchor="end" font-size="9" fill="var(--muted)">${val}%</text>`;
+    });
+
+    chartDates.forEach((d, i) => {
+      const hl = store.habitLogs[d];
+      const checks = (hl && Array.isArray(hl.checks)) ? hl.checks : [];
+      const doneNames = activeHabits.filter(h => checks.includes(h.id)).map(h => h.name);
+      const pct = Math.round((doneNames.length / activeHabits.length) * 100);
+      const cx = ML + step * i + step / 2;
+      const bh = (pct / 100) * PH;
+      const fill = pct >= 80 ? "#10b981" : (pct >= 45 ? "#f59e0b" : (pct > 0 ? "#94a3b8" : "var(--divider)"));
+      const tip = `${d}: ${doneNames.length}/${activeHabits.length} (${pct}%)${doneNames.length ? " — " + doneNames.join(", ") : " — None checked"}`;
+      svg += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${(MT + PH - Math.max(2, bh)).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, bh).toFixed(1)}" rx="3" fill="${fill}"><title>${esc(tip)}</title></rect>`;
+      if (chartDates.length <= 14 || i === 0 || i === chartDates.length - 1 || i % Math.ceil(chartDates.length / 7) === 0) {
+        const lbl = `${MONTH_NAMES[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8, 10))}`;
+        svg += `<text x="${cx.toFixed(1)}" y="${H - MB + 14}" text-anchor="middle" font-size="8.5" fill="var(--muted)" font-weight="600">${lbl}</text>`;
+      }
+    });
+    svg += `</svg>`;
+    chartEl.innerHTML = svg;
+
+    if (corrEl) {
+      let hiProdSum = 0, hiProdN = 0, loProdSum = 0, loProdN = 0;
+      let hiHappyYes = 0, hiHappyTot = 0, perfectDays = 0;
+      const logsByDate = {};
+      Object.values(store.logsMap || {}).forEach(r => {
+        if (!r || !r.date || !r.prod) return;
+        if (!logsByDate[r.date]) logsByDate[r.date] = { p: 0, n: 0, den: 0 };
+        const h = r.hours || 0.5;
+        logsByDate[r.date].den += h;
+        if (r.prod === "Productive") logsByDate[r.date].p += h;
+        else if (r.prod === "Neutral") logsByDate[r.date].n += h;
+      });
+
+      loggedDatesInWin.forEach(d => {
+        const checks = (store.habitLogs[d] && store.habitLogs[d].checks) || [];
+        const ratio = activeHabits.filter(h => checks.includes(h.id)).length / activeHabits.length;
+        if (ratio >= 0.999) perfectDays++;
+        const dayP = logsByDate[d];
+        const pScore = (dayP && dayP.den > 0) ? ((dayP.p * 100 + dayP.n * 50) / dayP.den) : null;
+        const refH = store.reflections[d] ? store.reflections[d].happy : "";
+        if (ratio >= 0.75) {
+          if (pScore !== null) { hiProdSum += pScore; hiProdN++; }
+          if (refH) { hiHappyTot++; if (refH === "Yes") hiHappyYes++; }
+        } else {
+          if (pScore !== null) { loProdSum += pScore; loProdN++; }
+        }
+      });
+
+      const hiAvg = hiProdN ? Math.round(hiProdSum / hiProdN) : null;
+      const loAvg = loProdN ? Math.round(loProdSum / loProdN) : null;
+      const hiDelta = (hiAvg !== null && loAvg !== null) ? fmtDelta(hiAvg, loAvg, " pts") : "";
+      const hiSub = loAvg !== null ? ("vs " + loAvg + "/100 on <75% days") : "Log habits + ratings to compare";
+      const happySub = hiHappyTot ? (hiHappyYes + "/" + hiHappyTot + " reflected days") : "Add daily reflections";
+
+      corrEl.innerHTML = `
+        <div class="hab-corr-box">
+          <div class="hab-corr-lbl">Perfect Habit Days</div>
+          <div class="hab-corr-val" style="color:var(--prod)">${perfectDays} day${perfectDays !== 1 ? "s" : ""}</div>
+          <div class="hab-corr-sub">100% habits checked in window</div>
+        </div>
+        <div class="hab-corr-box">
+          <div class="hab-corr-lbl">Prod on ≥75% Habit Days</div>
+          <div class="hab-corr-val">${hiAvg !== null ? hiAvg + "/100" : "—"} ${hiDelta}</div>
+          <div class="hab-corr-sub">${hiSub}</div>
+        </div>
+        <div class="hab-corr-box">
+          <div class="hab-corr-lbl">Happy on ≥75% Habit Days</div>
+          <div class="hab-corr-val">${hiHappyTot ? Math.round(hiHappyYes / hiHappyTot * 100) + "%" : "—"}</div>
+          <div class="hab-corr-sub">${happySub}</div>
+        </div>`;
+    }
+  }
+
+  function renderDashCategoryBreakdown(recs) {
+    const el = document.getElementById("dashCatBars");
+    const sub = document.getElementById("dashCatSub");
+    if (!el) return;
+    if (!recs.length) {
+      el.innerHTML = `<div class="empty-state" style="padding:18px">No logged slots match your current filters.</div>`;
+      return;
+    }
+
+    const daysCount = Math.max(1, new Set(recs.map(r => r.date)).size);
+    const map = new Map();
+    let totHrs = 0;
+    recs.forEach(r => {
+      const h = r.hours || 0.5;
+      totHrs += h;
+      const cn = (r.category || "").trim() || "Uncategorized";
+      if (!map.has(cn)) map.set(cn, { name: cn, hrs: 0, prod: 0, pDen: 0 });
+      const b = map.get(cn);
+      b.hrs += h;
+      if (r.prod) { b.pDen += h; if (r.prod === "Productive") b.prod += h; }
+    });
+    const list = [...map.values()].sort((a, b) => b.hrs - a.hrs);
+    if (sub) sub.textContent = `${list.length} categories · ${totHrs.toFixed(1)}h total (${(totHrs / daysCount).toFixed(1)}h/d avg) · Click any bar to filter Dashboard`;
+
+    el.innerHTML = list.map(c => {
+      const col = c.name === "Uncategorized" ? "#94a3b8" : getCategoryColor(c.name);
+      const pct = totHrs > 0 ? (c.hrs / totHrs * 100) : 0;
+      const pPct = c.pDen > 0 ? Math.round(c.prod / c.pDen * 100) + "% prod" : "unrated";
+      const valKey = c.name === "Uncategorized" ? "__none__" : c.name;
+      const isAct = ui.category === valKey;
+      return `<div class="bar-row ${isAct ? "active" : ""}" data-cat="${esc(valKey)}">
+        <span style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:0.79rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+          <span class="cat-dot" style="background:${col}"></span>${esc(c.name)}
+        </span>
+        <div>
+          <div class="bar-track"><span style="width:${pct.toFixed(1)}%;background:${col}"></span></div>
+          <div style="font-size:0.67rem;color:var(--muted);margin-top:2px">${c.hrs.toFixed(1)}h (${pct.toFixed(0)}%) · ${pPct}</div>
+        </div>
+        <div style="text-align:right;font-weight:800;font-size:0.8rem">${(c.hrs / daysCount).toFixed(1)} h/d</div>
+      </div>`;
+    }).join("");
+
+    el.querySelectorAll(".bar-row").forEach(row => {
+      row.addEventListener("click", () => {
+        const val = row.dataset.cat;
+        ui.category = (ui.category === val) ? "all" : val;
+        renderDashboard();
+      });
+    });
+  }
+
+  function renderDashPlanAndReflections(recs) {
+    const body = document.getElementById("dashPlanRefBody");
+    const tabs = document.getElementById("dashPlanRefTab");
+    if (!body) return;
+    if (tabs) tabs.querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === ui.planRefTab));
+
+    if (ui.planRefTab === "plan") {
+      let plannedOnly = 0, executedSame = 0, executedChanged = 0, unplannedActual = 0;
+      recs.forEach(r => {
+        const h = r.hours || 0.5;
+        const hasP = Boolean(r.planned && r.planned.trim());
+        const hasA = Boolean(r.actual && r.actual.trim());
+        if (hasP && !hasA) {
+          if (r.prod || r.energy || r.category) executedSame += h;
+          else plannedOnly += h;
+        } else if (hasP && hasA) {
+          if (r.planned.trim().toLowerCase() === r.actual.trim().toLowerCase()) executedSame += h;
+          else executedChanged += h;
+        } else if (!hasP && hasA) {
+          unplannedActual += h;
+        }
+      });
+      const totPlan = executedSame + executedChanged + plannedOnly;
+      const adherence = totPlan > 0 ? Math.round((executedSame / totPlan) * 100) : 0;
+      const actRules = (store.recurringPlans || []).filter(p => p && p.active !== false);
+      const curWkKey = isoWeekKey(todayStr());
+      const curWkGoal = store.weeklyGoals[curWkKey] || "";
+      const freqCounts = ["daily", "weekly", "monthly", "yearly"]
+        .map(f => { const c = actRules.filter(x => x.freq === f).length; return c ? (c + " " + f[0].toUpperCase()) : ""; })
+        .filter(Boolean).join(" · ") || "None yet";
+
+      const wkGoalHtml = curWkGoal
+        ? `<div class="dash-mini-item" style="margin-bottom:8px;border-left:3px solid var(--primary)">
+            <div style="font-size:0.68rem;font-weight:800;color:var(--muted);text-transform:uppercase">This Week&rsquo;s Focus (${esc(curWkKey)})</div>
+            <div style="font-weight:700">${esc(curWkGoal)}</div>
+          </div>`
+        : "";
+
+      const rulesHtml = actRules.length
+        ? actRules.slice(0, 5).map(p => `
+            <div class="dash-mini-item clickable dash-go-wk">
+              <div class="dash-mini-top">
+                <strong>${esc(p.title)}</strong>
+                <span class="rp-freq-pill rp-f-${esc(p.freq)}">${esc(formatRecurringScheduleSummary(p))}</span>
+              </div>
+              <div style="font-size:0.71rem;color:var(--muted)">${esc(formatRecurringTimeRange(p))}${p.category ? " · " + esc(p.category) : ""}</div>
+            </div>`).join("")
+        : `<div class="empty-state" style="padding:12px">No active recurring rules yet — create one in Weekly Plan.</div>`;
+
+      body.innerHTML = `
+        <div class="hab-corr-strip" style="margin-top:0;margin-bottom:10px">
+          <div class="hab-corr-box">
+            <div class="hab-corr-lbl">Planned Slots</div>
+            <div class="hab-corr-val">${totPlan.toFixed(1)} hrs</div>
+            <div class="hab-corr-sub">Matched: ${executedSame.toFixed(1)}h (${adherence}%)</div>
+          </div>
+          <div class="hab-corr-box">
+            <div class="hab-corr-lbl">Shifted / Unplanned</div>
+            <div class="hab-corr-val">${(executedChanged + unplannedActual).toFixed(1)} hrs</div>
+            <div class="hab-corr-sub">Changed ${executedChanged.toFixed(1)}h · Ad-hoc ${unplannedActual.toFixed(1)}h</div>
+          </div>
+          <div class="hab-corr-box">
+            <div class="hab-corr-lbl">Recurring Rules</div>
+            <div class="hab-corr-val" style="color:var(--primary)">${actRules.length} active</div>
+            <div class="hab-corr-sub">${freqCounts}</div>
+          </div>
+        </div>
+        ${wkGoalHtml}
+        <div style="font-size:0.69rem;font-weight:800;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Active Recurring Schedules</div>
+        <div class="dash-mini-list">${rulesHtml}</div>`;
+      body.querySelectorAll(".dash-go-wk").forEach(el => el.addEventListener("click", () => switchAppView("weekly")));
+    } else {
+      const refEntries = Object.entries(store.reflections || {})
+        .filter(([ds, r]) => {
+          if (!r || (!r.happy && !r.takeaway)) return false;
+          const di = parseDateInfo(ds);
+          if (ui.year !== "all" && di.year !== Number(ui.year)) return false;
+          if (ui.quarter !== "all" && di.quarter !== Number(ui.quarter)) return false;
+          if (ui.month !== "all" && di.month !== Number(ui.month)) return false;
+          return true;
+        })
+        .sort((a, b) => b[0].localeCompare(a[0]))
+        .slice(0, 6);
+
+      if (!refEntries.length) {
+        body.innerHTML = `<div class="empty-state" style="padding:18px">No end-of-day reflections logged for this filter yet.</div>`;
+        return;
+      }
+      body.innerHTML = `<div class="dash-mini-list">${refEntries.map(([ds, r]) => {
+        const bCls = r.happy === "Yes" ? "b-prod" : (r.happy === "No" ? "b-nprod" : "b-neut");
+        const hBadge = r.happy ? `<span class="badge ${bCls}">Happy: ${esc(r.happy)}</span>` : "";
+        return `<div class="dash-mini-item clickable dash-ref-day" data-ds="${ds}">
+          <div class="dash-mini-top">
+            <strong class="slot-time" style="color:var(--text)">${ds}</strong>
+            ${hBadge}
+          </div>
+          <div style="color:var(--text)">${esc(r.takeaway || "(No takeaway text)")}</div>
+        </div>`;
+      }).join("")}</div>`;
+      body.querySelectorAll(".dash-ref-day").forEach(el => {
+        el.addEventListener("click", () => {
+          ui.dailyDate = el.dataset.ds;
+          switchAppView("daily");
+        });
+      });
+    }
+  }
+
+  function renderDashGoalsAndWealth() {
+    const gListEl = document.getElementById("dashGoalsList");
+    const gSubEl = document.getElementById("dashGoalsSub");
+    if (gListEl) {
+      const goals = (store.goals || []).filter(g => g && g.status !== "Paused");
+      const active = goals.filter(g => g.status !== "Completed");
+      if (gSubEl) gSubEl.textContent = `${active.length} active · ${goals.length - active.length} completed`;
+      if (!active.length) {
+        gListEl.innerHTML = `<div class="empty-state" style="padding:16px">No active goals yet — add your quarterly or yearly goals in the Goals tab.</div>`;
+      } else {
+        gListEl.innerHTML = active.slice(0, 5).map(g => {
+          let tot = 0, done = 0;
+          (g.weeklyChunks || []).forEach(w => {
+            (w.dailyChunks || []).forEach(d => { tot++; if (d.done) done++; });
+          });
+          const pct = tot > 0 ? Math.round(done / tot * 100) : 0;
+          const col = g.category ? getCategoryColor(g.category) : "var(--primary)";
+          const pctCol = pct >= 100 ? "var(--prod)" : "var(--primary)";
+          const targetTxt = g.targetDate ? ("Target: " + esc(g.targetDate)) : "";
+          return `<div class="dash-mini-item clickable dash-go-goal">
+            <div class="dash-mini-top">
+              <strong style="color:var(--text)">${esc(g.title)}</strong>
+              <span style="font-size:0.74rem;font-weight:800;color:${pctCol}">${pct}% (${done}/${tot})</span>
+            </div>
+            <div class="bar-track" style="height:6px"><span style="width:${pct}%;background:${col}"></span></div>
+            <div style="display:flex;justify-content:space-between;font-size:0.69rem;color:var(--muted)">
+              <span>${esc(g.horizon || "Quarterly")}${g.category ? " · " + esc(g.category) : ""}</span>
+              <span>${targetTxt}</span>
+            </div>
+          </div>`;
+        }).join("");
+        gListEl.querySelectorAll(".dash-go-goal").forEach(el => el.addEventListener("click", () => switchAppView("goals")));
+      }
+    }
+
+    const wEl = document.getElementById("dashWealthDigest");
+    if (wEl) {
+      const s = computeAccountsSummary();
+      const invSum = computeInvestmentsSummary();
+      const nw = computeCurrentNetWorthSnapshot();
+      const curYm = todayStr().slice(0, 7);
+      let moInc = 0, moExp = 0;
+      const spentByCat = {};
+      Object.values(store.moneyTxns || {}).forEach(t => {
+        if (!t || !t.date || !t.date.startsWith(curYm)) return;
+        const a = Number(t.amount || 0);
+        if (t.type === "income") moInc += a;
+        else if (t.type === "expense") {
+          moExp += a;
+          const k = (t.category || "").trim().toLowerCase();
+          spentByCat[k] = (spentByCat[k] || 0) + a;
+        }
+      });
+
+      const budgets = (store.moneyBudgets || []).filter(b => b && b.kind === "budget" && b.active !== false && Number(b.amount) > 0);
+      const topBudgets = budgets.map(b => {
+        const sp = spentByCat[(b.category || "").trim().toLowerCase()] || 0;
+        const cap = Number(b.amount);
+        return { cat: b.category, sp, cap, pct: Math.round(sp / cap * 100) };
+      }).sort((a, b) => b.pct - a.pct).slice(0, 3);
+
+      const fy = getCurrentIndianFY();
+      const taxBuckets = (store.moneyBudgets || []).filter(b => b && b.kind === "tax_goal" && b.active !== false).slice(0, 3);
+      const invRetSub = invSum.count > 0 ? ((invSum.totalGain >= 0 ? "+" : "") + invSum.gainPct.toFixed(1) + "% return") : "Portfolio total";
+
+      const budHtml = topBudgets.map(b => {
+        const col = b.pct >= 100 ? "var(--nprod)" : (b.pct >= 80 ? "#f59e0b" : "var(--prod)");
+        return `<div class="dash-mini-item clickable dash-go-w">
+          <div class="dash-mini-top">
+            <span><strong>Budget:</strong> ${esc(b.cat)}</span>
+            <span style="font-weight:800;color:${col}">${fmtMoney(b.sp)} / ${fmtMoney(b.cap)} (${b.pct}%)</span>
+          </div>
+          <div class="bar-track" style="height:5px"><span style="width:${Math.min(100, b.pct)}%;background:${col}"></span></div>
+        </div>`;
+      }).join("");
+
+      const taxHtml = taxBuckets.map(tb => {
+        const ach = calcTaxGoalProgress(tb, fy);
+        const lim = Math.max(1, Number(tb.amount || 1));
+        const pct = Math.min(100, Math.round(ach / lim * 100));
+        return `<div class="dash-mini-item clickable dash-go-w">
+          <div class="dash-mini-top">
+            <span><span class="badge b-inv" style="margin-right:4px">${esc(tb.taxSection || "Goal")}</span><strong>${esc(tb.name)}</strong></span>
+            <span style="font-weight:800">${fmtMoneyShort(ach)} / ${fmtMoneyShort(lim)} (${pct}%)</span>
+          </div>
+        </div>`;
+      }).join("");
+
+      wEl.innerHTML = `
+        <div class="hab-corr-strip" style="margin-top:0;margin-bottom:10px">
+          <div class="hab-corr-box">
+            <div class="hab-corr-lbl">Banks + Cash</div>
+            <div class="hab-corr-val" style="color:var(--prod)">${fmtMoneyShort(s.totalBank)}</div>
+            <div class="hab-corr-sub">Cards used: ${fmtMoneyShort(s.totalUtil)} (${s.utilPct.toFixed(0)}%)</div>
+          </div>
+          <div class="hab-corr-box">
+            <div class="hab-corr-lbl">Investments</div>
+            <div class="hab-corr-val" style="color:var(--primary)">${fmtMoneyShort(nw.totalInvestments)}</div>
+            <div class="hab-corr-sub">${invRetSub}</div>
+          </div>
+          <div class="hab-corr-box">
+            <div class="hab-corr-lbl">${MONTH_NAMES[Number(curYm.slice(5)) - 1]} Cash Flow</div>
+            <div class="hab-corr-val">${fmtMoneyShort(moInc - moExp)}</div>
+            <div class="hab-corr-sub">In ${fmtMoneyShort(moInc)} · Out ${fmtMoneyShort(moExp)}</div>
+          </div>
+        </div>
+        <div class="dash-mini-list">${budHtml}${taxHtml}</div>`;
+      wEl.querySelectorAll(".dash-go-w").forEach(el => el.addEventListener("click", () => switchAppView("money-dash")));
+    }
+  }
+
+  function renderTdHabitsCard() {
+    ensureDefaultV3Data();
+    const activeHabits = (store.habitDefs || []).filter(h => h && h.active !== false);
+    const chipsEl = document.getElementById("tdHabChips");
+    const badgeEl = document.getElementById("tdHabRateBadge");
+    const lblEl = document.getElementById("tdHabPeriodLbl");
+    const subEl = document.getElementById("tdHabSub");
+    if (!chipsEl) return;
+
+    const td = todayStr();
+    let periodDates = [];
+    let pName = "";
+    if (tdState.periodMode === "daily") {
+      periodDates = [tdState.date];
+      pName = tdState.date;
+    } else if (tdState.periodMode === "weekly") {
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(tdState.weekMonday, i);
+        if (d <= td || d === tdState.weekMonday) periodDates.push(d);
+      }
+      pName = isoWeekKey(tdState.weekMonday);
+    } else if (tdState.periodMode === "monthly") {
+      const ym = `${tdState.year}-${String(tdState.month).padStart(2, "0")}`;
+      const dim = new Date(Date.UTC(tdState.year, tdState.month, 0)).getUTCDate();
+      for (let d = 1; d <= dim; d++) {
+        const ds = `${ym}-${String(d).padStart(2, "0")}`;
+        if (ds <= td) periodDates.push(ds);
+      }
+      pName = `${MONTH_NAMES[tdState.month - 1]} ${tdState.year}`;
+    } else {
+      periodDates = Object.keys(store.habitLogs || {}).filter(d => tdState.allYear === "all" || d.startsWith(tdState.allYear + "-")).sort();
+      pName = tdState.allYear === "all" ? "All Time" : tdState.allYear;
+    }
+
+    if (lblEl) lblEl.textContent = `(${pName})`;
+    if (!activeHabits.length || !periodDates.length) {
+      if (badgeEl) { badgeEl.textContent = "—"; badgeEl.className = "badge b-q0"; }
+      if (subEl) subEl.textContent = "Check off habits in Daily Log to see period consistency here.";
+      chipsEl.innerHTML = "";
+      return;
+    }
+
+    let totHits = 0;
+    const denom = Math.max(1, periodDates.length);
+    const items = activeHabits.map(h => {
+      let hits = 0;
+      periodDates.forEach(d => {
+        const hl = store.habitLogs[d];
+        if (hl && Array.isArray(hl.checks) && hl.checks.includes(h.id)) hits++;
+      });
+      totHits += hits;
+      return { h, hits, pct: Math.round(hits / denom * 100) };
+    });
+
+    const overallPct = Math.round((totHits / (activeHabits.length * denom)) * 100);
+    if (badgeEl) {
+      badgeEl.textContent = `${overallPct}% (${totHits}/${activeHabits.length * denom})`;
+      badgeEl.className = "badge " + (overallPct >= 75 ? "b-prod" : (overallPct >= 45 ? "b-neut" : "b-q0"));
+    }
+    if (subEl) {
+      subEl.textContent = `${periodDates.length} day${periodDates.length !== 1 ? "s" : ""} in ${pName} · ${totHits} total habit check-ins`;
+    }
+    chipsEl.innerHTML = items.map(({ h, hits, pct }) => {
+      const col = safeColor(h.color, "#10b981");
+      const valTxt = tdState.periodMode === "daily" ? (hits ? "✓" : "—") : (hits + "/" + denom + "d (" + pct + "%)");
+      const valCol = pct >= 75 ? "var(--prod)" : "var(--muted)";
+      return `<span class="td-hab-chip">
+        <span class="cat-dot" style="background:${col}"></span>
+        <span>${esc(h.name)}</span>
+        <span style="color:${valCol}">${valTxt}</span>
+      </span>`;
+    }).join("");
+  }
+
+  document.getElementById("dashHabRange").querySelectorAll(".pill").forEach(b => {
+    b.addEventListener("click", () => { ui.habRange = b.dataset.val; renderDashHabitsAnalytics(); });
+  });
+  document.getElementById("dashPlanRefTab").querySelectorAll(".pill").forEach(b => {
+    b.addEventListener("click", () => { ui.planRefTab = b.dataset.val; renderDashPlanAndReflections(filterLogs()); });
+  });
+  document.getElementById("btnDashOpenHabits").addEventListener("click", () => switchAppView("daily"));
+  document.getElementById("btnDashOpenGoals").addEventListener("click", () => switchAppView("goals"));
+  document.getElementById("btnDashOpenWealth").addEventListener("click", () => switchAppView("money-dash"));
 
   initApp();
 })();
