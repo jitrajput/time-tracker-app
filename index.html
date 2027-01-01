@@ -5502,9 +5502,10 @@
       <div style="font-weight:700;color:var(--text)">Gemini API Setup (Free Tier — Stored Locally Only)</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <input type="password" id="inpAiApiKey" placeholder="Paste Gemini API key (AIza...)" style="flex:1;min-width:170px" autocomplete="off">
-        <select id="selAiModel" style="width:145px">
-          <option value="gemini-2.5-flash" selected>gemini-2.5-flash</option>
-          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+        <select id="selAiModel" style="width:165px">
+          <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite</option>
+          <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
         </select>
         <button type="button" class="btn-xs primary" id="btnSaveAiKey">Save</button>
       </div>
@@ -19518,7 +19519,7 @@
 
   const aiState = {
     apiKey: "",
-    model: "gemini-2.5-flash",
+    model: "gemini-3.5-flash-lite",
     speakReplies: true,
     confirmOverwrite: true,
     busy: false,
@@ -19531,7 +19532,11 @@
       aiState.apiKey = localStorage.getItem(AI_KEY_STORAGE) || "";
       const prefs = JSON.parse(localStorage.getItem(AI_PREFS_STORAGE) || "null");
       if (prefs) {
-        if (prefs.model) aiState.model = prefs.model;
+        if (prefs.model) {
+          aiState.model = (prefs.model === "gemini-2.5-flash" || prefs.model === "gemini-2.0-flash")
+            ? "gemini-3.5-flash-lite"
+            : prefs.model;
+        }
         if (typeof prefs.speakReplies === "boolean") aiState.speakReplies = prefs.speakReplies;
         if (typeof prefs.confirmOverwrite === "boolean") aiState.confirmOverwrite = prefs.confirmOverwrite;
       }
@@ -19609,7 +19614,8 @@
       return { ok: false, error: "Could not parse start_time or end_time. Use HH:MM (24h) like '09:00' and '11:00'." };
     }
     const startIdx = minsToSlotIdx(startM);
-    let endIdx = minsToSlotIdx(endM) - 1;
+    const rawEndIdx = minsToSlotIdx(endM);
+    let endIdx = (rawEndIdx === 0 && startIdx > 0) ? 47 : (rawEndIdx - 1);
     if (endIdx < startIdx) endIdx = startIdx;
     if (endIdx - startIdx > 23) endIdx = startIdx + 23; // safety cap 12 hrs
 
@@ -20034,7 +20040,7 @@ Rules:
   });
   document.getElementById("btnSaveAiKey").addEventListener("click", () => {
     aiState.apiKey = document.getElementById("inpAiApiKey").value.trim();
-    aiState.model = document.getElementById("selAiModel").value || "gemini-2.5-flash";
+    aiState.model = document.getElementById("selAiModel").value || "gemini-3.5-flash-lite";
     aiState.speakReplies = document.getElementById("chkAiSpeak").checked;
     aiState.confirmOverwrite = document.getElementById("chkAiConfirmOverwrite").checked;
     saveAiConfig();
