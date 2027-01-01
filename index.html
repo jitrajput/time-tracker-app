@@ -2810,6 +2810,186 @@
     background: var(--surface-2); border: 1px solid var(--border);
     font-size: 0.74rem; font-weight: 700;
   }
+
+  /* ==================== AI VOICE AGENT (GEMINI FUNCTION CALLING) ==================== */
+  .ai-fab {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 80;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(59, 130, 246, 0.55);
+    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #0ea5e9 100%);
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.36);
+    transition: transform .14s ease, box-shadow .14s ease;
+  }
+  .ai-fab:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(37, 99, 235, 0.45); }
+  .ai-fab:active { transform: scale(0.96); }
+
+  .ai-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: rgba(15, 23, 42, 0.46);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 16px;
+  }
+  .ai-drawer-backdrop.open { display: flex; }
+  .ai-drawer {
+    width: 100%;
+    max-width: 460px;
+    height: min(640px, 88vh);
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: var(--glass-blur-heavy);
+    backdrop-filter: var(--glass-blur-heavy);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    box-shadow: var(--glass-specular), 0 24px 60px rgba(15, 23, 42, 0.28);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .ai-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .ai-hdr-title { font-size: 0.94rem; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 6px; }
+  .ai-hdr-sub { font-size: 0.69rem; color: var(--muted); font-weight: 600; }
+  .ai-settings-box {
+    padding: 12px 15px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.76rem;
+  }
+  .ai-settings-box.open { display: flex; }
+  .ai-chips {
+    display: flex;
+    gap: 6px;
+    padding: 9px 14px 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+  }
+  .ai-chips::-webkit-scrollbar { display: none; }
+  .ai-chip {
+    flex: 0 0 auto;
+    border: 1px solid var(--border);
+    background: var(--glass-bg-subtle);
+    color: var(--text);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .ai-chip:hover { border-color: var(--primary); color: var(--primary); }
+  .ai-msgs {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ai-msg {
+    max-width: 88%;
+    padding: 9px 12px;
+    border-radius: 13px;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .ai-msg.user {
+    align-self: flex-end;
+    background: var(--primary);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .ai-msg.bot {
+    align-self: flex-start;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+  }
+  .ai-msg.sys {
+    align-self: center;
+    max-width: 96%;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: var(--text);
+    font-size: 0.76rem;
+    text-align: left;
+  }
+  .ai-confirm-card {
+    align-self: stretch;
+    background: var(--q3-bg);
+    border: 1.5px solid var(--q3-border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 0.78rem;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .ai-input-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 12px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .ai-input-bar input { flex: 1; min-width: 0; }
+  .ai-mic-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--glass-bg-strong);
+    color: var(--text);
+    font-size: 1rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all .14s ease;
+  }
+  .ai-mic-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .ai-mic-btn.listening {
+    background: var(--nprod);
+    border-color: var(--nprod);
+    color: #fff;
+    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.25);
+  }
+  @media (max-width: 640px) {
+    .ai-fab { bottom: 16px; left: 14px; padding: 9px 13px; font-size: 0.76rem; }
+    .ai-drawer-backdrop { padding: 8px; }
+    .ai-drawer { max-width: 100%; height: 86vh; border-radius: 18px; }
+  }
 </style>
 </head>
 <body>
@@ -5298,6 +5478,63 @@
     <input type="password" inputmode="numeric" maxlength="8" class="pin-input" id="inpUnlockPin" placeholder="••••" autocomplete="off">
     <div class="pin-err" id="pinErrMsg"></div>
     <button type="button" class="btn btn-primary" id="btnUnlockPin" style="width:100%">Unlock</button>
+  </div>
+</div>
+
+<!-- ==================== AI VOICE AGENT FLOATING BUTTON & DRAWER ==================== -->
+<button type="button" class="ai-fab" id="btnOpenAiAgent" title="Open AI Voice Agent to log hours or ask about your data">🎙 AI Agent</button>
+
+<div class="ai-drawer-backdrop" id="aiDrawerBackdrop" role="dialog" aria-modal="true" aria-labelledby="aiAgentTitle">
+  <div class="ai-drawer">
+    <div class="ai-hdr">
+      <div>
+        <div class="ai-hdr-title" id="aiAgentTitle">🎙 Life Tracker AI Agent</div>
+        <div class="ai-hdr-sub" id="aiAgentStatus">Voice &amp; text · Writes Time &amp; Habits · Reads All Data</div>
+      </div>
+      <div class="controls" style="gap:5px">
+        <button type="button" class="btn-xs" id="btnAiSettings" title="Configure Gemini API Key &amp; voice options">⚙ Key</button>
+        <button type="button" class="btn-xs" id="btnAiClear" title="Clear chat">Clear</button>
+        <button type="button" class="btn-xs" id="btnAiClose" style="padding:4px 8px">✕</button>
+      </div>
+    </div>
+
+    <div class="ai-settings-box" id="aiSettingsBox">
+      <div style="font-weight:700;color:var(--text)">Gemini API Setup (Free Tier — Stored Locally Only)</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <input type="password" id="inpAiApiKey" placeholder="Paste Gemini API key (AIza...)" style="flex:1;min-width:170px" autocomplete="off">
+        <select id="selAiModel" style="width:145px">
+          <option value="gemini-2.5-flash" selected>gemini-2.5-flash</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+        </select>
+        <button type="button" class="btn-xs primary" id="btnSaveAiKey">Save</button>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:0.72rem;color:var(--muted)">
+        <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer">
+          <input type="checkbox" id="chkAiSpeak" checked> Speak replies aloud
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer">
+          <input type="checkbox" id="chkAiConfirmOverwrite" checked> Confirm before overwriting filled slots
+        </label>
+      </div>
+      <div style="font-size:0.69rem;color:var(--muted)">
+        Get a free key at <strong>aistudio.google.com</strong>. Your key stays in this browser&rsquo;s <code>localStorage</code> and is never sent to GitHub or Neon. Money is strictly read-only.
+      </div>
+    </div>
+
+    <div class="ai-chips" id="aiQuickChips">
+      <button type="button" class="ai-chip" data-q="How many productive hours did I log this week?">📊 Productive hrs this week</button>
+      <button type="button" class="ai-chip" data-q="What is my ICICI balance, SBI balance, and estimated net worth?">💰 Bank &amp; Net Worth</button>
+      <button type="button" class="ai-chip" data-q="Which daily habits are still left for today?">✓ Habits left today</button>
+      <button type="button" class="ai-chip" data-q="Log 9 AM to 11 AM today as Deep Work, category Work, Q2, High energy, Productive.">⏱ Log 9–11 AM Deep Work</button>
+    </div>
+
+    <div class="ai-msgs" id="aiMsgsList"></div>
+
+    <div class="ai-input-bar">
+      <button type="button" class="ai-mic-btn" id="btnAiMic" title="Tap to speak your command">🎙</button>
+      <input type="text" id="inpAiText" placeholder="Speak or type: 'Log 9 to 11 AM as Work' or 'My ICICI balance?'">
+      <button type="button" class="btn btn-primary" id="btnAiSend">Send</button>
+    </div>
   </div>
 </div>
 
@@ -19270,6 +19507,615 @@
   document.getElementById("btnDashOpenHabits").addEventListener("click", () => switchAppView("daily"));
   document.getElementById("btnDashOpenGoals").addEventListener("click", () => switchAppView("goals"));
   document.getElementById("btnDashOpenWealth").addEventListener("click", () => switchAppView("money-dash"));
+
+
+  // ============================================================================
+  // AI VOICE AGENT (GEMINI API FUNCTION CALLING + WEB SPEECH API)
+  // Writes: Time Logs & Daily Habits | Reads: Time, Habits, Goals & Money (Read-Only)
+  // ============================================================================
+  const AI_KEY_STORAGE = "tm_ai_gemini_key_v1";
+  const AI_PREFS_STORAGE = "tm_ai_prefs_v1";
+
+  const aiState = {
+    apiKey: "",
+    model: "gemini-2.5-flash",
+    speakReplies: true,
+    confirmOverwrite: true,
+    busy: false,
+    listening: false,
+    history: [] // Gemini contents array (trimmed to recent turns)
+  };
+
+  function loadAiConfig() {
+    try {
+      aiState.apiKey = localStorage.getItem(AI_KEY_STORAGE) || "";
+      const prefs = JSON.parse(localStorage.getItem(AI_PREFS_STORAGE) || "null");
+      if (prefs) {
+        if (prefs.model) aiState.model = prefs.model;
+        if (typeof prefs.speakReplies === "boolean") aiState.speakReplies = prefs.speakReplies;
+        if (typeof prefs.confirmOverwrite === "boolean") aiState.confirmOverwrite = prefs.confirmOverwrite;
+      }
+    } catch (e) {}
+    const kInp = document.getElementById("inpAiApiKey");
+    const mSel = document.getElementById("selAiModel");
+    const spk = document.getElementById("chkAiSpeak");
+    const ovw = document.getElementById("chkAiConfirmOverwrite");
+    if (kInp) kInp.value = aiState.apiKey;
+    if (mSel) mSel.value = aiState.model;
+    if (spk) spk.checked = aiState.speakReplies;
+    if (ovw) ovw.checked = aiState.confirmOverwrite;
+  }
+
+  function saveAiConfig() {
+    try {
+      localStorage.setItem(AI_KEY_STORAGE, aiState.apiKey);
+      localStorage.setItem(AI_PREFS_STORAGE, JSON.stringify({
+        model: aiState.model,
+        speakReplies: aiState.speakReplies,
+        confirmOverwrite: aiState.confirmOverwrite
+      }));
+    } catch (e) {}
+  }
+
+  function aiAppendMsg(role, text) {
+    const list = document.getElementById("aiMsgsList");
+    if (!list) return null;
+    const div = document.createElement("div");
+    div.className = "ai-msg " + role;
+    div.textContent = text;
+    list.appendChild(div);
+    list.scrollTop = list.scrollHeight;
+    return div;
+  }
+
+  function aiSpeak(text) {
+    if (!aiState.speakReplies || typeof window.speechSynthesis === "undefined") return;
+    try {
+      window.speechSynthesis.cancel();
+      const clean = String(text || "").replace(/[*_`#]/g, "").slice(0, 420);
+      if (!clean) return;
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = "en-IN";
+      u.rate = 1.04;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  // Parse flexible time string ("09:00", "9:30 AM", "4 pm", "16:30") into minutes since midnight
+  function parseTimeToMins(str) {
+    const s = String(str || "").trim().toLowerCase();
+    const m = s.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/);
+    if (!m) return null;
+    let h = Number(m[1]);
+    const min = Number(m[2] || 0);
+    const ap = m[3];
+    if (ap === "pm" && h < 12) h += 12;
+    if (ap === "am" && h === 12) h = 0;
+    if (h < 0 || h > 24 || min < 0 || min >= 60) return null;
+    return (h === 24 ? 0 : h) * 60 + min;
+  }
+
+  // Convert minutes since midnight to slot index (0 = 04:00 AM .. 47 = 03:30 AM)
+  function minsToSlotIdx(mins) {
+    const shifted = ((mins - 240) % 1440 + 1440) % 1440;
+    return Math.floor(shifted / 30);
+  }
+
+  async function executeLogTimeSlots(args, forceOverwrite) {
+    const dt = (args.date && /^\d{4}-\d{2}-\d{2}$/.test(args.date)) ? args.date : todayStr();
+    const startM = parseTimeToMins(args.start_time);
+    const endM = parseTimeToMins(args.end_time);
+    if (startM === null || endM === null) {
+      return { ok: false, error: "Could not parse start_time or end_time. Use HH:MM (24h) like '09:00' and '11:00'." };
+    }
+    const startIdx = minsToSlotIdx(startM);
+    let endIdx = minsToSlotIdx(endM) - 1;
+    if (endIdx < startIdx) endIdx = startIdx;
+    if (endIdx - startIdx > 23) endIdx = startIdx + 23; // safety cap 12 hrs
+
+    const task = String(args.task || "").trim();
+    if (!task) return { ok: false, error: "Task description is required." };
+
+    // Match category case-insensitively against user's defined categories
+    let cat = String(args.category || "").trim();
+    if (cat) {
+      const matchCat = getCategoryNames().find(c => c.toLowerCase() === cat.toLowerCase());
+      if (matchCat) cat = matchCat;
+    }
+
+    const q = String(args.quadrant || "").toUpperCase();
+    let urgent = args.urgent ? String(args.urgent).toUpperCase().slice(0, 1) : "";
+    let important = args.important ? String(args.important).toUpperCase().slice(0, 1) : "";
+    if (!urgent && !important && q) {
+      if (q === "Q1") { urgent = "Y"; important = "Y"; }
+      else if (q === "Q2") { urgent = "N"; important = "Y"; }
+      else if (q === "Q3") { urgent = "Y"; important = "N"; }
+      else if (q === "Q4") { urgent = "N"; important = "N"; }
+    }
+    const energy = ["High", "Medium", "Low"].includes(args.energy) ? args.energy : "";
+    const prod = ["Productive", "Neutral", "Not Productive"].includes(args.prod) ? args.prod : "";
+
+    await ensureLogYearLoaded(dt.slice(0, 4));
+
+    const conflicts = [];
+    for (let i = startIdx; i <= endIdx; i++) {
+      const ex = store.logsMap[dt + "|" + SLOTS[i]];
+      if (ex && (ex.actual || ex.planned)) {
+        conflicts.push(`${SLOTS[i].split(" - ")[0]}: ${ex.actual || ex.planned}`);
+      }
+    }
+
+    if (conflicts.length > 0 && !forceOverwrite && !args.overwrite && aiState.confirmOverwrite) {
+      // Show 1-tap Confirm / Cancel card in chat
+      const list = document.getElementById("aiMsgsList");
+      const card = document.createElement("div");
+      card.className = "ai-confirm-card";
+      card.innerHTML = `
+        <div><strong>Overwrite ${conflicts.length} filled slot(s) on ${esc(dt)}?</strong></div>
+        <div style="font-size:0.73rem;color:var(--muted)">New: <strong>${esc(task)}</strong> (${SLOTS[startIdx].split(" - ")[0]} – ${SLOTS[endIdx].split(" - ")[1]})</div>
+        <div style="font-size:0.71rem;color:var(--muted)">Existing: ${esc(conflicts.slice(0, 3).join(", "))}${conflicts.length > 3 ? "…" : ""}</div>
+        <div class="controls" style="justify-content:flex-end;margin-top:2px">
+          <button type="button" class="btn-xs ai-cf-cancel">Cancel</button>
+          <button type="button" class="btn-xs primary ai-cf-ok">Confirm &amp; Save</button>
+        </div>`;
+      list.appendChild(card);
+      list.scrollTop = list.scrollHeight;
+
+      card.querySelector(".ai-cf-cancel").addEventListener("click", () => {
+        card.remove();
+        aiAppendMsg("sys", "Canceled — existing slots were not modified.");
+      });
+      card.querySelector(".ai-cf-ok").addEventListener("click", async () => {
+        card.remove();
+        const res = await executeLogTimeSlots(args, true);
+        if (res.ok) {
+          const msg = `✓ Saved ${res.hours}h of "${res.task}" on ${res.date} (${res.range}) to Neon.`;
+          aiAppendMsg("sys", msg);
+          aiSpeak(msg);
+        } else {
+          aiAppendMsg("bot", "Error: " + res.error);
+        }
+      });
+
+      return {
+        ok: false,
+        needs_confirmation: true,
+        message: `Found ${conflicts.length} already-filled slot(s) on ${dt}. A confirmation card has been shown to the user.`
+      };
+    }
+
+    const dayEntries = {};
+    for (let i = startIdx; i <= endIdx; i++) {
+      const sl = SLOTS[i];
+      const entry = getOrInitEntry(dt, sl);
+      entry.actual = task;
+      if (cat) entry.category = cat;
+      if (urgent) entry.urgent = urgent;
+      if (important) entry.important = important;
+      if (energy) entry.energy = energy;
+      if (prod) entry.prod = prod;
+      dayEntries[dt + "|" + sl] = Object.assign({}, entry);
+    }
+
+    const yr = dt.slice(0, 4);
+    persistLocal({ logYear: yr });
+    if (ghCfg && ghConnected) {
+      try {
+        await commitYearPatch(yr, merged => {
+          Object.keys(dayEntries).forEach(k => { merged.logs[k] = dayEntries[k]; });
+        }, `AI Agent logged ${task} on ${dt}`);
+        clearPendingSync("logYear", yr);
+      } catch (e) {
+        markPendingSync("logYear", yr);
+      }
+    }
+    if (ui.dailyDate === dt) markDailyDirty(false);
+    renderCurrentView();
+    const hrs = ((endIdx - startIdx + 1) * 0.5).toFixed(1);
+    return {
+      ok: true,
+      date: dt,
+      task,
+      category: cat || "Uncategorized",
+      range: `${SLOTS[startIdx].split(" - ")[0]} – ${SLOTS[endIdx].split(" - ")[1]}`,
+      slots: endIdx - startIdx + 1,
+      hours: hrs
+    };
+  }
+
+  async function executeMarkHabits(args) {
+    ensureDefaultV3Data();
+    const dt = (args.date && /^\d{4}-\d{2}-\d{2}$/.test(args.date)) ? args.date : todayStr();
+    const wantDone = args.done !== false;
+    const names = Array.isArray(args.habit_names) ? args.habit_names : [];
+    const active = (store.habitDefs || []).filter(h => h && h.active !== false);
+    if (!store.habitLogs[dt]) store.habitLogs[dt] = { checks: [], workout: null };
+    const checks = new Set(store.habitLogs[dt].checks || []);
+    const matched = [];
+
+    names.forEach(q => {
+      const ql = String(q || "").trim().toLowerCase();
+      if (!ql) return;
+      const found = active.find(h => h.name.toLowerCase().includes(ql) || ql.includes(h.name.toLowerCase()));
+      if (found) {
+        if (wantDone) checks.add(found.id);
+        else checks.delete(found.id);
+        matched.push(found.name);
+      }
+    });
+
+    if (!matched.length) {
+      return { ok: false, error: "No matching habits found. Available habits: " + active.map(h => h.name).join(", ") };
+    }
+    store.habitLogs[dt].checks = [...checks];
+    await saveHabitDayToNeon(dt);
+    renderCurrentView();
+    return { ok: true, date: dt, updated: matched, done: wantDone, total_done_today: checks.size, total_active: active.length };
+  }
+
+  function executeGetTimeSummary(args) {
+    const td = todayStr();
+    const start = (args.start_date && /^\d{4}-\d{2}-\d{2}$/.test(args.start_date)) ? args.start_date : mondayOf(td);
+    const end = (args.end_date && /^\d{4}-\d{2}-\d{2}$/.test(args.end_date)) ? args.end_date : td;
+    const recs = Object.values(store.logsMap || {}).filter(r => r && r.date && r.date >= start && r.date <= end);
+    const nonSleep = recs.filter(r => !isSleepRecord(r));
+    const sleepRecs = recs.filter(r => isSleepRecord(r));
+    const m = computeMetrics(nonSleep);
+    const sleepDays = new Set(sleepRecs.map(r => r.date)).size;
+    const sleepHrs = sleepRecs.reduce((s, r) => s + (r.hours || 0.5), 0);
+
+    const byCat = {};
+    nonSleep.forEach(r => {
+      const c = (r.category || "Uncategorized").trim();
+      byCat[c] = (byCat[c] || 0) + (r.hours || 0.5);
+    });
+    const topCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => ({ category: k, hours: Number(v.toFixed(1)) }));
+
+    return {
+      period: `${start} to ${end}`,
+      logged_days: m.days,
+      active_hours: Number(m.totH.toFixed(1)),
+      avg_active_hrs_per_day: Number(m.avgHrs.toFixed(1)),
+      productive_hours: Number(m.pH.toFixed(1)),
+      productive_pct: m.prodPct !== null ? Number(m.prodPct.toFixed(1)) : null,
+      neutral_hours: Number(m.nH.toFixed(1)),
+      not_productive_hours: Number(m.npH.toFixed(1)),
+      q1_hrs: Number(m.qH.q1.toFixed(1)),
+      q2_hrs: Number(m.qH.q2.toFixed(1)),
+      q3_hrs: Number(m.qH.q3.toFixed(1)),
+      q4_hrs: Number(m.qH.q4.toFixed(1)),
+      avg_sleep_hrs: sleepDays ? Number((sleepHrs / sleepDays).toFixed(1)) : null,
+      top_categories: topCats
+    };
+  }
+
+  function executeGetHabitsStatus(args) {
+    ensureDefaultV3Data();
+    const dt = (args.date && /^\d{4}-\d{2}-\d{2}$/.test(args.date)) ? args.date : todayStr();
+    const active = (store.habitDefs || []).filter(h => h && h.active !== false);
+    const doneSet = new Set((store.habitLogs[dt] && store.habitLogs[dt].checks) || []);
+    return {
+      date: dt,
+      overall_streak_days: calcOverallHabitStreak(dt),
+      completed: active.filter(h => doneSet.has(h.id)).map(h => h.name),
+      remaining: active.filter(h => !doneSet.has(h.id)).map(h => h.name),
+      streaks: active.map(h => ({ name: h.name, streak_days: calcHabitStreak(h.id, dt) }))
+    };
+  }
+
+  function executeGetGoalsSummary() {
+    const td = todayStr();
+    const active = (store.goals || []).filter(g => g && g.status !== "Completed" && g.status !== "Paused");
+    return {
+      active_goals_count: active.length,
+      goals: active.slice(0, 8).map(g => {
+        let tot = 0, done = 0;
+        const dueToday = [], overdue = [];
+        (g.weeklyChunks || []).forEach(w => {
+          (w.dailyChunks || []).forEach(d => {
+            tot++;
+            if (d.done) done++;
+            else if (d.date === td) dueToday.push(d.title);
+            else if (d.date && d.date < td) overdue.push(`${d.date}: ${d.title}`);
+          });
+        });
+        return {
+          title: g.title,
+          category: g.category,
+          progress_pct: tot ? Math.round(done / tot * 100) : 0,
+          chunks_done: `${done}/${tot}`,
+          due_today: dueToday,
+          overdue_count: overdue.length
+        };
+      })
+    };
+  }
+
+  function executeGetFinancialSummary(args) {
+    const ym = (args.month_ym && /^\d{4}-\d{2}$/.test(args.month_ym)) ? args.month_ym : todayStr().slice(0, 7);
+    const s = computeAccountsSummary();
+    const nw = computeCurrentNetWorthSnapshot();
+    let inc = 0, exp = 0, inv = 0;
+    const expByCat = {};
+    Object.values(store.moneyTxns || {}).forEach(t => {
+      if (!t || !t.date || !t.date.startsWith(ym)) return;
+      const a = Number(t.amount || 0);
+      if (t.type === "income") inc += a;
+      else if (t.type === "expense") {
+        exp += a;
+        const c = t.category || "Other";
+        expByCat[c] = (expByCat[c] || 0) + a;
+      } else if (t.type === "investment") inv += a;
+    });
+    const topExp = Object.entries(expByCat).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => ({ category: k, amount_inr: Math.round(v) }));
+    return {
+      note: "Read-only financial snapshot (balances cannot be modified by AI Agent)",
+      month: ym,
+      banks_and_cash: (s.banks || []).map(b => ({ name: b.name, balance_inr: Math.round(Number(b.balance || 0)) })),
+      cards: (s.cards || []).map(c => ({ name: c.name, utilized_inr: Math.round(Number(c.utilized || 0)), limit_inr: Math.round(Number(c.limit || 0)) })),
+      total_investments_inr: Math.round(nw.totalInvestments),
+      total_pending_receivables_inr: Math.round(nw.totalReceivables),
+      est_net_worth_inr: Math.round(nw.estNetWorth),
+      month_income_inr: Math.round(inc),
+      month_expense_inr: Math.round(exp),
+      month_investment_inr: Math.round(inv),
+      top_expense_categories: topExp
+    };
+  }
+
+  const AI_TOOL_DECLARATIONS = [{
+    functionDeclarations: [
+      {
+        name: "log_time_slots",
+        description: "Log or update 30-minute time slots in the user's Daily Log and sync to Neon.",
+        parameters: {
+          type: "OBJECT",
+          properties: {
+            date: { type: "STRING", description: "Date in YYYY-MM-DD format (defaults to today)" },
+            start_time: { type: "STRING", description: "Start time like '09:00' or '9:00 AM'" },
+            end_time: { type: "STRING", description: "End time like '11:00' or '11:00 AM'" },
+            task: { type: "STRING", description: "Activity or task name" },
+            category: { type: "STRING", description: "Task category name (e.g., Work, Learning & Skills, Health & Fitness, Family & Personal)" },
+            quadrant: { type: "STRING", description: "Optional Eisenhower quadrant: Q1, Q2, Q3, or Q4" },
+            energy: { type: "STRING", description: "Optional energy level: High, Medium, or Low" },
+            prod: { type: "STRING", description: "Optional productivity status: Productive, Neutral, or Not Productive" }
+          },
+          required: ["start_time", "end_time", "task"]
+        }
+      },
+      {
+        name: "mark_habits",
+        description: "Check off or uncheck one or more Daily Habits & Supplements for a date.",
+        parameters: {
+          type: "OBJECT",
+          properties: {
+            date: { type: "STRING", description: "Date in YYYY-MM-DD format (defaults to today)" },
+            habit_names: { type: "ARRAY", items: { type: "STRING" }, description: "Names or keywords of habits to update" },
+            done: { type: "BOOLEAN", description: "true to mark done, false to uncheck" }
+          },
+          required: ["habit_names"]
+        }
+      },
+      {
+        name: "get_time_summary",
+        description: "Read logged hours, productivity %, Eisenhower Q1-Q4 hours, sleep average, and top categories for a date range.",
+        parameters: {
+          type: "OBJECT",
+          properties: {
+            start_date: { type: "STRING", description: "Start date YYYY-MM-DD" },
+            end_date: { type: "STRING", description: "End date YYYY-MM-DD" }
+          }
+        }
+      },
+      {
+        name: "get_habits_status",
+        description: "Read which daily habits are completed or remaining and their current streaks.",
+        parameters: {
+          type: "OBJECT",
+          properties: {
+            date: { type: "STRING", description: "Date YYYY-MM-DD (defaults to today)" }
+          }
+        }
+      },
+      {
+        name: "get_goals_summary",
+        description: "Read active goals, progress %, and daily chunks due today or overdue.",
+        parameters: { type: "OBJECT", properties: {} }
+      },
+      {
+        name: "get_financial_summary",
+        description: "Read-only summary of bank balances (SBI, ICICI, Cash), credit cards, investments, net worth, receivables, and monthly expenses.",
+        parameters: {
+          type: "OBJECT",
+          properties: {
+            month_ym: { type: "STRING", description: "Month in YYYY-MM format (defaults to current month)" }
+          }
+        }
+      }
+    ]
+  }];
+
+  async function callGeminiAgent(userText) {
+    if (!aiState.apiKey) {
+      document.getElementById("aiSettingsBox").classList.add("open");
+      aiAppendMsg("bot", "Please paste your free Gemini API key (from aistudio.google.com) in ⚙ Key above and click Save.");
+      return;
+    }
+    if (aiState.busy) return;
+    aiState.busy = true;
+    const statusEl = document.getElementById("aiAgentStatus");
+    if (statusEl) statusEl.textContent = "Thinking...";
+
+    aiAppendMsg("user", userText);
+    aiState.history.push({ role: "user", parts: [{ text: userText }] });
+    if (aiState.history.length > 14) aiState.history = aiState.history.slice(-14);
+
+    const sysPrompt = `You are the built-in AI Voice Agent for the user's Life Tracker app.
+Today is ${todayStr()} (Monday of this week is ${mondayOf(todayStr())}).
+User's defined task categories: ${getCategoryNames().join(", ")}.
+User's active habits: ${(store.habitDefs || []).filter(h => h && h.active !== false).map(h => h.name).join(", ")}.
+Rules:
+- Use the provided tools to read real data or log time slots / habits. Never guess numbers.
+- Money is strictly READ-ONLY. If asked to change bank balances or add money transactions, politely remind the user that money writes are disabled for safety.
+- Keep replies concise, clear, and natural for voice playback (2-4 sentences max unless listing items). Use ₹ for INR amounts.`;
+
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(aiState.model)}:generateContent?key=${encodeURIComponent(aiState.apiKey)}`;
+
+    try {
+      for (let step = 0; step < 4; step++) {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sysPrompt }] },
+            contents: aiState.history,
+            tools: AI_TOOL_DECLARATIONS
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error((data && data.error && data.error.message) || `Gemini HTTP ${res.status}`);
+        }
+        const cand = data.candidates && data.candidates[0];
+        const parts = (cand && cand.content && cand.content.parts) || [];
+        aiState.history.push({ role: "model", parts });
+
+        const fnCalls = parts.filter(p => p.functionCall);
+        if (!fnCalls.length) {
+          const replyText = parts.map(p => p.text || "").join("").trim() || "Done.";
+          aiAppendMsg("bot", replyText);
+          aiSpeak(replyText);
+          break;
+        }
+
+        // Execute requested tool call(s) locally
+        const fnResponses = [];
+        for (const fcPart of fnCalls) {
+          const { name, args } = fcPart.functionCall;
+          let result;
+          if (name === "log_time_slots") result = await executeLogTimeSlots(args || {}, false);
+          else if (name === "mark_habits") result = await executeMarkHabits(args || {});
+          else if (name === "get_time_summary") result = executeGetTimeSummary(args || {});
+          else if (name === "get_habits_status") result = executeGetHabitsStatus(args || {});
+          else if (name === "get_goals_summary") result = executeGetGoalsSummary();
+          else if (name === "get_financial_summary") result = executeGetFinancialSummary(args || {});
+          else result = { ok: false, error: "Unknown tool: " + name };
+
+          fnResponses.push({ functionResponse: { name, response: { result } } });
+        }
+        aiState.history.push({ role: "user", parts: fnResponses });
+      }
+    } catch (err) {
+      aiAppendMsg("bot", "AI Agent error: " + (err && err.message ? err.message : "Request failed"));
+    } finally {
+      aiState.busy = false;
+      if (statusEl) statusEl.textContent = "Voice & text · Writes Time & Habits · Reads All Data";
+    }
+  }
+
+  // Drawer Open / Close / Settings / Quick Chips / Send / Voice Mic
+  const aiBackdrop = document.getElementById("aiDrawerBackdrop");
+  loadAiConfig();
+
+  document.getElementById("btnOpenAiAgent").addEventListener("click", () => {
+    aiBackdrop.classList.add("open");
+    const list = document.getElementById("aiMsgsList");
+    if (list && !list.children.length) {
+      aiAppendMsg("bot", aiState.apiKey
+        ? "Hi! Tap 🎙 to speak or type a command — I can log your 30-min hours, check off habits, or answer questions from your Time, Goals, and Wealth data."
+        : "Welcome! Tap ⚙ Key above to paste your free Gemini API key, then speak or type to update your hours and query your data.");
+    }
+  });
+  document.getElementById("btnAiClose").addEventListener("click", () => aiBackdrop.classList.remove("open"));
+  aiBackdrop.addEventListener("click", e => { if (e.target === aiBackdrop) aiBackdrop.classList.remove("open"); });
+
+  document.getElementById("btnAiSettings").addEventListener("click", () => {
+    document.getElementById("aiSettingsBox").classList.toggle("open");
+  });
+  document.getElementById("btnSaveAiKey").addEventListener("click", () => {
+    aiState.apiKey = document.getElementById("inpAiApiKey").value.trim();
+    aiState.model = document.getElementById("selAiModel").value || "gemini-2.5-flash";
+    aiState.speakReplies = document.getElementById("chkAiSpeak").checked;
+    aiState.confirmOverwrite = document.getElementById("chkAiConfirmOverwrite").checked;
+    saveAiConfig();
+    document.getElementById("aiSettingsBox").classList.remove("open");
+    toast(aiState.apiKey ? "Saved Gemini API key locally!" : "Cleared Gemini API key.");
+  });
+  document.getElementById("chkAiSpeak").addEventListener("change", e => { aiState.speakReplies = e.target.checked; saveAiConfig(); });
+  document.getElementById("chkAiConfirmOverwrite").addEventListener("change", e => { aiState.confirmOverwrite = e.target.checked; saveAiConfig(); });
+
+  document.getElementById("btnAiClear").addEventListener("click", () => {
+    aiState.history = [];
+    document.getElementById("aiMsgsList").innerHTML = "";
+    aiAppendMsg("bot", "Chat cleared. How can I help?");
+  });
+
+  document.getElementById("aiQuickChips").querySelectorAll(".ai-chip").forEach(btn => {
+    btn.addEventListener("click", () => callGeminiAgent(btn.dataset.q));
+  });
+
+  function sendAiInput() {
+    const inp = document.getElementById("inpAiText");
+    const txt = inp.value.trim();
+    if (!txt) return;
+    inp.value = "";
+    callGeminiAgent(txt);
+  }
+  document.getElementById("btnAiSend").addEventListener("click", sendAiInput);
+  document.getElementById("inpAiText").addEventListener("keydown", e => { if (e.key === "Enter") sendAiInput(); });
+
+  // Voice Recognition Mic Button
+  let _aiRec = null;
+  const _btnAiMic = document.getElementById("btnAiMic");
+  _btnAiMic.addEventListener("click", () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      toast("Voice input is not supported in this browser — try Chrome or Safari.");
+      return;
+    }
+    if (aiState.listening && _aiRec) {
+      try { _aiRec.stop(); } catch (e) {}
+      return;
+    }
+    try {
+      _aiRec = new SR();
+      _aiRec.lang = "en-IN";
+      _aiRec.interimResults = true;
+      _aiRec.continuous = false;
+      const inp = document.getElementById("inpAiText");
+      _aiRec.onstart = () => {
+        aiState.listening = true;
+        _btnAiMic.classList.add("listening");
+        _btnAiMic.textContent = "⏹";
+        if (inp) inp.placeholder = "Listening... speak now";
+      };
+      _aiRec.onresult = ev => {
+        let finalTxt = "", interimTxt = "";
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          if (ev.results[i].isFinal) finalTxt += ev.results[i][0].transcript;
+          else interimTxt += ev.results[i][0].transcript;
+        }
+        if (inp) inp.value = (finalTxt || interimTxt).trim();
+        if (finalTxt.trim()) {
+          const toSend = finalTxt.trim();
+          inp.value = "";
+          callGeminiAgent(toSend);
+        }
+      };
+      _aiRec.onerror = ev => {
+        toast("Mic notice: " + (ev && ev.error ? ev.error : "could not capture speech"));
+      };
+      _aiRec.onend = () => {
+        aiState.listening = false;
+        _btnAiMic.classList.remove("listening");
+        _btnAiMic.textContent = "🎙";
+        if (inp) inp.placeholder = "Speak or type: 'Log 9 to 11 AM as Work' or 'My ICICI balance?'";
+      };
+      _aiRec.start();
+    } catch (e) {
+      toast("Could not start microphone: " + e.message);
+    }
+  });
 
   syncRecTimingUI();
   initApp();
