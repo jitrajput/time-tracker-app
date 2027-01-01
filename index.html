@@ -3700,16 +3700,16 @@
       <div id="mnLentFormWrap" style="display:none">
         <input type="hidden" id="mnEditRecId">
 
-        <!-- Past Lending vs Giving Now Toggle -->
+        <!-- Bank Balance Handling Toggle (Defaults to Safe Track-Only so Bank Balances Never Change Unexpectedly) -->
         <div class="lent-mode-bar">
           <div class="controls">
-            <span style="font-size:0.72rem;font-weight:800;text-transform:uppercase;color:var(--muted)">When was this given?</span>
+            <span style="font-size:0.72rem;font-weight:800;text-transform:uppercase;color:var(--muted)">Bank Balance:</span>
             <div class="pill-group" id="mnRecTimingPills">
-              <button type="button" class="pill active" data-val="new">Giving Now (Deduct from Bank / Card)</button>
-              <button type="button" class="pill" data-val="past">Given in Past (Keep Bank Balance Unchanged)</button>
+              <button type="button" class="pill active" data-val="past">Track Only (Keep Bank Balance Unchanged)</button>
+              <button type="button" class="pill" data-val="new">Deduct from Selected Bank / Card Now</button>
             </div>
           </div>
-          <span class="lent-mode-hint now" id="mnRecTimingHint">Will deduct from selected Bank Account or Credit Card &amp; log in history.</span>
+          <span class="lent-mode-hint past" id="mnRecTimingHint">✓ Bank &amp; Card balances will NOT be changed.</span>
         </div>
 
         <div class="mn-form-grid">
@@ -3760,6 +3760,7 @@
             <button type="button" class="btn btn-primary" id="btnMnSaveRec">Save Money Given</button>
           </div>
         </div>
+        <div class="pay-impact-hint" id="mnRecImpactHint" style="display:none"></div>
       </div>
 
       <!-- Settle Credit Card Bill Form (Deducts from Bank Account & Reduces Card Utilized on Chosen Date) -->
@@ -6176,8 +6177,8 @@
 
   async function fetchRemoteMoneyAccounts() {
     const [bankRows, cardRows, settings] = await runLimited([
-      () => sbFetchAll("money_accounts", "select=*"),
-      () => sbFetchAll("money_cards", "select=*"),
+      () => sbFetchAll("money_accounts", "select=*&order=id.asc"),
+      () => sbFetchAll("money_cards", "select=*&order=id.asc"),
       () => fetchRemoteSettings().catch(() => ({ cashDisabled: false }))
     ], isIosWebKit() ? 1 : 3);
     const banks = bankRows.map(b => ({
@@ -7752,7 +7753,7 @@
     recStatus: "open",
     invSection: "all",
     pendStatus: "pending",
-    recTiming: "new",           // "new" (deduct from bank/card) | "past" (do NOT deduct)
+    recTiming: "past",          // "past" (safe track-only default: do NOT deduct) | "new" (deduct from bank/card)
     mcTab: "expense",
     ledgerLimit: 60
   };
@@ -12447,8 +12448,9 @@
     const recPaySel = document.getElementById("mnRecPayMethod");
     if (recPaySel) {
       const prev = recPaySel.value;
-      recPaySel.innerHTML = buildPayMethodOptions(false, true);
+      recPaySel.innerHTML = `<option value="other:Not Linked (No Bank Deduction)">— No Bank / Track Only —</option>` + buildPayMethodOptions(false, true);
       if (prev && [...recPaySel.options].some(o => o.value === prev)) recPaySel.value = prev;
+      else recPaySel.value = "other:Not Linked (No Bank Deduction)";
     }
     const retPaySel = document.getElementById("retPayMethod");
     if (retPaySel) {
@@ -12624,6 +12626,7 @@
     if (!isEditing) document.getElementById("mnFormTitle").textContent = titles[t] || "Add Money Entry";
     refreshMoneyCategoryDropdowns();
     syncTxnLentUI();
+    syncRecTimingUI();
     updateTxnImpactHint();
     updateBillImpactHint();
     updateTrfImpactHint();
@@ -12909,6 +12912,7 @@
   });
   document.getElementById("btnMnBillCancelEdit").addEventListener("click", () => { clearBillEdit(); setMoneyEntryType("card_payment"); });
 
+  let _wasLentExpenseCat = false;
   function syncTxnLentUI() {
     const cat = (document.getElementById("mnCat") && document.getElementById("mnCat").value) || "";
     const showLent = (moneyState.entryType === "expense" && isMoneyLentCategory(cat));
@@ -12917,8 +12921,17 @@
     if (box) box.style.display = showLent ? "block" : "none";
     if (calBtn) calBtn.style.display = showLent ? "inline-block" : "none";
 
+    // On new entries (not editing), auto-uncheck bank deduction when switching to Money Lent so ICICI/SBI balance is never changed accidentally
+    const isEditing = Boolean(document.getElementById("mnEditTxnId") && document.getElementById("mnEditTxnId").value);
+    const chkBal = document.getElementById("chkMnAutoBal");
+    if (!isEditing && chkBal && showLent !== _wasLentExpenseCat) {
+      chkBal.checked = !showLent;
+    }
+    _wasLentExpenseCat = showLent;
+
     const invBox = document.getElementById("mnTxnInvWrap");
     if (invBox) invBox.style.display = (moneyState.entryType === "investment") ? "block" : "none";
+    updateTxnImpactHint();
   }
   document.getElementById("mnInvHoldingRef").addEventListener("change", e => {
     if (e.target.value === "__new_inv__") {
@@ -12934,6 +12947,34 @@
     }
     syncTxnLentUI();
   });
+  function updateRecImpactHint() {
+    const el = document.getElementById("mnRecImpactHint");
+    if (!el || moneyState.entryType !== "lent") { if (el) el.style.display = "none"; return; }
+    const isPast = (moneyState.recTiming === "past");
+    const payVal = (document.getElementById("mnRecPayMethod") && document.getElementById("mnRecPayMethod").value) || "";
+    const rawAmt = parseFloat(String((document.getElementById("mnRecAmount") && document.getElementById("mnRecAmount").value) || "").replace(/,/g, ""));
+    const amt = (!isNaN(rawAmt) && rawAmt > 0) ? Math.round(rawAmt * 100) / 100 : 0;
+
+    el.style.display = "flex";
+    if (isPast || (!payVal.startsWith("bank:") && !payVal.startsWith("card:"))) {
+      el.innerHTML = `<span style="color:var(--prod)">✓ Safe Track-Only Mode: Your Bank &amp; Credit Card balances will remain completely unchanged.</span>`;
+      return;
+    }
+    if (payVal.startsWith("bank:")) {
+      const b = (store.moneyAccounts.banks || []).find(x => x.id === payVal.slice(5));
+      if (!b) { el.style.display = "none"; return; }
+      const cur = Number(b.balance) || 0;
+      const next = Math.round((cur - amt) * 100) / 100;
+      el.innerHTML = `<span>⚠ Will deduct from ${acctIcon(b)} <strong>${esc(b.name)}</strong></span><span style="color:var(--nprod)">${fmtMoney(cur)}${amt > 0 ? " → " + fmtMoney(next) : ""}</span>`;
+    } else if (payVal.startsWith("card:")) {
+      const c = (store.moneyAccounts.cards || []).find(x => x.id === payVal.slice(5));
+      if (!c) { el.style.display = "none"; return; }
+      const cur = Number(c.utilized) || 0;
+      const next = Math.round((cur + amt) * 100) / 100;
+      el.innerHTML = `<span>⚠ Will add to 💳 <strong>${esc(c.name)}</strong> Utilized</span><span style="color:var(--nprod)">${fmtMoney(cur)}${amt > 0 ? " → " + fmtMoney(next) : ""}</span>`;
+    }
+  }
+
   function syncRecTimingUI() {
     const isPast = (moneyState.recTiming === "past");
     document.getElementById("mnRecTimingPills").querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.val === moneyState.recTiming));
@@ -12941,17 +12982,20 @@
     const lbl = document.getElementById("lblRecPayMethod");
     if (isPast) {
       hint.className = "lent-mode-hint past";
-      hint.textContent = "✓ Past Entry: Will NOT deduct from your bank account or credit card balance.";
-      if (lbl) lbl.textContent = "Payment Method (Record Only — No Deduction)";
+      hint.textContent = "✓ Bank & Card balances will NOT be changed.";
+      if (lbl) lbl.textContent = "Payment Method (Optional Note — No Deduction)";
     } else {
       hint.className = "lent-mode-hint now";
-      hint.textContent = "Will deduct from selected Bank Account or Credit Card & log in its history.";
-      if (lbl) lbl.textContent = "Payment Method (Deduct From)";
+      hint.textContent = "⚠ Will deduct from the Bank Account or Credit Card you choose below.";
+      if (lbl) lbl.textContent = "Deduct From (Select Bank / Card)";
     }
+    updateRecImpactHint();
   }
   document.getElementById("mnRecTimingPills").querySelectorAll(".pill").forEach(b => {
     b.addEventListener("click", () => { moneyState.recTiming = b.dataset.val; syncRecTimingUI(); });
   });
+  document.getElementById("mnRecPayMethod").addEventListener("change", updateRecImpactHint);
+  document.getElementById("mnRecAmount").addEventListener("input", updateRecImpactHint);
 
   function clearTxnEdit() {
     document.getElementById("mnEditTxnId").value = "";
@@ -12977,8 +13021,11 @@
     document.getElementById("mnRecPerson").value = "";
     document.getElementById("mnRecRelation").value = "Friend";
     document.getElementById("mnRecPhone").value = "";
-    moneyState.recTiming = "new";
-    syncRecTimingUI();
+    moneyState.recTiming = "past";
+    const rp = document.getElementById("mnRecPayMethod");
+    if (rp && [...rp.options].some(o => o.value === "other:Not Linked (No Bank Deduction)")) {
+      rp.value = "other:Not Linked (No Bank Deduction)";
+    }
     document.getElementById("mnRecAmount").value = "";
     document.getElementById("mnRecNotes").value = "";
     document.getElementById("mnRecDateGiven").value = todayStr();
@@ -12986,6 +13033,7 @@
     document.getElementById("mnRecRemTime").value = "10:00";
     document.getElementById("btnMnRecCancelEdit").style.display = "none";
     document.getElementById("btnMnSaveRec").textContent = "Save Money Given";
+    syncRecTimingUI();
   }
 
   document.getElementById("btnMnCancelEdit").addEventListener("click", () => { clearTxnEdit(); setMoneyEntryType(moneyState.entryType); });
@@ -13238,6 +13286,10 @@
 
     if (!person) { toast("Enter the person's name."); return; }
     if (isNaN(amount) || amount <= 0) { toast("Enter a valid positive amount (₹)."); return; }
+    if (!isPastEntry && !pm.accountRef) {
+      toast("Select which Bank Account or Credit Card to deduct from, or switch to 'Track Only'.");
+      return;
+    }
 
     const roundedAmt = Math.round(amount * 100) / 100;
     let savedRec = null;
@@ -13265,7 +13317,8 @@
         savedRec.expectedReturnDate = expectedReturnDate;
         savedRec.reminderTime = /^\d{1,2}:\d{2}$/.test(reminderTime) ? reminderTime : "10:00";
         savedRec.notes = notes;
-        if (!isPastEntry && pm.accountRef) {
+        const linkedExpAlreadyDeducted = Boolean(savedRec.linkedTxnId && store.moneyTxns[savedRec.linkedTxnId] && store.moneyTxns[savedRec.linkedTxnId].balanceApplied);
+        if (!isPastEntry && pm.accountRef && !linkedExpAlreadyDeducted) {
           if (applyTxnToAccountBalance(pm.accountRef, "expense", roundedAmt)) {
             savedRec.deductedFromRef = pm.accountRef;
             acctTouched = true;
@@ -13316,7 +13369,7 @@
       exportReceivablesToIcs([savedRec], `Reminder_${person.replace(/[^a-z0-9]+/gi, "_")}.ics`);
     } else {
       toast(isPastEntry
-        ? `Saved past lending of ${fmtMoney(roundedAmt)} to ${person} (bank balance untouched)!`
+        ? `Saved ${fmtMoney(roundedAmt)} lent to ${person} (bank balances untouched)!`
         : `Saved ${fmtMoney(roundedAmt)} lent to ${person}${savedRec.deductedFromRef ? " & deducted from " + pm.accountName : ""}!`);
     }
   }
@@ -14037,10 +14090,18 @@
         if (reverseTxnFromAccountBalance(t.accountRef, t.type, Number(t.amount) || 0)) acctTouched = true;
       }
       let recRemoved = false;
-      if (t.linkedReceivableId) {
-        const beforeLen = (store.moneyReceivables || []).length;
-        store.moneyReceivables = (store.moneyReceivables || []).filter(r => r.id !== t.linkedReceivableId);
-        if (store.moneyReceivables.length !== beforeLen) recRemoved = true;
+      if (t.linkedReceivableId && t.type === "expense") {
+        const linkedR = (store.moneyReceivables || []).find(r => r.id === t.linkedReceivableId);
+        if (linkedR) {
+          // Reverse any repayments that were previously credited to a bank/card
+          (linkedR.returns || []).forEach(rt => {
+            if (rt && rt.balanceApplied && rt.accountRef) {
+              if (reverseTxnFromAccountBalance(rt.accountRef, "income", Number(rt.amount) || 0)) acctTouched = true;
+            }
+          });
+          store.moneyReceivables = (store.moneyReceivables || []).filter(r => r.id !== t.linkedReceivableId);
+          recRemoved = true;
+        }
       }
       let invReversed = false;
       if (t.linkedInvestmentId && t.invApplied) {
@@ -14181,17 +14242,42 @@
       const r = store.moneyReceivables.find(x => x.id === b.dataset.id);
       if (!r || !confirm(`Delete receivable record for "${r.person}" (${fmtMoney(r.amount)})?`)) return;
       let acctTouched = false;
-      if (r.deductedFromRef && !r.isPastEntry) {
-        const unreturned = Math.max(0, (Number(r.amount) || 0) - (Number(r.returnedAmount) || 0));
-        if (unreturned > 0 && reverseTxnFromAccountBalance(r.deductedFromRef, "expense", unreturned)) {
+      let deletedLinkedTxn = null;
+
+      // 1. If this receivable was logged via Expense -> Money Lent, reverse & remove the linked Expense too
+      if (r.linkedTxnId && store.moneyTxns[r.linkedTxnId]) {
+        const lt = store.moneyTxns[r.linkedTxnId];
+        if (lt.balanceApplied && lt.accountRef) {
+          if (reverseTxnFromAccountBalance(lt.accountRef, lt.type, Number(lt.amount) || 0)) acctTouched = true;
+        }
+        deletedLinkedTxn = lt;
+        delete store.moneyTxns[lt.id];
+      } else if (r.deductedFromRef && !r.isPastEntry) {
+        // 2. Otherwise reverse the FULL original lent amount back to the bank/card it was deducted from
+        if (reverseTxnFromAccountBalance(r.deductedFromRef, "expense", Number(r.amount) || 0)) {
           acctTouched = true;
         }
       }
+
+      // 3. Reverse every repayment that was previously credited to any bank/card
+      (r.returns || []).forEach(rt => {
+        if (rt && rt.balanceApplied && rt.accountRef) {
+          if (reverseTxnFromAccountBalance(rt.accountRef, "income", Number(rt.amount) || 0)) acctTouched = true;
+        }
+      });
+
       store.moneyReceivables = store.moneyReceivables.filter(x => x.id !== r.id);
+      persistLocal();
       if (acctTouched) await saveMoneyAccountsToGitHub(`Restore balance after deleting loan to ${r.person}`);
+      if (deletedLinkedTxn && ghCfg && ghConnected) {
+        try {
+          const ltYr = (deletedLinkedTxn.date || todayStr()).slice(0, 4);
+          await commitMoneyYearPatch(ltYr, merged => { delete merged[deletedLinkedTxn.id]; }, `Delete linked Money Lent expense: ${r.person}`);
+        } catch (e) {}
+      }
       await saveReceivablesToGitHub(`Delete receivable: ${r.person}`);
       renderCurrentView();
-      toast("Receivable deleted.");
+      toast(acctTouched ? "Receivable deleted & bank/card balance restored." : "Receivable deleted.");
     }));
   }
 
@@ -19185,6 +19271,7 @@
   document.getElementById("btnDashOpenGoals").addEventListener("click", () => switchAppView("goals"));
   document.getElementById("btnDashOpenWealth").addEventListener("click", () => switchAppView("money-dash"));
 
+  syncRecTimingUI();
   initApp();
 })();
 </script>
